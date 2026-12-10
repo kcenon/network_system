@@ -77,7 +77,9 @@ void_result iocp_backend::attach(native_socket_t fd, io_token token) {
     HANDLE associated = ::CreateIoCompletionPort(reinterpret_cast<HANDLE>(static_cast<SOCKET>(fd)),
                                                  static_cast<HANDLE>(iocp_),
                                                  static_cast<ULONG_PTR>(token.pack()), 0);
-    if (associated == nullptr) {
+    // On Windows IOCP, re-attaching a socket already associated with this completion port
+    // (e.g., after async connect -> stream_conn handoff) returns ERROR_INVALID_PARAMETER.
+    if (associated == nullptr && ::GetLastError() != ERROR_INVALID_PARAMETER) {
         return void_result::err(error_code::io_error, "CreateIoCompletionPort attach failed");
     }
     attached_[fd] = token;

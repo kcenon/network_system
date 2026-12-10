@@ -109,7 +109,7 @@ jobs:
           cmake -S thread_system -B build-thread -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="${{ github.workspace }}/deps" \
             -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF
-          cmake --build build-thread --parallel
+          cmake --build build-thread --parallel 2
           cmake --install build-thread --prefix "${{ github.workspace }}/deps"
       - name: Build & test network_system with STRICT_DEPS=ON (epoll)
         run: |
