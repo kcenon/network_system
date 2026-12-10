@@ -297,12 +297,20 @@ public:
         on_response_ = std::move(cb);
     }
 
+    void set_expect_no_body(bool no_body) {
+        expect_no_body_ = no_body;
+        if (parser_) {
+            parser_->set_expect_no_body(no_body);
+        }
+    }
+
 private:
     void reset_parser() {
         http_internal::http_limits lim{};
         lim.max_header_bytes = cfg_.max_header_bytes;
         lim.max_body_bytes = cfg_.max_body_bytes;
         parser_ = std::make_unique<http_internal::http1_response_parser>(lim);
+        parser_->set_expect_no_body(expect_no_body_);
     }
 
     void_result setup_connected_transport() {
@@ -522,6 +530,7 @@ private:
     std::unique_ptr<tls_internal::tls_stream_conn> tls_conn_;
 #endif
     std::unique_ptr<http_internal::http1_response_parser> parser_;
+    bool expect_no_body_{false};
     std::atomic<bool> running_{false};
     std::atomic<bool> connected_{false};
 
@@ -643,6 +652,9 @@ result<http::http_response> http_facade::send_request(const client_config& confi
     }
 
     auto cli = std::make_shared<http_client_impl>(config, env, metrics, logger);
+    if (http::iequals_ascii(ireq.method, "HEAD")) {
+        cli->set_expect_no_body(true);
+    }
     std::mutex mu;
     std::condition_variable cv;
     bool done = false;
@@ -686,7 +698,7 @@ result<http::http_response> http_facade::send_request(const client_config& confi
     cli->wait_for_stop();
 
     if (got_resp.has_value()) {
-        if (config.enable_gzip) {
+        if (config.enable_gzip && !got_resp->body.empty()) {
             const auto ce = got_resp->get_header("Content-Encoding");
             if (ce.has_value() && http::iequals_ascii(trim_ascii_ws(*ce), "gzip")) {
                 auto dec = grpc::gzip_decompress(got_resp->body, config.max_body_bytes);
