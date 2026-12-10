@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="Security control enforcement architecture">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="900" height="400" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Security Control (SC-nn) Enforcement Architecture</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/tls-and-protocols.md · Section 7 (ADR-023)</text>
+  <line x1="24" y1="64" x2="876" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="160" y="76" width="580" height="58" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M170,76 h560 a10,10 0 0 1 10,10 v18 h-580 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="160" y1="104" x2="740" y2="104" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="174" y="95" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#3730a3">Control Catalog SC-nn (Security Plan Owned · Machine-Readable)</text>
+  <rect x="549.0" y="81" width="181.0" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="639.5" y="93.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">Single Source of Truth</text>
+  <text x="174" y="122" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Rows: Threat (TH-nn), Req (REQ-*), Config Field, Point, Test ID, Doc Text</text>
+  <rect x="24" y="168" width="192" height="82" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,168 h172 a10,10 0 0 1 10,10 v18 h-192 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="24" y1="196" x2="216" y2="196" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="120.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">Config Field</text>
+  <text x="120.0" y="214" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">Next to field def:</text>
+  <text x="120.0" y="231" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">`control: SC-nn` tag</text>
+  <path d="M 450 134 L 450 150 L 120 150 L 120 168" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="244" y="168" width="192" height="82" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M254,168 h172 a10,10 0 0 1 10,10 v18 h-192 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="244" y1="196" x2="436" y2="196" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="340.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#115e59" text-anchor="middle">Enforcement Point</text>
+  <text x="340.0" y="214" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">CONTROL_POINT(SC-nn, expr)</text>
+  <text x="340.0" y="231" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">L1–L5 · Policy · Runtime Limits</text>
+  <path d="M 450 134 L 450 150 L 340 150 L 340 168" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="464" y="168" width="192" height="82" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M474,168 h172 a10,10 0 0 1 10,10 v18 h-192 v-18 a10,10 0 0 1 10,-10 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="464" y1="196" x2="656" y2="196" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="560.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#166534" text-anchor="middle">Tests</text>
+  <text x="560.0" y="214" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">Cite SC-nn in</text>
+  <text x="560.0" y="231" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">test name / tag</text>
+  <path d="M 450 134 L 450 150 L 560 150 L 560 168" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="684" y="168" width="192" height="82" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M694,168 h172 a10,10 0 0 1 10,10 v18 h-192 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="684" y1="196" x2="876" y2="196" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="780.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#92400e" text-anchor="middle">Public Docs</text>
+  <text x="780.0" y="214" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">Reference SC-nn in</text>
+  <text x="780.0" y="231" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle">security feature docs</text>
+  <path d="M 450 134 L 450 150 L 780 150 L 780 168" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="24" y="276" width="852" height="108" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,276 h832 a10,10 0 0 1 10,10 v18 h-852 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
+  <line x1="24" y1="304" x2="876" y2="304" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="295" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#9f1239">CI Automated Verification Jobs (3-Layer Enforcement)</text>
+  <text x="38" y="322" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• Cross-Check (REQ-SEC-06 check, REQ-SEC-08): Tagged fields ⊆ catalog, ≥ 1 point &amp; test per row, doc refs ⊆ catalog</text>
+  <text x="38" y="339" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• Mutation Job (REQ-SEC-06 demo): Build mutating SC-nn point to 'allow' must fail ≥ 1 tagged test</text>
+  <text x="38" y="356" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• Effect Job (REQ-API-14): Verify observable diff for non-default values on every public config field</text>
+  <line x1="120" y1="250" x2="120" y2="276" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-rose)"/>
+  <line x1="340" y1="250" x2="340" y2="276" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-rose)"/>
+  <line x1="560" y1="250" x2="560" y2="276" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-rose)"/>
+  <line x1="780" y1="250" x2="780" y2="276" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-rose)"/>
+</svg>

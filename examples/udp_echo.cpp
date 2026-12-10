@@ -1,170 +1,90 @@
-/*****************************************************************************
-BSD 3-Clause License
+// BSD 3-Clause License
+// Copyright (c) 2024, 🍀☀🌕🌥 🌊
+// See the LICENSE file in the project root for full license information.
 
-Copyright (c) 2024, Network System Project
-All rights reserved.
-*****************************************************************************/
-
-/**
- * @file udp_echo.cpp
- * @brief Minimal UDP echo server and client
- * @example udp_echo.cpp
- *
- * @par Category
- * Basic - UDP networking
- *
- * Demonstrates:
- * - Creating a UDP server via udp_facade
- * - Creating a UDP client via udp_facade
- * - Datagram-based communication (message boundaries preserved)
- * - Session tracking on the server side
- * - Error handling with Result<T>
- *
- * The server echoes each received datagram back to its sender.
- * The client sends a series of messages and prints the echoed responses.
- *
- * @see kcenon::network::facade::udp_facade
- * @see kcenon::network::interfaces::i_protocol_client
- * @see kcenon::network::interfaces::i_protocol_server
- */
-
+// Example: UDP datagram echo server and client using facade::udp_facade
 #include <kcenon/network/facade/udp_facade.h>
-#include <kcenon/network/interfaces/i_session.h>
 
 #include <atomic>
 #include <chrono>
-#include <iostream>
+#include <cstdio>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
-#include <unordered_map>
 #include <vector>
 
-using namespace kcenon::network;
-
-static std::atomic<bool> g_done{false};
-
-void run_server() {
-    facade::udp_facade udp;
-    constexpr uint16_t port = 9003;
-
-    auto server = udp.create_server({
-        .port = port,
-        .server_id = "UdpEchoServer",
-    });
-
-    std::mutex sessions_mutex;
-    std::unordered_map<std::string, std::shared_ptr<interfaces::i_session>> sessions;
-
-    server->set_connection_callback(
-        [&sessions, &sessions_mutex](std::shared_ptr<interfaces::i_session> session) {
-            std::lock_guard<std::mutex> lock(sessions_mutex);
-            sessions[std::string(session->id())] = session;
-            std::cout << "[Server] New peer: " << session->id() << std::endl;
-        });
-
-    server->set_disconnection_callback(
-        [&sessions, &sessions_mutex](std::string_view session_id) {
-            std::lock_guard<std::mutex> lock(sessions_mutex);
-            sessions.erase(std::string(session_id));
-        });
-
-    server->set_receive_callback(
-        [&sessions, &sessions_mutex](std::string_view session_id,
-                                     const std::vector<uint8_t>& data) {
-            std::string msg(data.begin(), data.end());
-            std::cout << "[Server] From " << session_id << ": " << msg << std::endl;
-
-            // Echo back
-            std::shared_ptr<interfaces::i_session> session;
-            {
-                std::lock_guard<std::mutex> lock(sessions_mutex);
-                auto it = sessions.find(std::string(session_id));
-                if (it != sessions.end()) {
-                    session = it->second;
-                }
-            }
-            if (session) {
-                std::string echo = "Echo: " + msg;
-                std::vector<uint8_t> echo_data(echo.begin(), echo.end());
-                session->send(std::move(echo_data));
-            }
-        });
-
-    server->set_error_callback(
-        [](std::string_view session_id, std::error_code ec) {
-            std::cerr << "[Server] Error on " << session_id << ": " << ec.message()
-                      << std::endl;
-        });
-
-    std::cout << "[Server] UDP echo server on port " << port << std::endl;
-
-    while (!g_done.load()) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-
-    std::cout << "[Server] Stopped." << std::endl;
-}
-
-void run_client() {
-    // Give server time to start
-    std::this_thread::sleep_for(std::chrono::milliseconds(300));
-
-    facade::udp_facade udp;
-    auto client = udp.create_client({
-        .host = "127.0.0.1",
-        .port = 9003,
-        .client_id = "UdpClient",
-    });
-
-    client->set_receive_callback([](const std::vector<uint8_t>& data) {
-        std::string msg(data.begin(), data.end());
-        std::cout << "[Client] Received: " << msg << std::endl;
-    });
-
-    client->set_error_callback([](std::error_code ec) {
-        std::cerr << "[Client] Error: " << ec.message() << std::endl;
-    });
-
-    // Send messages
-    std::vector<std::string> messages = {
-        "Hello UDP!",
-        "Datagrams preserve boundaries",
-        "Fast and lightweight",
-    };
-
-    for (const auto& msg : messages) {
-        std::vector<uint8_t> data(msg.begin(), msg.end());
-        std::cout << "[Client] Sending: " << msg << std::endl;
-
-        auto result = client->send(std::move(data));
-        if (result.is_err()) {
-            std::cerr << "[Client] Send failed: " << result.error().message << std::endl;
-        }
-
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    }
-
-    // Wait for final responses
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    g_done.store(true);
-}
-
 int main() {
-    std::cout << "=== UDP Echo Example ===" << std::endl;
+    using namespace kcenon::network;
 
-    try {
-        std::thread server_thread(run_server);
-        std::thread client_thread(run_client);
+    facade::udp_facade::server_config scfg{};
+    scfg.bind_address = "127.0.0.1";
+    scfg.port = 0;
+    scfg.auto_start = false;
+    auto srv_r = facade::udp_facade::create_server(scfg);
+    if (srv_r.is_err()) {
+        std::fprintf(stderr, "Failed to create UDP server: %s\n", srv_r.error().message.c_str());
+        return 1;
+    }
+    auto srv = std::move(srv_r.value());
 
-        client_thread.join();
-        server_thread.join();
+    std::mutex mu;
+    std::shared_ptr<interfaces::i_session> peer;
+    srv->set_connection_callback([&](std::shared_ptr<interfaces::i_session> s) {
+        std::lock_guard<std::mutex> lock(mu);
+        peer = std::move(s);
+    });
+    srv->set_receive_callback([&](const std::string&, const std::vector<std::uint8_t>& data) {
+        std::lock_guard<std::mutex> lock(mu);
+        if (peer) {
+            (void)peer->send(data);
+        }
+    });
 
-        std::cout << "\n=== UDP echo example completed ===" << std::endl;
-    } catch (const std::exception& e) {
-        std::cerr << "Exception: " << e.what() << std::endl;
+    if (auto r = srv->start(0); r.is_err()) {
+        std::fprintf(stderr, "Failed to start UDP server: %s\n", r.error().message.c_str());
+        return 1;
+    }
+    const std::uint16_t port = srv->bound_port();
+
+    facade::udp_facade::client_config ccfg{};
+    ccfg.host = "127.0.0.1";
+    ccfg.port = port;
+    ccfg.auto_start = false;
+    auto cli_r = facade::udp_facade::create_client(ccfg);
+    if (cli_r.is_err()) {
+        std::fprintf(stderr, "Failed to create UDP client: %s\n", cli_r.error().message.c_str());
+        return 1;
+    }
+    auto cli = std::move(cli_r.value());
+
+    std::atomic<bool> done{false};
+    std::string reply;
+    cli->set_receive_callback([&](const std::vector<std::uint8_t>& data) {
+        reply.assign(data.begin(), data.end());
+        done.store(true);
+    });
+
+    if (auto r = cli->start("127.0.0.1", port); r.is_err()) {
+        std::fprintf(stderr, "Failed to start UDP client: %s\n", r.error().message.c_str());
         return 1;
     }
 
+    const std::string msg = "Hello from kcenon_network UDP!";
+    (void)cli->send(std::vector<std::uint8_t>(msg.begin(), msg.end()));
+
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!done.load() && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+
+    (void)cli->stop();
+    (void)srv->stop();
+
+    if (!done.load() || reply != msg) {
+        std::fprintf(stderr, "UDP echo mismatch\n");
+        return 1;
+    }
+    std::printf("[EXAMPLE PASS] udp_echo: \"%s\"\n", reply.c_str());
     return 0;
 }

@@ -1,0 +1,26 @@
+{
+  "branch": "main",
+  "policy_source": "WBS-0.9 (ISS-013), REQ-BLD-02, SC-72, D1 (2026-12-07)",
+  "required_status_checks": {
+    "strict": true,
+    "contexts": [
+      "K-01 (Linux GCC 13 ASan+UBSan OpenSSL 3.5)",
+      "K-02 (Linux Clang 17 ASan+TSA OpenSSL 4.0)",
+      "K-03 (Linux Clang 17 TSan OpenSSL 3.5)",
+      "K-04 (Linux Clang 17 Release OpenSSL 4.1)",
+      "K-05 (macOS Clang ASan OpenSSL 3.5)",
+      "K-07 (Windows MSVC 2022 Debug OpenSSL 3.5)",
+      "K-13 (CI Matrix & Control Check TST-CHK-10)",
+      "K-14 (Install & Standalone Header Compile TST-BLD-02)"
+    ]
+  },
+  "enforce_admins": true,
+  "required_pull_request_reviews": {
+    "required_approving_review_count": 1,
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": true
+  },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}

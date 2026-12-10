@@ -1,0 +1,201 @@
+// BSD 3-Clause License
+// Copyright (c) 2024, 🍀☀🌕🌥 🌊
+// See the LICENSE file in the project root for full license information.
+
+#pragma once
+
+// Binary-heap timer wheel driven by injected clock_source (ISS-110 / WBS-1.7 / ADR-007)
+// Deterministic cancellation and generation-bumped reset; loop-thread owned.
+
+#include <kcenon/network/clock.h>
+
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <unordered_map>
+#include <vector>
+
+namespace kcenon::network::internal {
+
+struct timer_id {
+    std::uint64_t id{0};
+    std::uint32_t generation{0};
+
+    [[nodiscard]] bool valid() const noexcept {
+        return id != 0;
+    }
+    bool operator==(const timer_id&) const noexcept = default;
+};
+
+class timer_heap {
+public:
+    using time_point = clock_source::time_point;
+    using duration = clock_source::duration;
+    using callback_t = std::function<void()>;
+
+    [[nodiscard]] timer_id schedule(time_point deadline, callback_t cb) {
+        heap_.reserve(heap_.size() + 1);
+        const std::uint64_t id = ++next_id_;
+        const std::uint32_t gen = 1;
+        records_[id] = record{gen, true, std::move(cb)};
+        heap_push(heap_node{deadline, id, gen});
+        return timer_id{id, gen};
+    }
+
+    [[nodiscard]] bool cancel(timer_id tid) noexcept {
+        auto it = records_.find(tid.id);
+        if (it == records_.end() || !it->second.active || it->second.generation != tid.generation) {
+            return false;
+        }
+        it->second.active = false;
+        it->second.cb = nullptr;
+        ++it->second.generation;
+        ++cancelled_since_gc_;
+        return true;
+    }
+
+    [[nodiscard]] timer_id reset(timer_id old_tid, time_point new_deadline, callback_t cb) {
+        (void)cancel(old_tid);
+        return schedule(new_deadline, std::move(cb));
+    }
+
+    [[nodiscard]] std::optional<std::chrono::milliseconds> next_timeout(time_point now) {
+        prune_top();
+        if (heap_.empty()) {
+            return std::nullopt;
+        }
+        if (heap_.front().deadline <= now) {
+            return std::chrono::milliseconds(0);
+        }
+        auto diff =
+            std::chrono::duration_cast<std::chrono::milliseconds>(heap_.front().deadline - now);
+        return (diff.count() <= 0) ? std::chrono::milliseconds(1) : diff;
+    }
+
+    // Fires all timers with deadline <= now in deterministic deadline/id order.
+    std::size_t fire_due(time_point now) {
+        std::size_t fired = 0;
+        std::vector<callback_t> ready;
+
+        while (!heap_.empty()) {
+            prune_top();
+            if (heap_.empty() || heap_.front().deadline > now) {
+                break;
+            }
+            heap_node top = heap_pop();
+            auto it = records_.find(top.id);
+            if (it == records_.end() || !it->second.active ||
+                it->second.generation != top.generation) {
+                continue;
+            }
+            callback_t cb = std::move(it->second.cb);
+            records_.erase(it);
+            if (cb) {
+                ready.push_back(std::move(cb));
+            }
+        }
+
+        for (auto& cb : ready) {
+            cb();
+            ++fired;
+        }
+        maybe_gc();
+        return fired;
+    }
+
+    [[nodiscard]] std::size_t active_count() const noexcept {
+        std::size_t count = 0;
+        for (const auto& kv : records_) {
+            if (kv.second.active)
+                ++count;
+        }
+        return count;
+    }
+
+private:
+    struct heap_node {
+        time_point deadline;
+        std::uint64_t id;
+        std::uint32_t generation;
+
+        bool operator<(const heap_node& other) const noexcept {
+            if (deadline != other.deadline)
+                return deadline < other.deadline;
+            return id < other.id;
+        }
+    };
+
+    struct record {
+        std::uint32_t generation{0};
+        bool active{false};
+        callback_t cb{};
+    };
+
+    void heap_push(heap_node n) {
+        heap_.push_back(n);
+        std::size_t i = heap_.size() - 1;
+        while (i > 0) {
+            std::size_t p = (i - 1) / 2;
+            if (!(heap_[i] < heap_[p]))
+                break;
+            std::swap(heap_[i], heap_[p]);
+            i = p;
+        }
+    }
+
+    heap_node heap_pop() {
+        heap_node top = heap_.front();
+        heap_.front() = heap_.back();
+        heap_.pop_back();
+        std::size_t i = 0;
+        while (true) {
+            std::size_t l = 2 * i + 1;
+            std::size_t r = 2 * i + 2;
+            std::size_t smallest = i;
+            if (l < heap_.size() && heap_[l] < heap_[smallest])
+                smallest = l;
+            if (r < heap_.size() && heap_[r] < heap_[smallest])
+                smallest = r;
+            if (smallest == i)
+                break;
+            std::swap(heap_[i], heap_[smallest]);
+            i = smallest;
+        }
+        return top;
+    }
+
+    void prune_top() {
+        while (!heap_.empty()) {
+            const auto& top = heap_.front();
+            auto it = records_.find(top.id);
+            if (it == records_.end() || !it->second.active ||
+                it->second.generation != top.generation) {
+                (void)heap_pop();
+            } else {
+                break;
+            }
+        }
+    }
+
+    void maybe_gc() {
+        if (cancelled_since_gc_ < 256)
+            return;
+        for (auto it = records_.begin(); it != records_.end();) {
+            if (!it->second.active) {
+                it = records_.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        cancelled_since_gc_ = 0;
+    }
+
+    std::uint64_t next_id_{0};
+    std::size_t cancelled_since_gc_{0};
+    std::vector<heap_node> heap_;
+    std::unordered_map<std::uint64_t, record> records_;
+};
+
+}  // namespace kcenon::network::internal

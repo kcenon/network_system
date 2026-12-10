@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 760" width="940" height="760" role="img" aria-label="Data Flow and Five Trust Boundaries">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="760" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Data Flow and Five Trust Boundaries (TB-1 ~ TB-5)</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/security/threat-model.md · Section 2.1</text>
+  <line x1="24" y1="64" x2="916" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="40" y="74" width="390" height="48" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,74 h370 a10,10 0 0 1 10,10 v18 h-390 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
+  <line x1="40" y1="102" x2="430" y2="102" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="93" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#9f1239">P-1 Remote Peer</text>
+  <text x="54" y="120" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">Byte input (arbitrary rate, arbitrary length)</text>
+  <rect x="510" y="74" width="390" height="48" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M520,74 h370 a10,10 0 0 1 10,10 v18 h-390 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
+  <line x1="510" y1="102" x2="900" y2="102" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
+  <text x="524" y="93" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#9f1239">P-4 Supply Chain</text>
+  <text x="524" y="120" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">OpenSSL / zlib / LZ4 / common_system / thread_system</text>
+  <line x1="235" y1="122" x2="235" y2="162" stroke="#f43f5e" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <line x1="705" y1="122" x2="705" y2="162" stroke="#f43f5e" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <line x1="24" y1="142" x2="916" y2="142" stroke="#dc2626" stroke-width="2" stroke-dasharray="8,5"/>
+  <rect x="406.6" y="130" width="126.8" height="24" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text x="470.0" y="146" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#dc2626" text-anchor="middle">TB-1 Net Boundary</text>
+  <rect x="40" y="164" width="860" height="102" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,164 h840 a10,10 0 0 1 10,10 v18 h-860 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="40" y1="192" x2="900" y2="192" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="183" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">Runtime (ADR-001~012)</text>
+  <text x="54" y="210" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• accept/connect → slot table (generation token) → recv buffer (17K provisional)</text>
+  <text x="54" y="227" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• Checks: max connections, max in-flight handshakes H, EMFILE pause, deadlines (connect/handshake/idle/write-stall/close),</text>
+  <text x="54" y="244" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">          send queue limit, control output limit K_max, recv pause reasons</text>
+  <line x1="470" y1="266" x2="470" y2="310" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="524.5" y="269.5" width="127.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="588.0" y="282.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#3b82f6" text-anchor="middle">recv view (borrowed)</text>
+  <line x1="24" y1="288" x2="916" y2="288" stroke="#d97706" stroke-width="2" stroke-dasharray="8,5"/>
+  <rect x="390.9" y="276" width="158.2" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="470.0" y="292" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#d97706" text-anchor="middle">TB-2 Cipher / Plaintext</text>
+  <rect x="40" y="312" width="860" height="104" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,312 h840 a10,10 0 0 1 10,10 v18 h-860 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="40" y1="340" x2="900" y2="340" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="331" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#115e59">TLS Transform Layer (ADR-020~022, 027)</text>
+  <text x="54" y="358" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• BIO pair 17K × 2, tls_call, pump — no direct socket access</text>
+  <text x="54" y="375" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• Checks: fixed policy (min version, ECDHE+AEAD, security level 2, no compression/renegotiation), server cert &amp; hostname verify,</text>
+  <text x="54" y="392" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">          trust anchors &gt; 0, handshake deadline, truncation check, no calls after fatal error, keylog blocked</text>
+  <line x1="470" y1="416" x2="470" y2="460" stroke="#14b8a6" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <rect x="520.6" y="419.5" width="70.7" height="18" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="556.0" y="432.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#14b8a6" text-anchor="middle">plaintext</text>
+  <line x1="24" y1="438" x2="916" y2="438" stroke="#d97706" stroke-width="2" stroke-dasharray="8,5"/>
+  <rect x="385.4" y="426" width="169.2" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="470.0" y="442" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#d97706" text-anchor="middle">TB-3 Bytes / Messages</text>
+  <rect x="40" y="462" width="860" height="88" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,462 h840 a10,10 0 0 1 10,10 v18 h-860 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="40" y1="490" x2="900" y2="490" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="481" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">Protocol Core (ADR-024, 026) — I/O-free, feed()</text>
+  <text x="54" y="508" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• HTTP/1.1 parser, WebSocket framing, (J-1) decompression</text>
+  <text x="54" y="525" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• Checks: L1 len field, L2 accum, L3 count, L4 rate, L5 decomp output, reject bad chars/bare LF, reject ambiguous len, close_now on fail</text>
+  <line x1="470" y1="550" x2="470" y2="594" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="516.7" y="553.5" width="114.6" height="18" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="574.0" y="566.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#6366f1" text-anchor="middle">msg · conn events</text>
+  <line x1="24" y1="572" x2="916" y2="572" stroke="#d97706" stroke-width="2" stroke-dasharray="8,5"/>
+  <rect x="360.0" y="560" width="220.0" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="470.0" y="576" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#d97706" text-anchor="middle">TB-4 Library / User Code</text>
+  <rect x="40" y="596" width="860" height="82" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,596 h840 a10,10 0 0 1 10,10 v18 h-860 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="40" y1="624" x2="900" y2="624" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="615" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">Public API &amp; User Callbacks (ADR-003, 009, 023)</text>
+  <text x="54" y="642" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">• Checks: callback gate (in-flight count), catch(...) closes only that conn, fail-fast on send saturation,</text>
+  <text x="54" y="659" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">          range checks on config build, named unlimited value, secure names error if non-TLS</text>
+  <line x1="24" y1="698" x2="916" y2="698" stroke="#dc2626" stroke-width="2" stroke-dasharray="8,5"/>
+  <rect x="371.0" y="686" width="198.0" height="24" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+  <text x="470.0" y="702" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#dc2626" text-anchor="middle">TB-5 Process / Runtime Env</text>
+  <rect x="40" y="714" width="480" height="36" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="54" y="737.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#334155">P-2 Host: SSLKEYLOGFILE, openssl.cnf, trust anchors, logs/metrics, fd limit</text>
+  <rect x="536" y="714" width="364" height="36" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="550" y="737.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#334155">P-3 Caller: config structs, factory choice, callback code</text>
+</svg>

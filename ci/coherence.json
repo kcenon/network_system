@@ -4,5 +4,6 @@
     "conformance": "enforcing",
     "version-drift": "enforcing",
     "tag-reality": "advisory"
-  }
+  },
+  "no_comparisons_reason": "Zero-Asio v1.0.0 uses find_package(common_system/thread_system) and OpenSSL 3.5+ with zero FetchContent pins"
 }

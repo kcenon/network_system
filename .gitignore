@@ -4,7 +4,7 @@ build-*/
 build_*/
 cmake-build-*/
 out/
-install/
+/install/
 _deps/
 
 # IDE files
