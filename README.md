@@ -1,11 +1,6 @@
 # Network System
 
-Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_system/releases/tag/v0.1.1)
-
-## Overview
-
-C++20 asynchronous networking with standalone ASIO: TCP, UDP, TLS, WebSocket,
-HTTP, QUIC, and gRPC interfaces for servers and clients.
+Status: active | Version: **1.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
 
 > **Language:** **English** | [한국어](README.kr.md)
 
@@ -14,133 +9,83 @@ HTTP, QUIC, and gRPC interfaces for servers and clients.
 [![Coverage](https://github.com/kcenon/network_system/actions/workflows/coverage.yml/badge.svg)](https://github.com/kcenon/network_system/actions/workflows/coverage.yml)
 [![Documentation](https://github.com/kcenon/network_system/actions/workflows/build-Doxygen.yaml/badge.svg)](https://github.com/kcenon/network_system/actions/workflows/build-Doxygen.yaml)
 
-The project is pre-1.0. The current API is a v1.0 candidate; v1.0.0 has not been
-published. See the [API surface](docs/v1.0-api-surface.md) and
-[release policy and historical manifest erratum](ci/RELEASE_POLICY.md#published-versions-and-historical-erratum).
-The v0.1.1 tag has CMake version 0.1.1 but vcpkg manifest version 0.1.0.
+## Overview
 
-## Contents
+`network_system` v1.0.0 is an **Asio-free C++20 asynchronous networking library** built on native OS event multiplexing (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+) and OpenSSL 3.5 LTS / 4.x with **zero additional third-party dependencies**.
 
-- [Requirements](#requirements)
-- [Getting started](#getting-started)
-- [Documentation](#documentation)
-- [Development and support](#development-and-support)
+Supported protocols:
+- **Transport**: TCP, TLS 1.2/1.3, mTLS (with CRL revocation & OCSP stapling), UDP, DTLS 1.2+ (stateless cookies + multi-peer demux), QUIC (OpenSSL 3.5+/4.x native, multi-stream, uni streams, key update, `RESET_STREAM`)
+- **Application**: HTTP/1.1 & HTTPS (chunked, keep-alive, RFC 9110 gzip), WebSocket & WSS (RFC 6455, subprotocols, RFC 7692 `permessage-deflate`), HTTP/2 over TLS (`h2`, HPACK, flow control, trailers, RFC 9218 priorities, RFC 8441 Extended CONNECT), gRPC (Unary/Streaming, gzip, interceptors, `Health`, `ServerReflection v1/v1alpha`, health-aware `round_robin`/`pick_first` LB), HTTP/3 (RFC 9114, QPACK static/dynamic, RFC 9218 `PRIORITY_UPDATE`, RFC 9220 Extended CONNECT)
+
+All **50 public headers** under `include/kcenon/network/**` are standalone-compilable and leak **zero** OS socket, OpenSSL, or Asio headers.
 
 ## Requirements
 
 | Dependency | Requirement |
-|------------|-------------|
+|---|---|
 | C++20 compiler | GCC 13+, Clang 17+, MSVC 2022+, or Apple Clang 14+ |
-| CMake | 3.20+; 3.25+ for presets |
-| Standalone ASIO | 1.30.2+; Boost.ASIO is not a substitute |
-| OpenSSL / zlib | OpenSSL 3.0+ and zlib |
-| [common_system](https://github.com/kcenon/common_system), [thread_system](https://github.com/kcenon/thread_system) | Installed CMake packages |
-| logger_system / container_system | Optional; logger defaults OFF, container discovery defaults ON and disables integration when unavailable |
+| CMake | 3.24+ |
+| OS | Linux (`epoll`), macOS/BSD (`kqueue`), Windows 10/11+ (`IOCP`) |
+| OpenSSL | 3.5 LTS or 4.x (optional when `-DKCENON_NETWORK_ENABLE_TLS=OFF`) |
+| [common_system](https://github.com/kcenon/common_system), [thread_system](https://github.com/kcenon/thread_system) | Required when `-DKCENON_NETWORK_STRICT_DEPS=ON` (default) |
 
-## Getting Started
+## Quick Start
 
-For the published release, use the [vcpkg registry](https://github.com/kcenon/vcpkg-registry):
+### Build from Source
 
 ```bash
-vcpkg install kcenon-network-system \
-  --overlay-ports=path/to/kcenon/vcpkg-registry/ports
-# Optional logger integration
-vcpkg install "kcenon-network-system[logging]" \
-  --overlay-ports=path/to/kcenon/vcpkg-registry/ports
+cmake -S . -B build -DKCENON_NETWORK_BUILD_EXAMPLES=ON
+cmake --build build -j
+ctest --test-dir build --output-on-failure --timeout 15
 ```
 
-The consumer port offers `logging`; root development-manifest features such as
-`ssl`, `ecosystem`, and `testing` are not registry consumer features.
+For standalone local development without installed `common_system`/`thread_system`, pass `-DKCENON_NETWORK_STRICT_DEPS=OFF`. For No-TLS builds (TCP, UDP, HTTP/1.1, WebSocket, and sans-I/O codecs), pass `-DKCENON_NETWORK_ENABLE_TLS=OFF`.
 
-The following example targets **current main installed from source**. Follow
-the [build guide](docs/guides/BUILD.md) to install network_system and its
-dependencies first; cloning dependencies alone does not build their libraries.
-Do not assume the published tag contains every current API.
-
-Save this as `main.cpp`:
-
-```cpp
-#include <kcenon/network/facade/tcp_facade.h>
-#include <iostream>
-
-int main() {
-    kcenon::network::facade::tcp_facade tcp;
-    auto created = tcp.create_server({.port = 9090});
-    if (created.is_err()) {
-        std::cerr << created.error().message << '\n';
-        return 1;
-    }
-    auto server = created.value();
-    auto started = server->start(9090);
-    if (started.is_err()) {
-        std::cerr << started.error().message << '\n';
-        return 1;
-    }
-    std::cout << "Listening on port 9090; press Enter to stop." << std::endl;
-    std::cin.get();
-    auto stopped = server->stop();
-    return stopped.is_err() ? 1 : 0;
-}
-```
-
-Save this as `CMakeLists.txt`:
+### CMake Consumption
 
 ```cmake
-cmake_minimum_required(VERSION 3.20)
-project(readme_example LANGUAGES CXX)
-find_package(network_system CONFIG REQUIRED)
-add_executable(readme_example main.cpp)
-target_compile_features(readme_example PRIVATE cxx_std_20)
-target_link_libraries(readme_example PRIVATE network_system::network_system)
+find_package(network_system 1.0.0 CONFIG REQUIRED)
+
+# Umbrella target (legacy alias network_system::network_system is also provided)
+target_link_libraries(my_app PRIVATE kcenon::network_all)
+
+# Or modular protocol targets
+target_link_libraries(my_app PRIVATE
+    kcenon::network_facade
+    kcenon::network_http2
+    kcenon::network_grpc
+    kcenon::network_quic
+    kcenon::network_http3
+    kcenon::network_dtls
+)
 ```
 
-Configure against the installation prefixes, then start the server:
+### vcpkg
 
 ```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH="/path/to/network/install;/path/to/dependency/prefix"
-cmake --build build --parallel
-./build/readme_example
+vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 ```
-
-For Visual Studio builds, use `--config Debug` and run `build/Debug/readme_example.exe`.
-The server listens on port 9090 and stops when you press Enter.
-See the [client/server guide](docs/guides/QUICK_START.md) for a paired example.
 
 ## Documentation
 
-| Topic | Guide |
-|-------|-------|
-| Installation, presets, selected examples | [Build guide](docs/guides/BUILD.md) |
-| Client readiness and receiving data | [Quick start](docs/guides/QUICK_START.md) |
-| Protocol targets, tracing, errors, thread pools | [Usage examples](docs/guides/USAGE_EXAMPLES.md) |
-| Supported behavior and implementation gaps | [Protocol support matrix](docs/PROTOCOL_SUPPORT.md) |
-| API reference | [Generated API documentation](https://kcenon.github.io/network_system/) |
-| Design and migration | [Architecture](docs/ARCHITECTURE.md), [migration](docs/MIGRATION.md) |
-| Historical measurements and evidence limits | [Benchmarks](docs/BENCHMARKS.md) |
-| TLS and operations | [TLS setup](docs/guides/TLS_SETUP_GUIDE.md), [operations](docs/advanced/OPERATIONS.md) |
+- [Migration Guide (`0.1.x` Asio → `1.0.0` Zero-Asio)](docs/MIGRATION.md)
+- [Changelog](CHANGELOG.md)
+- [Versioning Policy](VERSIONING.md)
+- [Architecture, Requirements & Verification Suite](docs/design/plan/charter/scope.md)
+- [Runnable Protocol Examples](examples/) (`tcp`, `udp`, `http`, `websocket`, `tls`, `http2`, `grpc`, `quic`, `http3`, `dtls`)
 
-QUIC implements parts of RFC 9000/9001/9002; consult the support matrix for
-recovery/statistics limitations. DTLS and some tracing exporters remain experimental.
+## Verification Gates
 
-## Development and Support
-
-Builds run on Linux, macOS, and Windows in [CI](.github/workflows/ci.yml).
-Unix jobs run CTest; the Windows job builds without running CTest.
-Sanitizer jobs run with configured exclusions and suppressions, including
-[TSan](tsan_suppressions.txt), [LSan](sanitizers/lsan_suppressions.txt), and
-[UBSan](cmake/ubsan.supp). The sanitizer jobs are advisory; passing them does
-not establish the absence of defects. LSan suppressions include project code.
-[Coverage reports](https://codecov.io/gh/kcenon/network_system) describe individual runs.
-
-Some repository examples still use earlier APIs. The build guide lists selected
-validated targets; do not assume a build of every example succeeds.
-
-See [contributing](docs/contributing/CONTRIBUTING.md), [.clang-format](.clang-format),
-and the [README editing policy](docs/contributing/README_POLICY.md).
-Use [GitHub Issues](https://github.com/kcenon/network_system/issues) for bugs and questions.
-Release readiness is tracked in [#964](https://github.com/kcenon/network_system/issues/964)
-and [#1165](https://github.com/kcenon/network_system/issues/1165).
+```bash
+make check-format      # clang-format check
+make check-headers     # 50/50 standalone header purity check
+make check-ci          # failure-swallowing & banned API check
+make check-gates       # 4-way version consistency & zero-Asio/h2c policy gate
+make check-docs        # requirements/WBS/issues/traceability verification
+make test-fuzz         # ASan+UBSan protocol fuzz corpus runner
+make test-install      # downstream find_package + pkg-config integration test
+```
 
 ## License
 
-Licensed under the [BSD 3-Clause License](LICENSE).
+BSD 3-Clause License. See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY).

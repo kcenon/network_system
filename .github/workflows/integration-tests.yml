@@ -140,7 +140,6 @@ jobs:
             cmake \
             ninja-build \
             libgtest-dev \
-            libasio-dev \
             libfmt-dev \
             libssl-dev \
             liblz4-dev \
@@ -156,7 +155,6 @@ jobs:
             cmake \
             ninja \
             googletest \
-            asio \
             fmt \
             openssl@3 \
             lz4 \
@@ -214,7 +212,6 @@ jobs:
             '*/gtest/*' \
             '*/googletest/*' \
             '*/build/_deps/*' \
-            '*/asio/*' \
             --output-file coverage/coverage_filtered.info \
             --ignore-errors mismatch,unused,negative \
             --rc lcov_branch_coverage=1
@@ -366,7 +363,6 @@ jobs:
             cmake \
             ninja-build \
             libgtest-dev \
-            libasio-dev \
             libfmt-dev
 
       - name: Configure CMake

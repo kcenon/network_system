@@ -1,0 +1,11 @@
+# ThreadSanitizer suppressions for kcenon/network_system (Generation 2)
+#
+# Prebuilt libc++ / libstdc++ and OpenSSL 3.5+/4.x shared libraries are not
+# compiled with -fsanitize=thread. Suppress known false positives inside
+# uninstrumented standard library promise/future teardown and OpenSSL global
+# provider initialization while keeping all kcenon_network code instrumented.
+race:std::__1::promise<*>::~promise
+race:std::__1::__assoc_sub_state
+race:ossl_provider_*
+race:OPENSSL_init_ssl
+race:OPENSSL_init_crypto

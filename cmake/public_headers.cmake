@@ -1,0 +1,55 @@
+# Public header manifest (REQ-API-05, ADR-045 section 4)
+# Only headers listed here are installed under <prefix>/include/kcenon_network/
+# Private headers under src/ and test_support/ are NEVER installed (REQ-TST-09).
+set(KCENON_NETWORK_PUBLIC_HEADERS
+    include/kcenon/network/version.h
+    include/kcenon/network/export.h
+    include/kcenon/network/fwd.h
+    include/kcenon/network/result.h
+    include/kcenon/network/types/result.h
+    include/kcenon/network/clock.h
+    include/kcenon/network/observability.h
+    include/kcenon/network/crypto_random.h
+    include/kcenon/network/resolver.h
+    include/kcenon/network/execution_env.h
+    include/kcenon/network/transport_security.h
+    include/kcenon/network/adopt.h
+    include/kcenon/network/interfaces/i_network_component.h
+    include/kcenon/network/interfaces/connection_observer.h
+    include/kcenon/network/interfaces/i_session.h
+    include/kcenon/network/interfaces/i_protocol_server.h
+    include/kcenon/network/interfaces/i_protocol_client.h
+    include/kcenon/network/detail/session/messaging_session.h
+    include/kcenon/network/session/session.h
+    include/kcenon/network/session/messaging_session.h
+    include/kcenon/network/session/quic_session.h
+    include/kcenon/network/http/http_types.h
+    include/kcenon/network/http2/http2_types.h
+    include/kcenon/network/grpc/grpc_gzip.h
+    include/kcenon/network/grpc/grpc_types.h
+    include/kcenon/network/http3/http3_types.h
+    include/kcenon/network/core/connection_pool.h
+    include/kcenon/network/core/http_server.h
+    include/kcenon/network/core/messaging_server.h
+    include/kcenon/network/core/messaging_client.h
+    include/kcenon/network/core/secure_messaging_client.h
+    include/kcenon/network/core/messaging_udp_server.h
+    include/kcenon/network/core/messaging_udp_client.h
+    include/kcenon/network/core/messaging_ws_server.h
+    include/kcenon/network/core/messaging_ws_client.h
+    include/kcenon/network/core/messaging_quic_server.h
+    include/kcenon/network/core/messaging_quic_client.h
+    include/kcenon/network/core/http_client.h
+    include/kcenon/network/integration/thread_integration.h
+    include/kcenon/network/facade/tcp_facade.h
+    include/kcenon/network/facade/udp_facade.h
+    include/kcenon/network/facade/http_facade.h
+    include/kcenon/network/facade/http2_facade.h
+    include/kcenon/network/facade/grpc_facade.h
+    include/kcenon/network/facade/quic_facade.h
+    include/kcenon/network/facade/http3_facade.h
+    include/kcenon/network/facade/dtls_facade.h
+    include/kcenon/network/facade/websocket_facade.h
+    include/kcenon/network/compat/legacy_adapters.h
+    include/kcenon/network/network_system.h
+)

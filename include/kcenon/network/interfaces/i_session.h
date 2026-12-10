@@ -2,103 +2,73 @@
 // Copyright (c) 2024, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
 
-/**
- * @file i_session.h
- * @brief Session interface representing an active client-server connection.
- *
- */
-
 #pragma once
 
-/**
- * @file i_session.h
- * @brief Interface for a single client session on the server side
- *
- * Represents a connection to a single client, allowing data transmission
- * and individual connection management within a server context.
- */
+// Public i_session interface (ADR-040, ADR-043, ADR-044, ADR-045, REQ-API-03, REQ-API-07)
+#include <kcenon/network/export.h>
+#include <kcenon/network/result.h>
 
 #include <cstdint>
-#include <string_view>
+#include <functional>
+#include <string>
+#include <system_error>
 #include <vector>
 
-#include "kcenon/network/types/result.h"
+namespace kcenon::network {
+inline namespace abi {
+namespace interfaces {
 
-namespace kcenon::network::interfaces
-{
+class KCENON_NETWORK_API i_session {
+public:
+    using receive_callback_t = std::function<void(const std::vector<std::uint8_t>&)>;
+    using disconnect_callback_t = std::function<void()>;
+    using disconnection_callback_t = disconnect_callback_t;
+    using error_callback_t = std::function<void(const error_info&)>;
+    using error_code_callback_t = std::function<void(std::error_code)>;
+    using writability_callback_t = std::function<void()>;
 
-	/*!
-	 * \interface i_session
-	 * \brief Interface for a single client session on the server side.
-	 *
-	 * This interface represents a connection to a single client. It is
-	 * provided to server callbacks and allows sending data to and
-	 * managing individual client connections.
-	 *
-	 * ### Lifetime Management
-	 * Sessions are typically managed via shared_ptr. The session remains
-	 * valid as long as the connection is active or a reference is held.
-	 *
-	 * ### Thread Safety
-	 * All methods must be thread-safe. Send operations are typically
-	 * queued and executed asynchronously.
-	 *
-	 * \see i_server
-	 */
-	class i_session
-	{
-	public:
-		/*!
-		 * \brief Virtual destructor for proper cleanup.
-		 */
-		virtual ~i_session() = default;
+    virtual ~i_session() = default;
 
-		// Non-copyable, non-movable (typically shared via shared_ptr)
-		i_session(const i_session&) = delete;
-		i_session& operator=(const i_session&) = delete;
-		i_session(i_session&&) = delete;
-		i_session& operator=(i_session&&) = delete;
+    [[nodiscard]] virtual std::string id() const = 0;
+    [[nodiscard]] virtual bool is_connected() const noexcept = 0;
+    [[nodiscard]] virtual void_result send(std::vector<std::uint8_t> data) = 0;
+    virtual void close() = 0;
 
-		/*!
-		 * \brief Gets the unique identifier for this session.
-		 * \return A string view of the session ID.
-		 *
-		 * The session ID is unique within the server and remains
-		 * constant for the lifetime of the session.
-		 */
-		[[nodiscard]] virtual auto id() const -> std::string_view = 0;
+    // Non-pure virtuals with default implementations (REQ-API-03, API-Compat section 4.1)
+    // so consumer-derived session classes (e.g. pacs_system tls_session) remain source-compatible.
+    virtual void set_receive_callback(receive_callback_t) {}
+    virtual void set_disconnect_callback(disconnect_callback_t) {}
+    virtual void set_error_callback(error_callback_t) {}
+    virtual void set_writability_callback(writability_callback_t) {}
 
-		/*!
-		 * \brief Checks if the session is currently connected.
-		 * \return true if connected, false otherwise.
-		 */
-		[[nodiscard]] virtual auto is_connected() const -> bool = 0;
+    // Legacy naming alias & std::error_code overload (REQ-API-12, R4-C97)
+    void set_disconnection_callback(disconnect_callback_t cb) {
+        set_disconnect_callback(std::move(cb));
+    }
 
-		/*!
-		 * \brief Sends data to the client.
-		 * \param data The data to send.
-		 * \return VoidResult indicating success or failure.
-		 *
-		 * ### Error Conditions
-		 * - Returns error if session is closed
-		 * - Returns error if send operation fails
-		 *
-		 * ### Thread Safety
-		 * Thread-safe. Multiple sends may be queued.
-		 */
-		[[nodiscard]] virtual auto send(std::vector<uint8_t>&& data) -> VoidResult = 0;
+    void set_error_callback(error_code_callback_t cb) {
+        if (!cb) {
+            set_error_callback(error_callback_t{});
+            return;
+        }
+        set_error_callback(error_callback_t{
+            [fn = std::move(cb)](const error_info& info) { fn(to_std_error_code(info)); }});
+    }
 
-		/*!
-		 * \brief Closes the session.
-		 *
-		 * After calling this method, the session is no longer usable.
-		 * The disconnection callback will be triggered.
-		 */
-		virtual auto close() -> void = 0;
+    // Flow-control and hard-close controls (API-Compat section 4.1, ADR-044)
+    virtual void abort() {
+        close();
+    }
+    [[nodiscard]] virtual void_result pause_receive() {
+        return void_result::err(error_code::operation_not_supported,
+                                "pause_receive not supported by this session");
+    }
+    [[nodiscard]] virtual void_result resume_receive() {
+        return void_result::err(error_code::operation_not_supported,
+                                "resume_receive not supported by this session");
+    }
+};
 
-	protected:
-		//! \brief Default constructor (only for derived classes)
-		i_session() = default;
-	};
-
-} // namespace kcenon::network::interfaces
+}  // namespace interfaces
+}  // namespace abi
+}  // namespace kcenon::network
