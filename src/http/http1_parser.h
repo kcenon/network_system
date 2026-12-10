@@ -86,11 +86,17 @@ private:
     http_request req_{};
     std::size_t content_length_{0};
     std::size_t current_chunk_remaining_{0};
+    bool expect_no_body_{false};
 };
 
 class KCENON_NETWORK_API http1_response_parser {
 public:
     explicit http1_response_parser(http_limits limits = {}) : limits_(limits) {}
+
+    // RFC 9110 §6.4.1 / §9.3.2: HEAD responses carry no message body regardless of Content-Length.
+    void set_expect_no_body(bool no_body) noexcept {
+        expect_no_body_ = no_body;
+    }
 
     // Feed arbitrary chunk sizes (including 1-byte chunks). Returns true when complete.
     [[nodiscard]] result<bool> feed(std::span<const std::uint8_t> data);
@@ -121,6 +127,7 @@ private:
     http_response resp_{};
     std::size_t content_length_{0};
     std::size_t current_chunk_remaining_{0};
+    bool expect_no_body_{false};
 };
 
 }  // namespace kcenon::network::http_internal

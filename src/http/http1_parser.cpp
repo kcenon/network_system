@@ -187,7 +187,13 @@ void_result http1_response_parser::parse_header_block(std::string_view block) {
                                 "both Transfer-Encoding and Content-Length present");
     }
 
-    if (is_chunked) {
+    // RFC 9110 §6.4.1 / §9.3.2: responses to HEAD, as well as 1xx, 204, and 304 responses,
+    // never include a message body even when Content-Length or Transfer-Encoding is present.
+    const bool bodyless_status = (resp_.status_code >= 100 && resp_.status_code < 200) ||
+                                 resp_.status_code == 204 || resp_.status_code == 304;
+    if (expect_no_body_ || bodyless_status) {
+        state_ = parse_state::complete;
+    } else if (is_chunked) {
         state_ = parse_state::body_chunk_size;
     } else if (has_cl) {
         if (content_length_ > limits_.max_body_bytes) {

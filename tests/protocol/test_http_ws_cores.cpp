@@ -98,6 +98,34 @@ static void test_http1_parser_fixed_chunked_and_smuggling() {
     auto r4 = p4.feed(std::span<const std::uint8_t>(
         reinterpret_cast<const std::uint8_t*>(dup_cl.data()), dup_cl.size()));
     assert(r4.is_err() && r4.error().code == error_code::protocol_violation);
+
+    // 5. RFC 9110 §9.3.2: HEAD response completes immediately even with non-zero Content-Length
+    const std::string head_resp =
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Length: 104857600\r\n"
+        "ETag: \"blob-etag\"\r\n"
+        "\r\n";
+    http_limits small_lim{};
+    small_lim.max_body_bytes = 1024;
+    http1_response_parser p5(small_lim);
+    p5.set_expect_no_body(true);
+    auto r5 = p5.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(head_resp.data()), head_resp.size()));
+    assert(r5.is_ok() && r5.value() && p5.is_complete());
+    assert(p5.response().status_code == 200);
+    assert(p5.response().body.empty());
+
+    // 6. RFC 9110 §6.4.1: 204 / 304 responses have no body even if Content-Length is present
+    for (const std::string& raw : {
+             std::string("HTTP/1.1 204 No Content\r\nContent-Length: 10\r\n\r\n"),
+             std::string("HTTP/1.1 304 Not Modified\r\nContent-Length: 42\r\n\r\n"),
+         }) {
+        http1_response_parser p_bodyless;
+        auto rb = p_bodyless.feed(std::span<const std::uint8_t>(
+            reinterpret_cast<const std::uint8_t*>(raw.data()), raw.size()));
+        assert(rb.is_ok() && rb.value() && p_bodyless.is_complete());
+        assert(p_bodyless.response().body.empty());
+    }
 }
 
 static void test_websocket_rfc6455_core() {
