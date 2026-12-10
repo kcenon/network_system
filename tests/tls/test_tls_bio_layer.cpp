@@ -258,11 +258,127 @@ static std::string generate_crl_pem(const std::string& ca_cert_pem, const std::s
     return pem;
 }
 
-static void test_tls_crl_revocation_check() {
-    auto [cert_pem, key_pem] = generate_ephemeral_cert_and_key();  // serial = 1
+static std::pair<std::string, std::string> generate_leaf_signed_by_ca(
+    const std::string& ca_cert_pem, const std::string& ca_key_pem, long serial) {
+    BIO* cbio = ::BIO_new_mem_buf(ca_cert_pem.data(), static_cast<int>(ca_cert_pem.size()));
+    X509* ca = ::PEM_read_bio_X509(cbio, nullptr, nullptr, nullptr);
+    ::BIO_free(cbio);
+    assert(ca != nullptr);
 
-    // 1. Non-revoked serial (CRL revokes serial 99, cert has serial 1) -> handshake succeeds
-    const std::string crl_other = generate_crl_pem(cert_pem, key_pem, 99);
+    BIO* kbio = ::BIO_new_mem_buf(ca_key_pem.data(), static_cast<int>(ca_key_pem.size()));
+    EVP_PKEY* ca_key = ::PEM_read_bio_PrivateKey(kbio, nullptr, nullptr, nullptr);
+    ::BIO_free(kbio);
+    assert(ca_key != nullptr);
+
+    EVP_PKEY* leaf_key = ::EVP_EC_gen("P-256");
+    assert(leaf_key != nullptr);
+
+    X509* leaf = ::X509_new();
+    assert(leaf != nullptr);
+    assert(::X509_set_version(leaf, 2) == 1);
+    assert(::ASN1_INTEGER_set(::X509_get_serialNumber(leaf), serial) == 1);
+    ::X509_gmtime_adj(::X509_getm_notBefore(leaf), -60);
+    ::X509_gmtime_adj(::X509_getm_notAfter(leaf), 3600);
+    assert(::X509_set_pubkey(leaf, leaf_key) == 1);
+
+    X509_NAME* subj = const_cast<X509_NAME*>(::X509_get_subject_name(leaf));
+    ::X509_NAME_add_entry_by_txt(subj, "CN", MBSTRING_ASC,
+                                 reinterpret_cast<const unsigned char*>("localhost"), -1, -1, 0);
+    assert(::X509_set_issuer_name(leaf, ::X509_get_subject_name(ca)) == 1);
+
+    X509V3_CTX ctx{};
+    X509V3_set_ctx_nodb(&ctx);
+    ::X509V3_set_ctx(&ctx, ca, leaf, nullptr, nullptr, 0);
+    X509_EXTENSION* ext =
+        ::X509V3_EXT_conf_nid(nullptr, &ctx, NID_subject_alt_name, "DNS:localhost,IP:127.0.0.1");
+    assert(ext != nullptr);
+    assert(::X509_add_ext(leaf, ext, -1) == 1);
+    ::X509_EXTENSION_free(ext);
+
+    assert(::X509_sign(leaf, ca_key, ::EVP_sha256()) > 0);
+
+    BIO* out_c = ::BIO_new(::BIO_s_mem());
+    assert(::PEM_write_bio_X509(out_c, leaf) == 1);
+    char* cdata = nullptr;
+    long clen = ::BIO_get_mem_data(out_c, &cdata);
+    std::string leaf_cert_pem(cdata, static_cast<std::size_t>(clen));
+    ::BIO_free(out_c);
+
+    BIO* out_k = ::BIO_new(::BIO_s_mem());
+    assert(::PEM_write_bio_PrivateKey(out_k, leaf_key, nullptr, nullptr, 0, nullptr, nullptr) == 1);
+    char* kdata = nullptr;
+    long klen = ::BIO_get_mem_data(out_k, &kdata);
+    std::string leaf_key_pem(kdata, static_cast<std::size_t>(klen));
+    ::BIO_free(out_k);
+
+    ::X509_free(leaf);
+    ::EVP_PKEY_free(leaf_key);
+    ::EVP_PKEY_free(ca_key);
+    ::X509_free(ca);
+    return {std::move(leaf_cert_pem), std::move(leaf_key_pem)};
+}
+
+static std::pair<std::string, std::string> generate_ca_cert_and_key() {
+    EVP_PKEY* ca_key = ::EVP_EC_gen("P-256");
+    assert(ca_key != nullptr);
+
+    X509* ca = ::X509_new();
+    assert(ca != nullptr);
+    assert(::X509_set_version(ca, 2) == 1);
+    assert(::ASN1_INTEGER_set(::X509_get_serialNumber(ca), 1) == 1);
+    ::X509_gmtime_adj(::X509_getm_notBefore(ca), -60);
+    ::X509_gmtime_adj(::X509_getm_notAfter(ca), 3600);
+    assert(::X509_set_pubkey(ca, ca_key) == 1);
+
+    X509_NAME* subj = const_cast<X509_NAME*>(::X509_get_subject_name(ca));
+    ::X509_NAME_add_entry_by_txt(subj, "CN", MBSTRING_ASC,
+                                 reinterpret_cast<const unsigned char*>("kcenon-test-ca"), -1, -1,
+                                 0);
+    assert(::X509_set_issuer_name(ca, subj) == 1);
+
+    X509V3_CTX ctx{};
+    X509V3_set_ctx_nodb(&ctx);
+    ::X509V3_set_ctx(&ctx, ca, ca, nullptr, nullptr, 0);
+    X509_EXTENSION* bc =
+        ::X509V3_EXT_conf_nid(nullptr, &ctx, NID_basic_constraints, "critical,CA:TRUE");
+    assert(bc != nullptr);
+    assert(::X509_add_ext(ca, bc, -1) == 1);
+    ::X509_EXTENSION_free(bc);
+
+    X509_EXTENSION* ku =
+        ::X509V3_EXT_conf_nid(nullptr, &ctx, NID_key_usage, "critical,keyCertSign,cRLSign");
+    assert(ku != nullptr);
+    assert(::X509_add_ext(ca, ku, -1) == 1);
+    ::X509_EXTENSION_free(ku);
+
+    assert(::X509_sign(ca, ca_key, ::EVP_sha256()) > 0);
+
+    BIO* out_c = ::BIO_new(::BIO_s_mem());
+    assert(::PEM_write_bio_X509(out_c, ca) == 1);
+    char* cdata = nullptr;
+    long clen = ::BIO_get_mem_data(out_c, &cdata);
+    std::string ca_cert_pem(cdata, static_cast<std::size_t>(clen));
+    ::BIO_free(out_c);
+
+    BIO* out_k = ::BIO_new(::BIO_s_mem());
+    assert(::PEM_write_bio_PrivateKey(out_k, ca_key, nullptr, nullptr, 0, nullptr, nullptr) == 1);
+    char* kdata = nullptr;
+    long klen = ::BIO_get_mem_data(out_k, &kdata);
+    std::string ca_key_pem(kdata, static_cast<std::size_t>(klen));
+    ::BIO_free(out_k);
+
+    ::X509_free(ca);
+    ::EVP_PKEY_free(ca_key);
+    return {std::move(ca_cert_pem), std::move(ca_key_pem)};
+}
+
+static void test_tls_crl_revocation_check() {
+    auto [ca_cert_pem, ca_key_pem] = generate_ca_cert_and_key();  // CA serial = 1
+    auto [leaf_cert_pem, leaf_key_pem] =
+        generate_leaf_signed_by_ca(ca_cert_pem, ca_key_pem, 2);  // leaf serial = 2
+
+    // 1. Non-revoked serial (CRL revokes serial 99, leaf has serial 2) -> handshake succeeds
+    const std::string crl_other = generate_crl_pem(ca_cert_pem, ca_key_pem, 99);
     {
         tls_policy_config srv_cfg{};
         srv_cfg.profile = tls_profile::messaging_tls13;
@@ -277,17 +393,17 @@ static void test_tls_crl_revocation_check() {
         tls_bio_engine client;
         assert(server
                    .init(tls_role::server, transport_security::tls_strict(srv_cfg), nullptr,
-                         cert_pem, key_pem, {})
+                         leaf_cert_pem, leaf_key_pem, {})
                    .is_ok());
         assert(client
                    .init(tls_role::client, transport_security::tls_strict(cli_cfg), nullptr, {}, {},
-                         cert_pem)
+                         ca_cert_pem)
                    .is_ok());
         assert(drive_bio_handshake(client, server));
     }
 
-    // 2. Revoked serial (CRL revokes serial 1) -> handshake MUST fail
-    const std::string crl_revoked = generate_crl_pem(cert_pem, key_pem, 1);
+    // 2. Revoked serial (CRL revokes leaf serial 2) -> handshake MUST fail
+    const std::string crl_revoked = generate_crl_pem(ca_cert_pem, ca_key_pem, 2);
     {
         tls_policy_config srv_cfg{};
         srv_cfg.profile = tls_profile::messaging_tls13;
@@ -302,11 +418,11 @@ static void test_tls_crl_revocation_check() {
         tls_bio_engine client;
         assert(server
                    .init(tls_role::server, transport_security::tls_strict(srv_cfg), nullptr,
-                         cert_pem, key_pem, {})
+                         leaf_cert_pem, leaf_key_pem, {})
                    .is_ok());
         assert(client
                    .init(tls_role::client, transport_security::tls_strict(cli_cfg), nullptr, {}, {},
-                         cert_pem)
+                         ca_cert_pem)
                    .is_ok());
         assert(!drive_bio_handshake(client, server));
     }

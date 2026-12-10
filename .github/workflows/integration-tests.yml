@@ -171,7 +171,7 @@ jobs:
             -DCMAKE_PREFIX_PATH=${{ github.workspace }}/deps/install \
             -DBUILD_TESTS=ON \
             -DNETWORK_BUILD_INTEGRATION_TESTS=ON \
-            -DENABLE_COVERAGE=${{ matrix.build_type == 'Debug' && 'ON' || 'OFF' }} \
+            -DKCENON_NETWORK_ENABLE_COVERAGE=${{ matrix.build_type == 'Debug' && 'ON' || 'OFF' }} \
             -DBUILD_EXAMPLES=OFF \
             -DKCENON_WITH_COMMON_SYSTEM=ON \
             -DKCENON_WITH_LOGGER_SYSTEM=ON \

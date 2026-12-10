@@ -145,33 +145,10 @@ void_result iocp_backend::submit(io_op* op) {
         }
         return void_result::err(error_code::io_error, "AcceptEx submission failed");
     } else if (op->kind == io_op_kind::connect) {
-        if (!op->peer_addr || !op->peer_addr_len || *op->peer_addr_len == 0) {
-            // Non-blocking ::connect() was already initiated by create_tcp_connect();
-            // poll socket writability via select() in wait().
-            pending_connects_.push_back(op);
-            return kcenon::network::ok();
-        }
-        LPFN_CONNECTEX connect_ex = nullptr;
-        GUID guid = WSAID_CONNECTEX;
-        DWORD bytes = 0;
-        if (::WSAIoctl(sock, SIO_GET_EXTENSION_FUNCTION_POINTER, &guid, sizeof(guid), &connect_ex,
-                       sizeof(connect_ex), &bytes, nullptr, nullptr) == 0 &&
-            connect_ex != nullptr) {
-            BOOL ok =
-                connect_ex(sock, reinterpret_cast<const sockaddr*>(op->peer_addr),
-                           static_cast<int>(*op->peer_addr_len), nullptr, 0, nullptr, &pkt->ov);
-            if (ok || ::WSAGetLastError() == WSA_IO_PENDING) {
-                (void)pkt.release();
-                return kcenon::network::ok();
-            }
-            const int mapped = map_win32_error(static_cast<DWORD>(::WSAGetLastError()));
-            if (op->try_finish(op_state::completed)) {
-                immediate_ready_.push_back(
-                    io_completion{op->token, io_op_kind::connect, mapped, 0, invalid_socket, op});
-            }
-            return kcenon::network::ok();
-        }
-        return void_result::err(error_code::io_error, "ConnectEx submission failed");
+        // Non-blocking ::connect() was already initiated by create_tcp_connect();
+        // poll socket writability via select() in wait().
+        pending_connects_.push_back(op);
+        return kcenon::network::ok();
     } else {
         return void_result::err(error_code::operation_not_supported, "unsupported IOCP op kind");
     }

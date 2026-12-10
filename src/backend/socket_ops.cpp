@@ -299,32 +299,28 @@ result<connect_attempt> create_tcp_connect(const std::string& host, std::uint16_
             continue;
         fd = static_cast<native_socket_t>(s);
         configure_stream_socket(fd);
-        // ConnectEx requires the socket to be locally bound to wildcard:0
-        sockaddr_storage local_bind{};
-        int local_len = 0;
-        if (ai->ai_family == AF_INET) {
-            auto* in = reinterpret_cast<sockaddr_in*>(&local_bind);
-            in->sin_family = AF_INET;
-            in->sin_addr.s_addr = INADDR_ANY;
-            in->sin_port = 0;
-            local_len = sizeof(sockaddr_in);
-        } else if (ai->ai_family == AF_INET6) {
-            auto* in6 = reinterpret_cast<sockaddr_in6*>(&local_bind);
-            in6->sin6_family = AF_INET6;
-            in6->sin6_addr = in6addr_any;
-            in6->sin6_port = 0;
-            local_len = sizeof(sockaddr_in6);
+        const int rc = ::connect(s, ai->ai_addr, static_cast<int>(ai->ai_addrlen));
+        if (rc == 0) {
+            immediate = true;
+            if (ai->ai_addrlen <= sizeof(remote_addr.storage)) {
+                std::memcpy(remote_addr.storage, ai->ai_addr,
+                            static_cast<std::size_t>(ai->ai_addrlen));
+                remote_addr.len = static_cast<std::uint32_t>(ai->ai_addrlen);
+            }
+            break;
         }
-        if (local_len == 0 || ai->ai_addrlen > sizeof(remote_addr.storage) ||
-            ::bind(s, reinterpret_cast<const sockaddr*>(&local_bind), local_len) != 0) {
-            close_native_socket(fd);
-            fd = invalid_socket;
-            continue;
+        const int werr = ::WSAGetLastError();
+        if (werr == WSAEWOULDBLOCK || werr == WSAEINPROGRESS) {
+            immediate = false;
+            if (ai->ai_addrlen <= sizeof(remote_addr.storage)) {
+                std::memcpy(remote_addr.storage, ai->ai_addr,
+                            static_cast<std::size_t>(ai->ai_addrlen));
+                remote_addr.len = static_cast<std::uint32_t>(ai->ai_addrlen);
+            }
+            break;
         }
-        std::memcpy(remote_addr.storage, ai->ai_addr, static_cast<std::size_t>(ai->ai_addrlen));
-        remote_addr.len = static_cast<std::uint32_t>(ai->ai_addrlen);
-        immediate = false;
-        break;
+        close_native_socket(fd);
+        fd = invalid_socket;
 #else
         int s = ::socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
         if (s < 0)
