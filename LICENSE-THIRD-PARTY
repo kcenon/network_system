@@ -1,111 +1,41 @@
 # Third-Party License Compliance
 
 This file documents third-party dependencies and their license compatibility
-with the project's BSD-3-Clause license.
+with `kcenon_network`'s BSD-3-Clause license.
 
-## ASIO (Standalone)
+## OpenSSL (Optional — Enabled by `KCENON_NETWORK_ENABLE_TLS=ON`)
 
-| Item               | Value                                          |
-|--------------------|--------------------------------------------- --|
-| Component          | Standalone Asio C++ Library                    |
-| License            | BSL-1.0 (Boost Software License 1.0)          |
-| Pinned Version     | 1.30.2 (tag: asio-1-30-2)                     |
-| Usage              | Asynchronous I/O, networking, timers           |
-| Linking            | Header-only (no linking concerns)              |
-| BSD-3 Compatible   | Yes                                            |
+| Item               | Value                                                             |
+|--------------------|-------------------------------------------------------------------|
+| Component          | OpenSSL 3.5+ / 4.x (`libssl`, `libcrypto`)                        |
+| License            | Apache-2.0                                                        |
+| Usage              | TLS 1.2/1.3, mTLS, DTLS 1.2+, and native QUIC (RFC 9000/9001)     |
+| Platforms          | All (Linux, macOS, Windows)                                       |
+| Linking            | Static or dynamic                                                 |
+| BSD-3 Compatible   | Yes                                                               |
 
-### Version Pinning Rationale
+### License Details
 
-ASIO is the core networking dependency. The version is pinned for:
-1. **SOUP traceability** (IEC 62304): Exact version identification required
-2. **Reproducible builds**: Same behavior across vcpkg, system, and FetchContent paths
-3. **Security auditing**: Enables CVE tracking and upgrade planning
-4. **Build consistency**: Prevents subtle behavioral differences between build paths
+OpenSSL 3.0+ is licensed under the Apache License 2.0, which is permissive and
+compatible with BSD-3-Clause. When built with `-DKCENON_NETWORK_ENABLE_TLS=OFF`,
+`kcenon_network` has **zero** external third-party dependencies beyond the C++20
+standard library and OS networking APIs.
 
-### Version Synchronization
+## Intentionally Zero-Dependency Components
 
-The pinned ASIO version must be kept in sync across:
-- `vcpkg.json`: `"version>=": "1.30.2"` constraint
-- `cmake/NetworkSystemDependencies.cmake`: `NETWORK_SYSTEM_ASIO_PINNED_TAG` variable
-- `vcpkg-configuration.json`: baseline (indirectly pins vcpkg port version)
+The following protocol stacks are implemented directly in C++20 with **no**
+third-party libraries:
 
-## fmt
-
-| Item               | Value                                          |
-|--------------------|--------------------------------------------- --|
-| Component          | {fmt} formatting library                       |
-| License            | MIT                                            |
-| Minimum Version    | 10.0.0                                         |
-| Usage              | String formatting                              |
-| BSD-3 Compatible   | Yes                                            |
-
-## zlib
-
-| Item               | Value                                          |
-|--------------------|--------------------------------------------- --|
-| Component          | zlib compression library                       |
-| License            | zlib License                                   |
-| Minimum Version    | 1.3 (CVE-2023-45853 fix)                       |
-| Usage              | HTTP compression support                       |
-| Linking            | Dynamic (shared library)                       |
-| BSD-3 Compatible   | Yes                                            |
-
-## OpenSSL (Optional — ssl feature)
-
-| Item               | Value                                          |
-|--------------------|--------------------------------------------- --|
-| Component          | OpenSSL                                        |
-| License            | Apache-2.0                                     |
-| Minimum Version    | 3.0.0                                          |
-| Usage              | SSL/TLS encryption for secure connections      |
-| Linking            | Dynamic (shared library)                       |
-| BSD-3 Compatible   | Yes                                            |
-
-## LZ4 (Optional — compression)
-
-| Item               | Value                                          |
-|--------------------|----------------------------------------------|
-| Component          | LZ4 compression library                        |
-| License            | BSD-2-Clause                                   |
-| Pinned Version     | 1.9.4                                          |
-| Usage              | LZ4 compression support                        |
-| Linking            | Dynamic (shared library)                       |
-| BSD-3 Compatible   | Yes                                            |
-
-## gRPC (Optional — NETWORK_ENABLE_GRPC_OFFICIAL)
-
-| Item               | Value                                          |
-|--------------------|----------------------------------------------|
-| Component          | gRPC C++ framework                             |
-| License            | Apache-2.0                                     |
-| Pinned Version     | 1.51.1                                         |
-| Usage              | Official gRPC protocol support                 |
-| Linking            | Dynamic (shared library)                       |
-| BSD-3 Compatible   | Yes                                            |
-| Condition          | Enabled when NETWORK_ENABLE_GRPC_OFFICIAL=ON   |
-
-## Protocol Buffers (Optional — with gRPC)
-
-| Item               | Value                                          |
-|--------------------|----------------------------------------------|
-| Component          | Google Protocol Buffers                        |
-| License            | BSD-3-Clause                                   |
-| Pinned Version     | 3.21.12                                        |
-| Usage              | Serialization for gRPC service definitions     |
-| Linking            | Dynamic (shared library)                       |
-| BSD-3 Compatible   | Yes                                            |
-| Condition          | Enabled when NETWORK_ENABLE_GRPC_OFFICIAL=ON   |
+- Event loop & transport backends (`kqueue`, `epoll`, `IOCP` — zero Asio)
+- HTTP/1.1 & WebSocket RFC 6455 codecs
+- HTTP/2 RFC 9113 + HPACK RFC 7541 (including canonical Huffman) — zero `nghttp2`
+- gRPC framing, `Health/Check+Watch`, `ServerReflection v1`, and RFC 1952 `gzip` — zero `grpc++`, `protobuf`, or `zlib`
+- HTTP/3 RFC 9114 + QPACK RFC 9204 (static, dynamic, Huffman) — zero `msquic` / `nghttp3`
 
 ## All Dependencies (License Summary)
 
-| Dependency        | License        | Type     | BSD-3 Compatible |
-|-------------------|----------------|----------|------------------|
-| ASIO              | BSL-1.0        | Core     | Yes              |
-| fmt               | MIT            | Core     | Yes              |
-| zlib              | zlib           | Core     | Yes              |
-| OpenSSL           | Apache-2.0     | Optional | Yes              |
-| LZ4               | BSD-2-Clause   | Optional | Yes              |
-| gRPC              | Apache-2.0     | Optional | Yes              |
-| Protocol Buffers  | BSD-3-Clause   | Optional | Yes              |
-| GTest/GMock       | BSD-3-Clause   | Testing  | Yes              |
-| Google Benchmark  | Apache-2.0     | Testing  | Yes              |
+| Dependency             | License      | Type                          | BSD-3 Compatible |
+|------------------------|--------------|-------------------------------|------------------|
+| OpenSSL 3.5+ / 4.x     | Apache-2.0   | Optional (TLS/QUIC/DTLS)      | Yes              |
+| kcenon/common_system   | BSD-3-Clause | Ecosystem (`STRICT_DEPS=ON`)  | Yes              |
+| kcenon/thread_system   | BSD-3-Clause | Ecosystem (`STRICT_DEPS=ON`)  | Yes              |

@@ -1,53 +1,43 @@
 @PACKAGE_INIT@
 
-##################################################
-# network_system Package Configuration
-##################################################
-
 include(CMakeFindDependencyMacro)
 
-# Find required dependencies
 find_dependency(Threads REQUIRED)
-find_dependency(common_system CONFIG REQUIRED)
-find_dependency(thread_system CONFIG REQUIRED)
 
-# OpenSSL: required when TLS support or WebSocket support (SHA-1 handshake) was enabled
-set(_NETWORK_WITH_TLS @BUILD_TLS_SUPPORT@)
-set(_NETWORK_WITH_WEBSOCKET @BUILD_WEBSOCKET_SUPPORT@)
-if(_NETWORK_WITH_TLS OR _NETWORK_WITH_WEBSOCKET)
-    find_dependency(OpenSSL REQUIRED)
-else()
-    find_dependency(OpenSSL QUIET)
-endif()
-unset(_NETWORK_WITH_TLS)
-unset(_NETWORK_WITH_WEBSOCKET)
-
-# Recreate logger's imported target for installed consumers when enabled.
-if(@BUILD_WITH_LOGGER_SYSTEM@)
-    find_dependency(logger_system CONFIG REQUIRED)
+# REQ-BLD-11 / ADR-046 section 3: mandatory dependencies when KCENON_NETWORK_STRICT_DEPS=ON (default)
+if(@KCENON_NETWORK_STRICT_DEPS@)
+    find_dependency(common_system CONFIG REQUIRED)
+    find_dependency(thread_system CONFIG REQUIRED)
 endif()
 
-find_dependency(ZLIB REQUIRED)
-find_dependency(asio CONFIG REQUIRED)
-
-# Find optional container system dependency
-set(_NETWORK_WITH_CONTAINER_SYSTEM @BUILD_WITH_CONTAINER_SYSTEM@)
-if(_NETWORK_WITH_CONTAINER_SYSTEM)
-    find_dependency(container_system CONFIG QUIET)
+if(@KCENON_NETWORK_ENABLE_TLS@)
+    find_dependency(OpenSSL 3.5 REQUIRED)
 endif()
 
-# Include targets
 include("${CMAKE_CURRENT_LIST_DIR}/network_system-targets.cmake")
 
-# Verify targets exist
+# Legacy compatibility imported aliases (Decision 1.A)
+if(NOT TARGET network_system::network_system AND TARGET kcenon::network_all)
+    add_library(network_system::network_system INTERFACE IMPORTED)
+    target_link_libraries(network_system::network_system INTERFACE kcenon::network_all)
+endif()
+if(NOT TARGET NetworkSystem::network-all AND TARGET kcenon::network_all)
+    add_library(NetworkSystem::network-all INTERFACE IMPORTED)
+    target_link_libraries(NetworkSystem::network-all INTERFACE kcenon::network_all)
+endif()
+if(NOT TARGET NetworkSystem::network AND TARGET kcenon::network_all)
+    add_library(NetworkSystem::network INTERFACE IMPORTED)
+    target_link_libraries(NetworkSystem::network INTERFACE kcenon::network_all)
+endif()
+if(NOT TARGET NetworkSystem::NetworkSystem AND TARGET kcenon::network_all)
+    add_library(NetworkSystem::NetworkSystem INTERFACE IMPORTED)
+    target_link_libraries(NetworkSystem::NetworkSystem INTERFACE kcenon::network_all)
+endif()
+
 check_required_components(network_system)
 
-# Set variables for compatibility
+# Compatibility variables
 set(network_system_FOUND TRUE)
-
-# Provide information about the package
-set(network_system_VERSION @PROJECT_VERSION@)
-set(network_system_INCLUDE_DIRS "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@/network_system")
+set(network_system_VERSION "@PROJECT_VERSION@")
+set(network_system_INCLUDE_DIRS "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
 set(network_system_LIBRARIES network_system::network_system)
-
-message(STATUS "Found network_system: ${network_system_VERSION}")

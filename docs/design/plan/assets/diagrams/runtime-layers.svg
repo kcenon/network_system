@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" width="960" height="760" role="img" aria-label="Runtime Architecture Layers">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="760" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Core Runtime Layer Architecture</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/runtime-architecture.md · Section 2.1</text>
+  <line x1="24" y1="64" x2="936" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="24" y="78" width="630" height="62" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,78 h610 a10,10 0 0 1 10,10 v18 h-630 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="24" y1="106" x2="654" y2="106" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="97" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#3730a3">Public API Layer</text>
+  <rect x="568.0" y="83" width="76.0" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+  <text x="606.0" y="95.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">ADR-040~</text>
+  <text x="38" y="124" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#1e293b">facade, i_protocol_client/server, i_session, callback types, error codes</text>
+  <line x1="339" y1="140" x2="339" y2="156" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="158" width="630" height="76" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,158 h610 a10,10 0 0 1 10,10 v18 h-630 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="24" y1="186" x2="654" y2="186" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="177" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#115e59">Protocol Layer</text>
+  <rect x="568.0" y="163" width="76.0" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+  <text x="606.0" y="175.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">ADR-020~</text>
+  <text x="38" y="204" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#1e293b">HTTP/1.1, WebSocket, HTTP/2, ... — pure parser entrypoints (REQ-TST-06)</text>
+  <text x="38" y="221" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#1e293b">TLS Transform Layer (stream transform)</text>
+  <line x1="339" y1="234" x2="339" y2="250" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="252" width="630" height="224" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="38" y="369.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1e40af">Runtime Core (runtime-architecture)</text>
+  <rect x="485.5" y="257" width="158.5" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+  <text x="564.75" y="269.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">No thread_system dependency</text>
+  <rect x="40" y="290" width="286" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,290 h266 a10,10 0 0 1 10,10 v18 h-286 v-18 a10,10 0 0 1 10,-10 z" fill="#f1f5f9" opacity="0.85"/>
+  <line x1="40" y1="318" x2="326" y2="318" stroke="#cbd5e1" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="309" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#0f172a">runtime ──owns──&gt; loop[0..N-1]</text>
+  <text x="54" y="336" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">slot_table, op_table, timer_heap</text>
+  <text x="54" y="353" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">post_queue, ready_list, deferred_list</text>
+  <text x="54" y="370" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">uses ──&gt; io_backend (interface)</text>
+  <rect x="340" y="290" width="298" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M350,290 h278 a10,10 0 0 1 10,10 v18 h-298 v-18 a10,10 0 0 1 10,-10 z" fill="#f1f5f9" opacity="0.85"/>
+  <line x1="340" y1="318" x2="638" y2="318" stroke="#cbd5e1" stroke-width="0.8" opacity="0.4"/>
+  <text x="354" y="309" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#0f172a">stream_conn / datagram_sock / listener</text>
+  <text x="354" y="336" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">send_queue (byte accounting, watermarks)</text>
+  <text x="354" y="353" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">recv_buffer (borrowed view), deadline set</text>
+  <text x="354" y="370" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">callback slots + dispatcher gate (loop-pinned)</text>
+  <rect x="40" y="386" width="286" height="78" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,386 h266 a10,10 0 0 1 10,10 v18 h-286 v-18 a10,10 0 0 1 10,-10 z" fill="#f1f5f9" opacity="0.85"/>
+  <line x1="40" y1="414" x2="326" y2="414" stroke="#cbd5e1" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="405" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#0f172a">component core · Common Seams</text>
+  <text x="54" y="432" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">server/client stop state, gate, in-flight count</text>
+  <text x="54" y="449" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">clock_source, resolver (interface)</text>
+  <text x="54" y="466" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">logger / trace hook / exception / metrics</text>
+  <rect x="340" y="386" width="298" height="78" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M350,386 h278 a10,10 0 0 1 10,10 v18 h-298 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="340" y1="414" x2="638" y2="414" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="354" y="405" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#92400e">execution_env Seam (Non-owning Ref)</text>
+  <text x="354" y="432" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">refs (non-owning) ──&gt; loop_thread_provider</text>
+  <text x="354" y="449" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">offload_executor (resolve · offload)</text>
+  <line x1="339" y1="476" x2="339" y2="492" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="494" width="630" height="58" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,494 h610 a10,10 0 0 1 10,10 v18 h-630 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="24" y1="522" x2="654" y2="522" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="513" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1e40af">io_backend Implementations</text>
+  <rect x="560.5" y="499" width="83.5" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+  <text x="602.25" y="511.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">Over Test Seam</text>
+  <text x="38" y="540" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#1e293b">epoll_backend  |  kqueue_backend  |  iocp_backend  |  sim_backend (test target)</text>
+  <line x1="339" y1="552" x2="339" y2="568" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="570" width="630" height="66" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,570 h610 a10,10 0 0 1 10,10 v18 h-630 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="24" y1="598" x2="654" y2="598" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="589" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#334155">Platform Socket Layer (sockops)</text>
+  <text x="38" y="616" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#1e293b">EINTR retry, close wrapper, SIGPIPE suppress, CLOEXEC/NONBLOCK,</text>
+  <text x="38" y="633" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" fill="#1e293b">accept error classification, SO_ERROR, AcceptEx/ConnectEx context</text>
+  <line x1="339" y1="636" x2="339" y2="650" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="652" width="308" height="92" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,652 h288 a10,10 0 0 1 10,10 v18 h-308 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="24" y1="680" x2="332" y2="680" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="671" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#92400e">sys_api: OS Call Table</text>
+  <rect x="231.0" y="657" width="91.0" height="18" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="276.5" y="669.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">Under Test Seam</text>
+  <text x="38" y="698" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Default impl (forward to OS)</text>
+  <text x="38" y="715" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Injection decorator (test target: EINTR,</text>
+  <text x="38" y="732" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">EAGAIN, short I/O, Nth failure)</text>
+  <line x1="332" y1="698" x2="354" y2="698" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="356" y="652" width="298" height="92" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M366,652 h278 a10,10 0 0 1 10,10 v18 h-298 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="356" y1="680" x2="654" y2="680" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="370" y="671" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#334155">Operating System (OS)</text>
+  <text x="370" y="698" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">epoll / kqueue / IOCP</text>
+  <text x="370" y="715" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">BSD Sockets / Winsock</text>
+  <text x="370" y="732" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">getaddrinfo</text>
+  <rect x="682" y="252" width="254" height="298" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M692,252 h234 a10,10 0 0 1 10,10 v18 h-254 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="682" y1="280" x2="936" y2="280" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="696" y="271" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#115e59">Integration Layer (Default Env)</text>
+  <text x="696" y="298" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Separate target (thread_system ·</text>
+  <text x="696" y="315" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">common_system dependency)</text>
+  <text x="696" y="332" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b"></text>
+  <text x="696" y="349" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• loop_thread_provider:</text>
+  <text x="696" y="366" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">  thread_base derived worker (1/loop)</text>
+  <text x="696" y="383" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• thread_pool (explicit thread_context):</text>
+  <text x="696" y="400" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">  default_resolver, offloading</text>
+  <text x="696" y="417" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• offload_executor: IExecutor +</text>
+  <text x="696" y="434" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">  cancellation_token</text>
+  <text x="696" y="451" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• queued_logger / IMonitor (PV-12)</text>
+  <text x="696" y="468" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• Teardown (external thread only):</text>
+  <text x="696" y="485" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">  stop runtime → join pool → join workers</text>
+  <line x1="638" y1="425" x2="682" y2="425" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+  <rect x="638.2" y="404.5" width="43.5" height="18" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="660.0" y="417.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="600" fill="#d97706" text-anchor="middle">Seam</text>
+  <rect x="682" y="570" width="254" height="92" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4" filter="url(#shadow)"/>
+  <path d="M692,570 h234 a10,10 0 0 1 10,10 v18 h-254 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="682" y1="598" x2="936" y2="598" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="696" y="589" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#92400e">Test Support / Minimal Build</text>
+  <text x="696" y="616" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">std::thread-backed execution env</text>
+  <text x="696" y="633" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">(Fallback path if PV-09 fails)</text>
+  <text x="696" y="650" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">sim_backend · mock clock &amp; resolver</text>
+</svg>
