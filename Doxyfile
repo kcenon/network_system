@@ -3,7 +3,7 @@
 PROJECT_NAME           = "network_system"
 PROJECT_NUMBER         = "1.0.0"
 PROJECT_BRIEF          = "Zero-Asio C++20 Asynchronous Networking Library (TCP/TLS/UDP/HTTP/WS/HTTP2/gRPC/QUIC/HTTP3/DTLS)"
-OUTPUT_DIRECTORY       = build/docs/api
+OUTPUT_DIRECTORY       = documents
 CREATE_SUBDIRS         = NO
 ALLOW_UNICODE_NAMES    = NO
 OUTPUT_LANGUAGE        = English

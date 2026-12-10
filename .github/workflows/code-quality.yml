@@ -151,6 +151,7 @@ jobs:
           -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -ftest-coverage" \
           -DCMAKE_C_FLAGS="--coverage -fprofile-arcs -ftest-coverage" \
           -DKCENON_NETWORK_ENABLE_TLS=OFF \
+          -DKCENON_NETWORK_STRICT_DEPS=OFF \
           -DKCENON_NETWORK_BUILD_TESTS=ON \
           -DKCENON_NETWORK_BUILD_EXAMPLES=OFF \
           -DKCENON_NETWORK_BUILD_BENCHMARKS=OFF \
