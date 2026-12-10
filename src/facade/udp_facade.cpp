@@ -83,7 +83,7 @@ public:
                 }
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close() override {
@@ -166,7 +166,7 @@ public:
         const std::uint16_t req_port = (port != 0) ? port : cfg_.port;
         if (running_.exchange(true, std::memory_order_acq_rel)) {
             if (req_port != 0 && req_port == bound_port_) {
-                return void_result::ok();  // Idempotent start on same port (ADR-042)
+                return kcenon::network::ok();  // Idempotent start on same port (ADR-042)
             }
             return void_result::err(error_code::invalid_state, "UDP server already running");
         }
@@ -238,12 +238,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         explicit_stop_.store(true, std::memory_order_release);
         if (loop_) {
@@ -253,7 +253,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -270,7 +270,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -545,7 +545,7 @@ public:
         }
         if (running_.exchange(true, std::memory_order_acq_rel)) {
             if (host_ == host && port_ == port) {
-                return void_result::ok();  // Idempotent start (ADR-042)
+                return kcenon::network::ok();  // Idempotent start (ADR-042)
             }
             return void_result::err(error_code::invalid_state, "UDP client already running");
         }
@@ -641,12 +641,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         explicit_stop_.store(true, std::memory_order_release);
         if (loop_) {
@@ -656,7 +656,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -673,7 +673,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -715,7 +715,7 @@ public:
                 }
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void set_receive_callback(receive_callback_t cb) override {

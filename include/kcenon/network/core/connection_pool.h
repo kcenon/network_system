@@ -60,7 +60,7 @@ public:
             return void_result::err(error_code::invalid_state, "connection_pool is shut down");
         }
         if (initialized_)
-            return void_result::ok();
+            return kcenon::network::ok();
         if (cfg_.pool_size == 0 || !factory_) {
             return void_result::err(error_code::invalid_argument,
                                     "pool_size must be > 0 and factory must be valid");
@@ -93,7 +93,7 @@ public:
             idle_.push_back(std::move(cli));
         }
         initialized_ = true;
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     [[nodiscard]] result<client_ptr> acquire() {

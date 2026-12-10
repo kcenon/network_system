@@ -24,7 +24,7 @@ public:
     // ADR-049 section 2: non-blocking / context-safe stop check.
     [[nodiscard]] virtual void_result try_wait_for_stop() {
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     [[nodiscard]] virtual bool try_wait_for_stop(std::chrono::milliseconds) {

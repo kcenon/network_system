@@ -1,6 +1,6 @@
 # Network System
 
-상태: 활성 | 버전: **1.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
+Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_system/releases/tag/v0.1.1) | 개발 버전: **1.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
 
 > **언어:** [English](README.md) | **한국어**
 

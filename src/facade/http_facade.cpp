@@ -206,12 +206,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (loop_) {
             const bool on_loop = loop_->is_on_loop_thread();
@@ -220,7 +220,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -237,7 +237,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -261,7 +261,7 @@ public:
                                     "HTTP payload exceeds max_body_bytes");
         }
         if (data.empty()) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (loop_->is_on_loop_thread()) {
             return do_send_on_loop(std::move(data));
@@ -271,7 +271,7 @@ public:
                 (void)do_send_on_loop(std::move(payload));
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void set_receive_callback(receive_callback_t cb) override {
@@ -334,7 +334,7 @@ private:
                 if (cb)
                     cb();
             });
-            return void_result::ok();
+            return kcenon::network::ok();
         }
 #if !defined(KCENON_NETWORK_NO_TLS)
         tls_internal::tls_stream_config tcfg{};
@@ -909,7 +909,7 @@ void_result http_server::start(std::uint16_t port) {
 
 void_result http_server::stop() {
     if (!impl_->tcp_srv)
-        return void_result::ok();
+        return kcenon::network::ok();
     return impl_->tcp_srv->stop();
 }
 
@@ -924,7 +924,7 @@ void http_server::wait_for_stop() {
 
 void_result http_server::try_wait_for_stop() {
     if (!impl_->tcp_srv)
-        return void_result::ok();
+        return kcenon::network::ok();
     return impl_->tcp_srv->try_wait_for_stop();
 }
 

@@ -383,17 +383,17 @@ void_result h2_connection::submit_response(std::uint32_t stream_id,
     } else {
         streams_.erase(stream_id);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result h2_connection::feed(std::span<const std::uint8_t> data) {
     if (data.empty())
-        return void_result::ok();
+        return kcenon::network::ok();
     rx_buf_.insert(rx_buf_.end(), data.begin(), data.end());
 
     if (!preface_received_) {
         if (rx_buf_.size() < k_client_preface_len)
-            return void_result::ok();
+            return kcenon::network::ok();
         if (std::memcmp(rx_buf_.data(), k_client_preface, k_client_preface_len) != 0) {
             send_goaway(http2::h2_error_code::protocol_error);
             return void_result::err(error_code::protocol_violation,
@@ -414,7 +414,7 @@ void_result h2_connection::feed(std::span<const std::uint8_t> data) {
                                     "HTTP/2 frame exceeds max_frame_size");
         }
         if (rx_buf_.size() < 9 + len)
-            return void_result::ok();
+            return kcenon::network::ok();
 
         const auto type = static_cast<h2_frame_type>(rx_buf_[3]);
         const std::uint8_t flags = rx_buf_[4];
@@ -427,7 +427,7 @@ void_result h2_connection::feed(std::span<const std::uint8_t> data) {
             return r;
         }
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
@@ -453,7 +453,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                     return void_result::err(error_code::protocol_violation,
                                             "SETTINGS ACK must have empty payload");
                 }
-                return void_result::ok();
+                return kcenon::network::ok();
             }
             if (payload.size() % 6 != 0) {
                 send_goaway(http2::h2_error_code::frame_size_error);
@@ -512,7 +512,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 }
             }
             write_frame(h2_frame_type::settings, h2_flags::ack, 0, {});
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::ping: {
             if (stream_id != 0 || payload.size() != 8) {
@@ -528,11 +528,11 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 }
                 on_ping_ack_(opaque);
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::goaway: {
             goaway_received_ = true;
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::window_update: {
             if (payload.size() != 4) {
@@ -560,13 +560,13 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                                               http2::h2_error_code::flow_control_error));
                         write_frame(h2_frame_type::rst_stream, 0, stream_id, rst);
                         streams_.erase(it);
-                        return void_result::ok();
+                        return kcenon::network::ok();
                     }
                     it->second.send_window += static_cast<std::int64_t>(inc);
                 }
             }
             flush_flow_controlled_data();
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::rst_stream: {
             if (stream_id == 0 || payload.size() != 4) {
@@ -585,7 +585,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 return void_result::err(error_code::protocol_violation,
                                         "HTTP/2 Rapid Reset limit exceeded (ENHANCE_YOUR_CALM)");
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::headers: {
             if (stream_id == 0) {
@@ -599,7 +599,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                     write_u32_be(rst,
                                  static_cast<std::uint32_t>(http2::h2_error_code::refused_stream));
                     write_frame(h2_frame_type::rst_stream, 0, stream_id, rst);
-                    return void_result::ok();
+                    return kcenon::network::ok();
                 }
                 last_peer_stream_id_ = std::max(last_peer_stream_id_, stream_id);
             }
@@ -636,7 +636,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 return finish_header_block(stream_id, cont_end_stream_);
             }
             awaiting_continuation_ = true;
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::continuation: {
             if (!awaiting_continuation_ || stream_id != cont_stream_id_) {
@@ -659,7 +659,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 awaiting_continuation_ = false;
                 return finish_header_block(stream_id, cont_end_stream_);
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::data: {
             if (stream_id == 0) {
@@ -712,7 +712,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                     }
                 }
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         case h2_frame_type::priority_update: {
             // RFC 9218 §7.1: PRIORITY_UPDATE MUST be sent on stream 0 with >= 4-byte payload.
@@ -735,10 +735,10 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
             } else {
                 pending_priorities_[prioritized_sid] = prio;
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         default:
-            return void_result::ok();
+            return kcenon::network::ok();
     }
 }
 
@@ -808,7 +808,7 @@ void_result h2_connection::finish_header_block(std::uint32_t stream_id, bool end
                 on_response_(resp);
         }
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 }  // namespace kcenon::network::http2_internal

@@ -52,10 +52,10 @@ listener::~listener() {
 
 void_result listener::start() {
     if (running_)
-        return void_result::ok();
+        return kcenon::network::ok();
     running_ = true;
     arm_accept();
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void listener::stop() {

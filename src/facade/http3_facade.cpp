@@ -599,7 +599,7 @@ void_result http3_server::start(std::uint16_t port) {
 
 void_result http3_server::stop() {
     if (!impl_->quic_srv)
-        return void_result::ok();
+        return kcenon::network::ok();
     return impl_->quic_srv->stop();
 }
 
@@ -614,7 +614,7 @@ void http3_server::wait_for_stop() {
 
 void_result http3_server::try_wait_for_stop() {
     if (!impl_->quic_srv)
-        return void_result::ok();
+        return kcenon::network::ok();
     return impl_->quic_srv->try_wait_for_stop();
 }
 
@@ -772,7 +772,7 @@ void_result http3_client::connect(const std::string& host, std::uint16_t port) {
         (void)disconnect();
         return void_result::err(err);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result http3_client::disconnect() {
@@ -788,7 +788,7 @@ void_result http3_client::disconnect() {
         (void)cli->stop();
         cli->wait_for_stop();
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 bool http3_client::is_connected() const noexcept {

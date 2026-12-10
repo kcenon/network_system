@@ -787,7 +787,7 @@ public:
                 }
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     // Decode a QPACK field section referencing both static and dynamic tables.

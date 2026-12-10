@@ -1024,7 +1024,7 @@ void_result grpc_client::connect_endpoints(
         impl_->channels.clear();
         return void_result::err(first_err);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result grpc_client::disconnect() {
@@ -1034,7 +1034,7 @@ void_result grpc_client::disconnect() {
             (void)slot.h2->disconnect();
     }
     impl_->channels.clear();
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 bool grpc_client::is_connected() const noexcept {

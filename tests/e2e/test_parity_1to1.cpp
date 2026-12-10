@@ -70,7 +70,7 @@ public:
         return true;
     }
     void_result send(std::vector<std::uint8_t>) override {
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     void close() override {}
 };
@@ -79,7 +79,7 @@ void test_interfaces_observer_and_error_model() {
     // 1. PascalCase Result<T> / VoidResult + std::error_code category
     Result<int> r = Result<int>::ok(42);
     assert(r.is_ok() && r.value() == 42);
-    VoidResult vr = VoidResult::ok();
+    VoidResult vr = kcenon::network::ok();
     assert(vr.is_ok());
 
     std::error_code ec = errc::backpressure_saturated;

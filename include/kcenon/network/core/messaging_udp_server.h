@@ -44,7 +44,7 @@ public:
 
     [[nodiscard]] void_result stop_server() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
 

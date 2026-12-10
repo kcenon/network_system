@@ -185,10 +185,10 @@ public:
             return void_result::err(error_code::connection_closed, "DTLS session closed");
         }
         if (data.empty())
-            return void_result::ok();
+            return kcenon::network::ok();
         std::lock_guard<std::mutex> lk(tx_mu_);
         tx_queue_.push_back(std::move(data));
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close() override {
@@ -324,17 +324,17 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel))
-            return void_result::ok();
+            return kcenon::network::ok();
         stop_flag_.store(true, std::memory_order_release);
         if (!env_handle_.is_on_env_thread()) {
             wait_for_stop();
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -350,7 +350,7 @@ public:
                                     "try_wait_for_stop called on DTLS worker thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -746,17 +746,17 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel))
-            return void_result::ok();
+            return kcenon::network::ok();
         stop_flag_.store(true, std::memory_order_release);
         if (!env_handle_.is_on_env_thread()) {
             wait_for_stop();
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -772,7 +772,7 @@ public:
                                     "try_wait_for_stop called on DTLS worker thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -794,10 +794,10 @@ public:
             return void_result::err(error_code::connection_closed, "DTLS client not connected");
         }
         if (data.empty())
-            return void_result::ok();
+            return kcenon::network::ok();
         std::lock_guard<std::mutex> lk(tx_mu_);
         tx_queue_.push_back(std::move(data));
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void set_receive_callback(receive_callback_t cb) override {

@@ -86,21 +86,30 @@ using namespace kcenon::network::ws_internal;
 
 void test_oom_send_queue() {
     send_queue q;
-    std::vector<std::uint8_t> payload(64, 0xAB);
+    std::size_t committed_bytes = 0;
 
-    // Force OOM on deque block allocation during first enqueue
+    // Enqueue chunks under OOM until the underlying deque must allocate a new block
     bool caught = false;
     try {
         scoped_oom oom(0);
-        (void)q.enqueue(std::move(payload), send_priority::data);
+        for (int i = 0; i < 64; ++i) {
+            std::vector<std::uint8_t> payload(64, 0xAB);
+            auto r = q.enqueue(std::move(payload), send_priority::data);
+            assert(r.is_ok());
+            committed_bytes += 64;
+        }
     } catch (const std::bad_alloc&) {
         caught = true;
     }
-    // Strong exception safety: byte counters must remain 0 if push_back threw
-    assert(q.data_bytes() == 0);
+    // Strong exception safety: byte counters must match only committed enqueues
+    assert(caught);
+    assert(q.data_bytes() == committed_bytes);
     assert(q.control_bytes() == 0);
+    if (committed_bytes > 0) {
+        q.consume(committed_bytes);
+    }
+    assert(q.data_bytes() == 0);
     assert(!q.has_pending());
-    (void)caught;
 
     // Subsequent normal enqueue must succeed cleanly
     auto ok = q.enqueue(std::vector<std::uint8_t>(32, 0xCD), send_priority::data);

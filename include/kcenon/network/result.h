@@ -106,6 +106,10 @@ private:
     std::optional<error_info> error_;
 };
 
+inline VoidResult ok() noexcept {
+    return VoidResult::ok();
+}
+
 }  // namespace kcenon::common
 #endif
 
@@ -121,6 +125,10 @@ using error_info = kcenon::common::error_info;
 template <typename T>
 using Result = kcenon::common::Result<T>;
 using VoidResult = kcenon::common::VoidResult;
+
+[[nodiscard]] inline void_result ok() {
+    return kcenon::common::ok();
+}
 
 struct endpoint_info {
     std::string host{};

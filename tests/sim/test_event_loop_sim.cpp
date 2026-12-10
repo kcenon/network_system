@@ -93,7 +93,7 @@ struct mock_resolver final : resolver {
     std::vector<resolve_callback_t> pending;
     void_result resolve(std::string, std::uint16_t, resolve_callback_t cb) override {
         pending.push_back(std::move(cb));
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     void complete_one() {
         auto cb = std::move(pending.back());

@@ -25,7 +25,7 @@ void_result system_resolver::resolve(std::string host, std::uint16_t port, resol
     }
     // Caller-driven / no-env fallback: resolve synchronously and invoke callback.
     cb(internal::resolve_sync(host, port));
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 }  // namespace abi

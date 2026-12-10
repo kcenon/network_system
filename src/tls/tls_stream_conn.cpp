@@ -78,7 +78,7 @@ void_result tls_stream_conn::start() {
             }
         }
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result tls_stream_conn::send_plaintext(std::span<const std::uint8_t> data,
@@ -90,7 +90,7 @@ void_result tls_stream_conn::send_plaintext(std::span<const std::uint8_t> data,
         return void_result::err(error_code::invalid_state, "TLS handshake not complete");
     }
     if (data.empty()) {
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     auto enc = engine_.encrypt_plaintext(data);
     if (!enc.is_ok()) {
@@ -103,12 +103,12 @@ void_result tls_stream_conn::send_plaintext(std::span<const std::uint8_t> data,
             return sr;
         }
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result tls_stream_conn::initiate_shutdown() {
     if (closed_ || shutdown_sent_) {
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     shutdown_sent_ = true;
     auto sd = engine_.initiate_shutdown();
@@ -118,7 +118,7 @@ void_result tls_stream_conn::initiate_shutdown() {
     if (!sd.value().empty()) {
         return transport_->send(std::move(sd.value()), internal::send_priority::control);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void tls_stream_conn::on_completion(const internal::io_completion& c) {

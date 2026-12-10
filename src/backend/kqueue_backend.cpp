@@ -42,7 +42,7 @@ void_result kqueue_backend::attach(native_socket_t fd, io_token token) {
         return void_result::err(error_code::io_error, "kevent attach failed");
     }
     attached_[fd] = token;
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void kqueue_backend::detach(native_socket_t fd, io_token) noexcept {
@@ -176,19 +176,19 @@ void_result kqueue_backend::submit(io_op* op) {
     }
     if (op->kind == io_op_kind::recv || op->kind == io_op_kind::dgram_recv) {
         try_drive_recv(op, immediate_ready_);
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     if (op->kind == io_op_kind::send || op->kind == io_op_kind::dgram_send) {
         try_drive_send(op, immediate_ready_);
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     if (op->kind == io_op_kind::accept) {
         try_drive_accept(op, immediate_ready_);
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     if (op->kind == io_op_kind::connect) {
         pending_send_[op->fd] = op;
-        return void_result::ok();
+        return kcenon::network::ok();
     }
     return void_result::err(error_code::operation_not_supported, "unsupported op kind");
 }

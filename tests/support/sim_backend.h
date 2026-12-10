@@ -51,7 +51,7 @@ public:
     kcenon::network::void_result attach(kcenon::network::internal::native_socket_t fd,
                                         kcenon::network::internal::io_token token) override {
         attached_[fd] = token;
-        return kcenon::network::void_result::ok();
+        return kcenon::network::ok();
     }
 
     void detach(kcenon::network::internal::native_socket_t fd,
@@ -80,7 +80,7 @@ public:
             if (f.kind == op->kind && f.remaining > 0) {
                 --f.remaining;
                 complete_op(op, op_state::completed, f.err, 0);
-                return kcenon::network::void_result::ok();
+                return kcenon::network::ok();
             }
         }
 
@@ -89,7 +89,7 @@ public:
             if (peer_it == peers_.end()) {
                 complete_op(op, op_state::completed, kcenon::network::error_code::connection_closed,
                             0);
-                return kcenon::network::void_result::ok();
+                return kcenon::network::ok();
             }
             const std::size_t to_send =
                 (max_chunk_ > 0 && op->len > max_chunk_) ? max_chunk_ : op->len;
@@ -98,18 +98,18 @@ public:
             peer_q.insert(peer_q.end(), src, src + to_send);
             complete_op(op, op_state::completed, 0, to_send);
             try_satisfy_recvs(peer_it->second);
-            return kcenon::network::void_result::ok();
+            return kcenon::network::ok();
         }
 
         if (op->kind == io_op_kind::recv) {
             pending_recvs_.push_back(op);
             try_satisfy_recvs(op->fd);
-            return kcenon::network::void_result::ok();
+            return kcenon::network::ok();
         }
 
         if (op->kind == io_op_kind::connect) {
             complete_op(op, op_state::completed, 0, 0);
-            return kcenon::network::void_result::ok();
+            return kcenon::network::ok();
         }
 
         return kcenon::network::void_result::err(

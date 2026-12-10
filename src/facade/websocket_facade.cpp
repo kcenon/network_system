@@ -265,7 +265,7 @@ public:
                 }
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close() override {
@@ -520,12 +520,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (loop_) {
             const bool on_loop = loop_->is_on_loop_thread();
@@ -534,7 +534,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -551,7 +551,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -584,7 +584,7 @@ public:
                 (void)adapter_->send_binary(payload);
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void set_receive_callback(receive_callback_t cb) override {
@@ -956,12 +956,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (loop_) {
             const bool on_loop = loop_->is_on_loop_thread();
@@ -970,7 +970,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -987,7 +987,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -1105,7 +1105,7 @@ private:
         const bool want_tls = cfg_.explicit_security
                                   ? (cfg_.transport_sec.mode != transport_mode::plaintext)
                                   : (cfg_.use_tls || cfg_.use_ssl);
-        void_result st = void_result::ok();
+        void_result st = kcenon::network::ok();
         if (!want_tls) {
             st = sess->attach_and_start(std::move(sc_res.value()), std::move(on_open),
                                         std::move(on_srv_recv), std::move(on_srv_err),

@@ -51,7 +51,7 @@ public:
 
     [[nodiscard]] void_result stop_server() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
 
@@ -117,7 +117,7 @@ public:
 
     [[nodiscard]] void_result stop_client() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
 
@@ -156,6 +156,15 @@ public:
         if (impl_)
             impl_->set_error_callback(std::move(cb));
     }
+    void set_error_callback(std::function<void(std::error_code)> cb) {
+        if (impl_) {
+            impl_->set_error_callback([f = std::move(cb)](const error_info& err) {
+                if (f) {
+                    f(to_std_error_code(err));
+                }
+            });
+        }
+    }
 
 private:
     std::string client_id_;
@@ -192,7 +201,7 @@ public:
 
     [[nodiscard]] void_result stop_client() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
 
@@ -235,6 +244,15 @@ public:
         if (impl_)
             impl_->set_error_callback(std::move(cb));
     }
+    void set_error_callback(std::function<void(std::error_code)> cb) {
+        if (impl_) {
+            impl_->set_error_callback([f = std::move(cb)](const error_info& err) {
+                if (f) {
+                    f(to_std_error_code(err));
+                }
+            });
+        }
+    }
 
 private:
     std::string client_id_;
@@ -274,7 +292,7 @@ public:
     }
     [[nodiscard]] void_result stop_server() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
     void wait_for_stop() {
@@ -339,7 +357,7 @@ public:
     }
     [[nodiscard]] void_result stop_server() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
     void wait_for_stop() {
@@ -401,7 +419,7 @@ public:
     }
     [[nodiscard]] void_result stop_client() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
     void wait_for_stop() {
@@ -435,6 +453,15 @@ public:
     void set_error_callback(interfaces::i_protocol_client::error_callback_t cb) {
         if (impl_)
             impl_->set_error_callback(std::move(cb));
+    }
+    void set_error_callback(std::function<void(std::error_code)> cb) {
+        if (impl_) {
+            impl_->set_error_callback([f = std::move(cb)](const error_info& err) {
+                if (f) {
+                    f(to_std_error_code(err));
+                }
+            });
+        }
     }
 
 private:
@@ -498,7 +525,7 @@ public:
 
     [[nodiscard]] void_result stop() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
 
@@ -672,6 +699,15 @@ public:
         if (impl_)
             impl_->set_error_callback(std::move(cb));
     }
+    void set_error_callback(std::function<void(std::error_code)> cb) {
+        if (impl_) {
+            impl_->set_error_callback([f = std::move(cb)](const error_info& err) {
+                if (f) {
+                    f(to_std_error_code(err));
+                }
+            });
+        }
+    }
     void set_observer(std::shared_ptr<interfaces::connection_observer> obs) {
         if (impl_)
             impl_->set_observer(std::move(obs));
@@ -731,7 +767,7 @@ public:
     }
     [[nodiscard]] void_result stop_server() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
     void wait_for_stop() {
@@ -812,7 +848,7 @@ public:
     }
     [[nodiscard]] void_result stop_client() {
         if (!impl_)
-            return void_result::ok();
+            return kcenon::network::ok();
         return impl_->stop();
     }
     void wait_for_stop() {
@@ -846,6 +882,15 @@ public:
     void set_error_callback(interfaces::i_protocol_client::error_callback_t cb) {
         if (impl_)
             impl_->set_error_callback(std::move(cb));
+    }
+    void set_error_callback(std::function<void(std::error_code)> cb) {
+        if (impl_) {
+            impl_->set_error_callback([f = std::move(cb)](const error_info& err) {
+                if (f) {
+                    f(to_std_error_code(err));
+                }
+            });
+        }
     }
 
 private:

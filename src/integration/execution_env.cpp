@@ -49,7 +49,7 @@ public:
                         task();
                     tls_current_env_link = nullptr;
                 });
-                return void_result::ok();
+                return kcenon::network::ok();
             }
         }
         ext_submit([this, task = std::move(fn)]() {
@@ -58,12 +58,12 @@ public:
                 task();
             tls_current_env_link = nullptr;
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result post_blocking(std::function<void()> fn) {
         if (!fn)
-            return void_result::ok();
+            return kcenon::network::ok();
         std::lock_guard<std::mutex> lk(mu_);
         if (!open_.load(std::memory_order_acquire)) {
             return void_result::err(error_code::env_shutting_down,
@@ -76,12 +76,12 @@ public:
         ensure_blocking_pool_locked();
         blocking_queue_.push_back(std::move(fn));
         pool_cv_.notify_one();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result defer_reap(std::function<void()> destroyer) {
         if (!destroyer)
-            return void_result::ok();
+            return kcenon::network::ok();
         // F3 invariant (ADR-009 section 3.10): reaper cycle terminates after diagnostics.
         if (tls_in_reaper_thread && tls_current_env_link == this) {
             std::terminate();
@@ -94,7 +94,7 @@ public:
         ensure_reaper_locked();
         reap_queue_.push_back(std::move(destroyer));
         reap_cv_.notify_one();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close_and_join() {

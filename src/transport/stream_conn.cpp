@@ -60,7 +60,7 @@ void_result stream_conn::start_read() {
         return void_result::err(error_code::connection_closed, "connection is closed");
     }
     arm_read_locked();
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void stream_conn::arm_read_locked() {
@@ -92,7 +92,7 @@ void_result stream_conn::send(std::vector<std::uint8_t> data, send_priority prio
         on_watermark_(true);
     }
     flush_send_queue();
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void stream_conn::flush_send_queue() {

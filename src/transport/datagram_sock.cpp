@@ -37,7 +37,7 @@ void_result datagram_sock::start_read() {
         return void_result::err(error_code::connection_closed, "datagram socket is closed");
     }
     arm_recv();
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void datagram_sock::arm_recv() {

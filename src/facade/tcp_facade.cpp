@@ -200,7 +200,7 @@ public:
             return void_result::err(error_code::connection_closed, "session is closed");
         }
         if (data.empty()) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (loop_->is_on_loop_thread()) {
             return do_send_on_loop(std::move(data));
@@ -211,7 +211,7 @@ public:
                 (void)self->do_send_on_loop(std::move(payload));
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close() override {
@@ -475,12 +475,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         explicit_stop_.store(true, std::memory_order_release);
         if (loop_) {
@@ -490,7 +490,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -508,7 +508,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -819,7 +819,7 @@ public:
         if (!running_.compare_exchange_strong(expected, true, std::memory_order_acq_rel)) {
             // ADR-042 section 2 (C-04): repeated start() to the same target is idempotent.
             if (host_ == host && port_ == port) {
-                return void_result::ok();
+                return kcenon::network::ok();
             }
             return void_result::err(error_code::invalid_state, "client already running");
         }
@@ -945,12 +945,12 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel)) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         explicit_stop_.store(true, std::memory_order_release);
         if (loop_) {
@@ -960,7 +960,7 @@ public:
                 wait_for_stop();
             }
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -977,7 +977,7 @@ public:
                                     "try_wait_for_stop called on internal event loop thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -1001,7 +1001,7 @@ public:
             return void_result::err(error_code::connection_closed, "client not connected");
         }
         if (data.empty()) {
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (loop_->is_on_loop_thread()) {
             return do_send_on_loop(std::move(data));
@@ -1014,7 +1014,7 @@ public:
                 }
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void set_receive_callback(receive_callback_t cb) override {
@@ -1070,7 +1070,7 @@ private:
                 }
                 safe_invoke(cb);
             });
-            return void_result::ok();
+            return kcenon::network::ok();
         }
 #if !defined(KCENON_NETWORK_NO_TLS)
         tls_internal::tls_stream_config tcfg{};
@@ -1253,7 +1253,7 @@ void_result validate_tls_available(const transport_security& sec) {
         return void_result::err(error_code::operation_not_supported,
                                 "TLS is disabled in this No-TLS package build (ADR-046)");
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 transport_security build_server_security(const tcp_server_config& cfg) {

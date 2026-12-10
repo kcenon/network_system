@@ -82,7 +82,7 @@ void_result iocp_backend::attach(native_socket_t fd, io_token token) {
         return void_result::err(error_code::io_error, "CreateIoCompletionPort attach failed");
     }
     attached_[fd] = token;
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void iocp_backend::detach(native_socket_t fd, io_token) noexcept {
@@ -139,7 +139,7 @@ void_result iocp_backend::submit(io_op* op) {
                                     &recv_bytes, &pkt->ov);
                 if (ok || ::WSAGetLastError() == WSA_IO_PENDING) {
                     (void)pkt.release();
-                    return void_result::ok();
+                    return kcenon::network::ok();
                 }
                 ::closesocket(pkt->accept_sock);
             }
@@ -161,14 +161,14 @@ void_result iocp_backend::submit(io_op* op) {
                            static_cast<int>(*op->peer_addr_len), nullptr, 0, nullptr, &pkt->ov);
             if (ok || ::WSAGetLastError() == WSA_IO_PENDING) {
                 (void)pkt.release();
-                return void_result::ok();
+                return kcenon::network::ok();
             }
             const int mapped = map_win32_error(static_cast<DWORD>(::WSAGetLastError()));
             if (op->try_finish(op_state::completed)) {
                 immediate_ready_.push_back(
                     io_completion{op->token, io_op_kind::connect, mapped, 0, invalid_socket, op});
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         return void_result::err(error_code::io_error, "ConnectEx submission failed");
     } else {
@@ -178,7 +178,7 @@ void_result iocp_backend::submit(io_op* op) {
     if (rc == 0 || ::WSAGetLastError() == WSA_IO_PENDING) {
         // Ownership transfers to IOCP kernel queue until dequeued in wait().
         (void)pkt.release();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     const int mapped = map_win32_error(static_cast<DWORD>(::WSAGetLastError()));
@@ -186,7 +186,7 @@ void_result iocp_backend::submit(io_op* op) {
         immediate_ready_.push_back(
             io_completion{op->token, op->kind, mapped, 0, invalid_socket, op});
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void iocp_backend::cancel(io_op* op) noexcept {

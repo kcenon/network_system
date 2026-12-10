@@ -169,7 +169,7 @@ void_result tls_bio_engine::init(tls_role role, const transport_security& sec,
         } else if (use_default_if_empty) {
             ::SSL_CTX_set_default_verify_paths(impl_->ctx);
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     };
 
     auto load_cert_and_key = [&](bool required) -> void_result {
@@ -191,7 +191,7 @@ void_result tls_bio_engine::init(tls_role role, const transport_security& sec,
             }
             ::X509_free(cert);
             ::EVP_PKEY_free(pkey);
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (!sec.tls.cert_chain_path.empty() && !sec.tls.private_key_path.empty()) {
             if (::SSL_CTX_use_certificate_chain_file(impl_->ctx, sec.tls.cert_chain_path.c_str()) !=
@@ -202,13 +202,13 @@ void_result tls_bio_engine::init(tls_role role, const transport_security& sec,
                 return void_result::err(error_code::tls_policy_rejected,
                                         "failed to load cert_chain_path/private_key_path");
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         }
         if (required) {
             return void_result::err(error_code::tls_policy_rejected,
                                     "server TLS requires cert_chain_path/private_key_path or PEM");
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     };
 
     // Verification policy (ADR-022, SC-74, REQ-TLS-15)
@@ -280,7 +280,7 @@ void_result tls_bio_engine::init(tls_role role, const transport_security& sec,
                 return void_result::err(error_code::tls_policy_rejected,
                                         "invalid or empty PEM CRL");
             }
-            return void_result::ok();
+            return kcenon::network::ok();
         };
 
         if (!sec.tls.crl_pem.empty()) {
@@ -388,7 +388,7 @@ void_result tls_bio_engine::init(tls_role role, const transport_security& sec,
     } else {
         ::SSL_set_connect_state(impl_->ssl);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 result<tls_step_output> tls_bio_engine::drive_handshake() {

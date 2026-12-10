@@ -366,7 +366,7 @@ inline void_result inflate_huffman_block(bit_reader& br, const huffman_decoder& 
             }
             out.push_back(static_cast<std::uint8_t>(sym));
         } else if (sym == 256) {
-            return void_result::ok();
+            return kcenon::network::ok();
         } else if (sym <= 285) {
             const std::size_t lidx = static_cast<std::size_t>(sym - 257);
             std::uint32_t extra = 0;

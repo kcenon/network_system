@@ -190,7 +190,7 @@ void_result ws_stream_adapter::start_server_handshake() {
         install_callbacks();
         return conn_->start_read();
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void ws_stream_adapter::handle_handshake_bytes(const std::uint8_t* data, std::size_t n) {

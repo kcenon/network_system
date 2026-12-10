@@ -170,7 +170,7 @@ public:
             loop_finished_ = true;
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     std::string id() const override {
@@ -186,7 +186,7 @@ public:
             return void_result::err(error_code::connection_closed, "adopted session is closed");
         }
         if (data.empty())
-            return void_result::ok();
+            return kcenon::network::ok();
         if (loop_->is_on_loop_thread()) {
             return do_send(std::move(data));
         }
@@ -196,7 +196,7 @@ public:
                 (void)self->do_send(std::move(payload));
             }
         });
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close() override {

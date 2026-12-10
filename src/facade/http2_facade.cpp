@@ -77,7 +77,7 @@ http::http_request maybe_add_accept_gzip(const http::http_request& req, bool ena
 void_result maybe_decompress_h2_response(http2::h2_response& resp, bool enable_gzip,
                                          std::size_t max_body_bytes) {
     if (!enable_gzip)
-        return void_result::ok();
+        return kcenon::network::ok();
     const auto ce = resp.resp.get_header("content-encoding");
     if (ce.has_value() && http::iequals_ascii(trim_h2_ws(*ce), "gzip")) {
         auto dec = grpc::gzip_decompress(resp.resp.body, max_body_bytes);
@@ -85,7 +85,7 @@ void_result maybe_decompress_h2_response(http2::h2_response& resp, bool enable_g
             return void_result::err(dec.error());
         resp.resp.body = std::move(dec.value());
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 }  // namespace
@@ -396,7 +396,7 @@ void_result http2_server::start(std::uint16_t port) {
 
 void_result http2_server::stop() {
     if (!impl_->tcp_srv)
-        return void_result::ok();
+        return kcenon::network::ok();
     return impl_->tcp_srv->stop();
 }
 
@@ -411,7 +411,7 @@ void http2_server::wait_for_stop() {
 
 void_result http2_server::try_wait_for_stop() {
     if (!impl_->tcp_srv)
-        return void_result::ok();
+        return kcenon::network::ok();
     return impl_->tcp_srv->try_wait_for_stop();
 }
 
@@ -617,7 +617,7 @@ void_result http2_client::connect(const std::string& host, std::uint16_t port) {
 
     cli->set_receive_callback([self_impl, weak_cli, h2](const std::vector<std::uint8_t>& data) {
         std::vector<std::uint8_t> out;
-        void_result fr = void_result::ok();
+        void_result fr = kcenon::network::ok();
         {
             std::lock_guard<std::mutex> lk(self_impl->mu);
             fr = h2->feed(std::span<const std::uint8_t>(data.data(), data.size()));
@@ -666,7 +666,7 @@ void_result http2_client::connect(const std::string& host, std::uint16_t port) {
         (void)disconnect();
         return void_result::err(err);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void_result http2_client::disconnect() {
@@ -683,7 +683,7 @@ void_result http2_client::disconnect() {
     }
     impl_->fail_all_pending(
         error_info{error_code::cancelled, "HTTP/2 client disconnected", "network_system"});
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 bool http2_client::is_connected() const noexcept {
@@ -809,7 +809,7 @@ void_result http2_client::ping(std::chrono::milliseconds timeout) {
     if (pp->err.has_value()) {
         return void_result::err(*pp->err);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 }  // namespace core

@@ -47,8 +47,8 @@ static void test_http_client_adapter_over_socket() {
     int sv[2]{-1, -1};
     make_nonblocking_pair(sv);
 
-    auto cli_conn = stream_conn::create(be.get(), &loop, sv[0], io_token{1, 1}).value();
-    auto srv_conn = stream_conn::create(be.get(), &loop, sv[1], io_token{2, 1}).value();
+    auto cli_conn = std::move(stream_conn::create(be.get(), &loop, sv[0], io_token{1, 1}).value());
+    auto srv_conn = std::move(stream_conn::create(be.get(), &loop, sv[1], io_token{2, 1}).value());
 
     loop.set_completion_handler([&](const io_completion& c) {
         if (c.token == cli_conn->token())
@@ -116,8 +116,8 @@ static void test_ws_stream_adapter_handshake_ping_pong_close() {
     int sv[2]{-1, -1};
     make_nonblocking_pair(sv);
 
-    auto cli_conn = stream_conn::create(be.get(), &loop, sv[0], io_token{3, 1}).value();
-    auto srv_conn = stream_conn::create(be.get(), &loop, sv[1], io_token{4, 1}).value();
+    auto cli_conn = std::move(stream_conn::create(be.get(), &loop, sv[0], io_token{3, 1}).value());
+    auto srv_conn = std::move(stream_conn::create(be.get(), &loop, sv[1], io_token{4, 1}).value());
 
     loop.set_completion_handler([&](const io_completion& c) {
         if (c.token == cli_conn->token())
@@ -193,8 +193,8 @@ static void test_ws_subprotocol_and_permessage_deflate() {
 
     const io_token cli_tok{5, 1};
     const io_token srv_tok{6, 1};
-    auto cli_conn = stream_conn::create(be.get(), &loop, sv[0], cli_tok).value();
-    auto srv_conn = stream_conn::create(be.get(), &loop, sv[1], srv_tok).value();
+    auto cli_conn = std::move(stream_conn::create(be.get(), &loop, sv[0], cli_tok).value());
+    auto srv_conn = std::move(stream_conn::create(be.get(), &loop, sv[1], srv_tok).value());
 
     loop.set_completion_handler([&](const io_completion& c) {
         if (c.token == cli_tok)

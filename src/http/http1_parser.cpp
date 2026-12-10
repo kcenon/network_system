@@ -198,7 +198,7 @@ void_result http1_response_parser::parse_header_block(std::string_view block) {
     } else {
         state_ = parse_state::complete;
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 result<bool> http1_response_parser::feed(std::span<const std::uint8_t> data) {
@@ -426,7 +426,7 @@ void_result http1_request_parser::parse_header_block(std::string_view block) {
     } else {
         state_ = parse_state::complete;
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 result<bool> http1_request_parser::feed(std::span<const std::uint8_t> data) {

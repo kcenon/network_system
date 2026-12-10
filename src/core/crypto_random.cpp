@@ -20,11 +20,11 @@ inline namespace abi {
 
 KCENON_NETWORK_API void_result crypto_random_bytes(std::span<std::uint8_t> out) noexcept {
     if (out.empty()) {
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 #if defined(__APPLE__)
     ::arc4random_buf(out.data(), out.size());
-    return void_result::ok();
+    return kcenon::network::ok();
 #elif defined(__linux__)
     std::size_t done = 0;
     while (done < out.size()) {
@@ -36,14 +36,14 @@ KCENON_NETWORK_API void_result crypto_random_bytes(std::span<std::uint8_t> out) 
         }
         done += static_cast<std::size_t>(n);
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 #elif defined(_WIN32)
     NTSTATUS st = ::BCryptGenRandom(nullptr, out.data(), static_cast<ULONG>(out.size()),
                                     BCRYPT_USE_SYSTEM_PREFERRED_RNG);
     if (st != 0) {
         return void_result::err(error_code::entropy_unavailable, "BCryptGenRandom failed");
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 #else
     return void_result::err(error_code::entropy_unavailable, "unsupported platform RNG");
 #endif

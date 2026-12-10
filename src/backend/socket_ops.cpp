@@ -513,7 +513,7 @@ void_result send_datagram_to(native_socket_t fd, const std::uint8_t* data, std::
         return void_result::err(error_code::io_error, "sendto failed");
     }
 #endif
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 void set_socket_keepalive(native_socket_t fd, bool enable) noexcept {

@@ -46,12 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Configure (No-TLS, standalone)
-        run: |
-          cmake -S . -B build-notls \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DKCENON_NETWORK_ENABLE_TLS=OFF \
-            -DKCENON_NETWORK_STRICT_DEPS=OFF \
-            -DKCENON_NETWORK_BUILD_TESTS=ON
+        run: cmake -S . -B build-notls -DCMAKE_BUILD_TYPE=Release -DKCENON_NETWORK_ENABLE_TLS=OFF -DKCENON_NETWORK_STRICT_DEPS=OFF -DKCENON_NETWORK_BUILD_TESTS=ON
       - name: Build
         run: cmake --build build-notls --config Release --parallel
       - name: Test (NO_TLS label)

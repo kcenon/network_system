@@ -186,7 +186,7 @@ public:
         }
         reset_error_code_.store(app_error_code, std::memory_order_release);
         reset_requested_.store(true, std::memory_order_release);
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result request_key_update() override {
@@ -194,7 +194,7 @@ public:
             return void_result::err(error_code::connection_closed, "QUIC session closed");
         }
         key_update_requested_.store(true, std::memory_order_release);
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     std::uint64_t key_update_count() const noexcept override {
@@ -206,10 +206,10 @@ public:
             return void_result::err(error_code::connection_closed, "QUIC session closed");
         }
         if (data.empty())
-            return void_result::ok();
+            return kcenon::network::ok();
         std::lock_guard<std::mutex> lk(tx_mu_);
         tx_queue_.push_back(std::move(data));
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void close() override {
@@ -538,19 +538,19 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel))
-            return void_result::ok();
+            return kcenon::network::ok();
         explicit_stop_.store(true, std::memory_order_release);
         stop_flag_.store(true, std::memory_order_release);
         wake_cv_.notify_all();
         if (!env_handle_.is_on_env_thread()) {
             wait_for_stop();
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -566,7 +566,7 @@ public:
                                     "try_wait_for_stop called on QUIC worker thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -868,19 +868,19 @@ public:
             }
             return sp;
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void_result stop() override {
         if (!running_.exchange(false, std::memory_order_acq_rel))
-            return void_result::ok();
+            return kcenon::network::ok();
         explicit_stop_.store(true, std::memory_order_release);
         stop_flag_.store(true, std::memory_order_release);
         wake_cv_.notify_all();
         if (!env_handle_.is_on_env_thread()) {
             wait_for_stop();
         }
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void wait_for_stop() override {
@@ -896,7 +896,7 @@ public:
                                     "try_wait_for_stop called on QUIC worker thread");
         }
         wait_for_stop();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     bool try_wait_for_stop(std::chrono::milliseconds timeout) override {
@@ -918,13 +918,13 @@ public:
             return void_result::err(error_code::connection_closed, "QUIC client not connected");
         }
         if (data.empty())
-            return void_result::ok();
+            return kcenon::network::ok();
         {
             std::lock_guard<std::mutex> lk(tx_mu_);
             tx_queue_.push_back(std::move(data));
         }
         wake_cv_.notify_one();
-        return void_result::ok();
+        return kcenon::network::ok();
     }
 
     void set_receive_callback(receive_callback_t cb) override {
@@ -1311,7 +1311,7 @@ void_result quic_facade::send_unidirectional(const client_config& config,
                                 "QUIC send_unidirectional requires host and port");
     }
     if (messages.empty())
-        return void_result::ok();
+        return kcenon::network::ok();
     if (config.security.tls.reject_keylog_env && is_keylog_env_set()) {
         return void_result::err(error_code::tls_policy_rejected,
                                 "SSLKEYLOGFILE rejected by policy");
@@ -1461,7 +1461,7 @@ void_result quic_facade::send_unidirectional(const client_config& config,
     if (done_cnt < messages.size()) {
         return void_result::err(error_code::timed_out, "QUIC unidirectional send timed out");
     }
-    return void_result::ok();
+    return kcenon::network::ok();
 }
 
 #endif
