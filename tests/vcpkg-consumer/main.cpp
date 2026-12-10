@@ -5,6 +5,7 @@
 
 int main() {
     static_assert(KCENON_NETWORK_GENERATION == 2, "Expected generation 2");
-    std::cout << "network_system v" << KCENON_NETWORK_VERSION_STRING << "\n";
+    std::cout << "network_system v" << KCENON_NETWORK_VERSION_MAJOR << "."
+              << KCENON_NETWORK_VERSION_MINOR << "." << KCENON_NETWORK_VERSION_PATCH << "\n";
     return 0;
 }
