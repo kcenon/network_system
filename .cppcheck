@@ -23,25 +23,14 @@
         <path name="vcpkg_installed/"/>
         <path name=".git/"/>
         <path name="tests/"/>
-        <path name="samples/"/>
+        <path name="examples/"/>
+        <path name="tools/"/>
     </exclude>
 
-    <!-- Suppressions for network system -->
+    <!-- Suppressions -->
     <suppressions>
-        <!-- Suppress performance warnings for ASIO handlers -->
         <suppression>passedByValue</suppression>
-
-        <!-- Suppress warnings about async operations -->
-        <suppression>
-            <id>variableScope</id>
-            <fileName>src/internal/tcp_socket.cpp</fileName>
-        </suppression>
-
-        <!-- Suppress warnings about coroutine lifetimes -->
-        <suppression>
-            <id>unusedVariable</id>
-            <fileName>src/internal/send_coroutine.cpp</fileName>
-        </suppression>
+        <suppression>missingIncludeSystem</suppression>
     </suppressions>
 
     <!-- Enabled checks -->

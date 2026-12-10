@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-label="TLS shutdown procedure and SSL_shutdown">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="900" height="480" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">TLS Shutdown Procedure and SSL_shutdown Return Handling</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/tls-and-protocols.md · Section 4.3</text>
+  <line x1="24" y1="64" x2="876" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="24" y="76" width="852" height="46" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="38" y="104.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#3730a3">1. close(graceful) request (user thread → loop post) → Runtime: reject new sends (ADR-003 #6)</text>
+  <line x1="450" y1="122" x2="450" y2="136" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="138" width="852" height="44" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="38" y="165.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">2. TLS: Flush plaintext queue and in-flight writes via SSL_write_ex (pump loop)</text>
+  <line x1="450" y1="182" x2="450" y2="196" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="198" width="250" height="114" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,198 h230 a10,10 0 0 1 10,10 v18 h-250 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="24" y1="226" x2="274" y2="226" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="217" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#115e59">3. r = tls_call(SSL_shutdown)</text>
+  <text x="38" y="244" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Branch on return value r</text>
+  <text x="38" y="261" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">(Do not call SSL_get_error</text>
+  <text x="38" y="278" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">when r == 0)</text>
+  <line x1="274" y1="222" x2="314" y2="222" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="316" y="198" width="560" height="34" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="330" y="220.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#166534">r == 1 : Shutdown complete (peer close_notify already received) → Step 5</text>
+  <line x1="274" y1="256" x2="314" y2="256" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="316" y="238" width="560" height="34" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="330" y="260.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#1e40af">r == 0 : In progress (never call SSL_get_error) → Step 4</text>
+  <line x1="274" y1="294" x2="314" y2="294" stroke="#f43f5e" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <rect x="316" y="278" width="560" height="44" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M326,278 h540 a10,10 0 0 1 10,10 v18 h-560 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
+  <line x1="316" y1="306" x2="876" y2="306" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
+  <text x="330" y="297" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#9f1239">r &lt; 0 : e = SSL_get_error</text>
+  <text x="330" y="324" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.3" fill="#1e293b">WANT_READ / WANT_WRITE → flush out / feed in, retry Step 3  |  Other → failed</text>
+  <line x1="596" y1="322" x2="596" y2="338" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="340" width="852" height="76" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,340 h832 a10,10 0 0 1 10,10 v18 h-852 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="24" y1="368" x2="876" y2="368" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="359" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#92400e">4. Flush close_notify out (control load) → Runtime clean close · SSL_read_ex wait loop (R7-C33)</text>
+  <text x="38" y="386" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">• ZERO_RETURN → expect tls_call(SSL_shutdown)==1 → 'shutdown complete' → Step 5</text>
+  <text x="38" y="403" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">• E4 (no close_notify) → 'shutdown incomplete' → Step 5   |   • E7 close deadline → 'shutdown timeout' → Step 5</text>
+  <line x1="450" y1="416" x2="450" y2="430" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="432" width="520" height="34" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="38" y="454.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#334155">5. Runtime close complete → single close notice (ADR-003) → released</text>
+  <rect x="560" y="432" width="316" height="34" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4" filter="url(#shadow)"/>
+  <text x="574" y="454.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#92400e">close(fast): if r∈{0,1} at 3, close send &amp; finish</text>
+</svg>

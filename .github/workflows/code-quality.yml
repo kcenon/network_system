@@ -25,7 +25,7 @@ jobs:
     - name: Install Analysis Tools
       run: |
         sudo apt-get update
-        sudo apt-get install -y cppcheck clang-tidy clang-format python3-pip cmake ninja-build libasio-dev libfmt-dev
+        sudo apt-get install -y cppcheck clang-tidy clang-format python3-pip cmake ninja-build libfmt-dev
         pip3 install cpplint
 
     - name: Run cppcheck
@@ -128,7 +128,7 @@ jobs:
     - name: Setup Environment
       run: |
         sudo apt-get update
-        sudo apt-get install -y cmake ninja-build libasio-dev libfmt-dev lcov gcovr
+        sudo apt-get install -y cmake ninja-build libfmt-dev lcov gcovr
 
     - name: Install common_system headers
       run: |
@@ -263,7 +263,6 @@ jobs:
             manifest = json.load(f)
 
         known_licenses = {
-            "asio": "BSL-1.0",
             "zlib": "Zlib",
             "openssl": "Apache-2.0",
             "lz4": "BSD-2-Clause",

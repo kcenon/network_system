@@ -1,0 +1,67 @@
+# Valgrind Memcheck Suppressions for kcenon_network
+# Suppresses known benign one-time reachable allocations in libstdc++, pthread,
+# dynamic loader, and OpenSSL 3.5+/4.x global provider initialization.
+
+{
+   std_iostream_init
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:*ios_base*Init*
+}
+
+{
+   std_locale_init
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:*std*locale*
+}
+
+{
+   pthread_create_tls
+   Memcheck:Leak
+   match-leak-kinds: possible
+   ...
+   fun:pthread_create*
+}
+
+{
+   pthread_once_init
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:pthread_once*
+}
+
+{
+   dlopen_global_cache
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:_dl_*
+}
+
+{
+   openssl_provider_global_init
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:OPENSSL_init_crypto
+}
+
+{
+   openssl_ssl_global_init
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:OPENSSL_init_ssl
+}
+
+{
+   openssl_err_state_tls
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:ERR_get_state
+}

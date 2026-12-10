@@ -2,260 +2,105 @@
 // Copyright (c) 2024, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
 
-/**
- * @file connection_observer.h
- * @brief Observer interface for connection state change notifications.
- *
- */
-
 #pragma once
 
-/**
- * @file connection_observer.h
- * @brief Observer interface for client connection events
- *
- * Provides a unified Observer pattern for handling connection-related
- * events (connect, disconnect, receive, error) in client components.
- */
+// Public connection_observer interface and helpers (REQ-API-01, R2-C09)
+#include <kcenon/network/export.h>
+#include <kcenon/network/version.h>
 
 #include <cstdint>
 #include <functional>
-#include <memory>
 #include <optional>
 #include <span>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
-namespace kcenon::network::interfaces
-{
+namespace kcenon::network {
+namespace interfaces {
 
-	/*!
-	 * \interface connection_observer
-	 * \brief Observer interface for client connection events.
-	 *
-	 * This interface provides a unified way to handle all connection-related
-	 * events through the Observer pattern, replacing the individual callback
-	 * setters (set_receive_callback, set_connected_callback, etc.).
-	 *
-	 * ### Design Goals
-	 * - **Single responsibility**: One observer handles all connection events
-	 * - **Extensibility**: New events can be added without breaking changes
-	 * - **Testability**: Easy to mock for unit testing
-	 *
-	 * ### Thread Safety
-	 * - Observer methods may be invoked from I/O threads
-	 * - Implementations must be thread-safe if shared across connections
-	 *
-	 * ### Usage Example
-	 * \code
-	 * class my_observer : public connection_observer {
-	 * public:
-	 *     void on_receive(std::span<const uint8_t> data) override {
-	 *         // Handle received data
-	 *     }
-	 *     void on_connected() override {
-	 *         // Handle connection established
-	 *     }
-	 *     void on_disconnected(std::optional<std::string_view> reason) override {
-	 *         // Handle disconnection
-	 *     }
-	 *     void on_error(std::error_code ec) override {
-	 *         // Handle error
-	 *     }
-	 * };
-	 *
-	 * auto observer = std::make_shared<my_observer>();
-	 * client->set_observer(observer);
-	 * \endcode
-	 *
-	 * \see i_client
-	 * \see callback_adapter
-	 * \see null_connection_observer
-	 */
-	class connection_observer
-	{
-	public:
-		virtual ~connection_observer() = default;
+class KCENON_NETWORK_API connection_observer {
+public:
+    virtual ~connection_observer() = default;
 
-		/*!
-		 * \brief Called when data is received from the server.
-		 * \param data The received data as a span of bytes.
-		 *
-		 * ### Thread Safety
-		 * May be called from I/O threads. Implementation must be thread-safe.
-		 */
-		virtual auto on_receive(std::span<const uint8_t> data) -> void = 0;
+    virtual void on_receive(std::span<const std::uint8_t> data) = 0;
+    virtual void on_connected() = 0;
+    virtual void on_disconnected(std::optional<std::string_view> reason = std::nullopt) = 0;
+    virtual void on_error(std::error_code ec) = 0;
+};
 
-		/*!
-		 * \brief Called when the connection is established.
-		 *
-		 * This is called after a successful connection to the server.
-		 */
-		virtual auto on_connected() -> void = 0;
+class KCENON_NETWORK_API null_connection_observer : public connection_observer {
+public:
+    void on_receive(std::span<const std::uint8_t>) override {}
+    void on_connected() override {}
+    void on_disconnected(std::optional<std::string_view> = std::nullopt) override {}
+    void on_error(std::error_code) override {}
+};
 
-		/*!
-		 * \brief Called when the connection is closed.
-		 * \param reason Optional reason for the disconnection.
-		 *
-		 * ### Note
-		 * The reason may be empty for normal disconnections.
-		 */
-		virtual auto on_disconnected(std::optional<std::string_view> reason = std::nullopt) -> void
-			= 0;
+// Adapts 4 std::function callbacks to the connection_observer interface.
+// Callbacks may be updated before or after start() (API-Compat section 4.1).
+class KCENON_NETWORK_API callback_adapter : public connection_observer {
+public:
+    using receive_fn_t = std::function<void(std::span<const std::uint8_t>)>;
+    using connected_fn_t = std::function<void()>;
+    using disconnected_fn_t = std::function<void(std::optional<std::string_view>)>;
+    using error_fn_t = std::function<void(std::error_code)>;
 
-		/*!
-		 * \brief Called when an error occurs.
-		 * \param ec The error code describing the error.
-		 */
-		virtual auto on_error(std::error_code ec) -> void = 0;
-	};
+    callback_adapter() = default;
 
-	/*!
-	 * \class null_connection_observer
-	 * \brief No-op implementation of connection_observer.
-	 *
-	 * This class provides a default implementation that does nothing,
-	 * useful as a placeholder or for connections that don't need all events.
-	 *
-	 * ### Usage
-	 * \code
-	 * // Use when you only need some events
-	 * class my_partial_observer : public null_connection_observer {
-	 * public:
-	 *     void on_receive(std::span<const uint8_t> data) override {
-	 *         // Only handle receive
-	 *     }
-	 * };
-	 * \endcode
-	 */
-	class null_connection_observer : public connection_observer
-	{
-	public:
-		auto on_receive(std::span<const uint8_t> /*data*/) -> void override {}
-		auto on_connected() -> void override {}
-		auto on_disconnected(std::optional<std::string_view> /*reason*/) -> void override {}
-		auto on_error(std::error_code /*ec*/) -> void override {}
-	};
+    callback_adapter(receive_fn_t on_recv, connected_fn_t on_conn = {},
+                     disconnected_fn_t on_disc = {}, error_fn_t on_err = {})
+        : on_receive_(std::move(on_recv))
+        , on_connected_(std::move(on_conn))
+        , on_disconnected_(std::move(on_disc))
+        , on_error_(std::move(on_err)) {}
 
-	/*!
-	 * \class callback_adapter
-	 * \brief Adapter to use function callbacks with the observer pattern.
-	 *
-	 * This class enables gradual migration from the callback-based API
-	 * to the observer pattern by wrapping std::function callbacks.
-	 *
-	 * ### Usage
-	 * \code
-	 * auto adapter = std::make_shared<callback_adapter>();
-	 * adapter->on_receive([](std::span<const uint8_t> data) {
-	 *     // Handle data
-	 * }).on_connected([]() {
-	 *     // Handle connection
-	 * }).on_error([](std::error_code ec) {
-	 *     // Handle error
-	 * });
-	 *
-	 * client->set_observer(adapter);
-	 * \endcode
-	 *
-	 * ### Thread Safety
-	 * Thread-safe for callback invocation. Setting callbacks should be
-	 * done before starting the client.
-	 */
-	class callback_adapter : public connection_observer
-	{
-	public:
-		//! \brief Callback type for received data (using span)
-		using receive_fn = std::function<void(std::span<const uint8_t>)>;
-		//! \brief Callback type for connection established
-		using connected_fn = std::function<void()>;
-		//! \brief Callback type for disconnection
-		using disconnected_fn = std::function<void(std::optional<std::string_view>)>;
-		//! \brief Callback type for errors
-		using error_fn = std::function<void(std::error_code)>;
+    callback_adapter& on_receive(receive_fn_t cb) {
+        on_receive_ = std::move(cb);
+        return *this;
+    }
 
-		/*!
-		 * \brief Sets the callback for received data.
-		 * \param fn The callback function.
-		 * \return Reference to this adapter for chaining.
-		 */
-		auto on_receive(receive_fn fn) -> callback_adapter&
-		{
-			receive_callback_ = std::move(fn);
-			return *this;
-		}
+    callback_adapter& on_connected(connected_fn_t cb) {
+        on_connected_ = std::move(cb);
+        return *this;
+    }
 
-		/*!
-		 * \brief Sets the callback for connection established.
-		 * \param fn The callback function.
-		 * \return Reference to this adapter for chaining.
-		 */
-		auto on_connected(connected_fn fn) -> callback_adapter&
-		{
-			connected_callback_ = std::move(fn);
-			return *this;
-		}
+    callback_adapter& on_disconnected(disconnected_fn_t cb) {
+        on_disconnected_ = std::move(cb);
+        return *this;
+    }
 
-		/*!
-		 * \brief Sets the callback for disconnection.
-		 * \param fn The callback function.
-		 * \return Reference to this adapter for chaining.
-		 */
-		auto on_disconnected(disconnected_fn fn) -> callback_adapter&
-		{
-			disconnected_callback_ = std::move(fn);
-			return *this;
-		}
+    callback_adapter& on_error(error_fn_t cb) {
+        on_error_ = std::move(cb);
+        return *this;
+    }
 
-		/*!
-		 * \brief Sets the callback for errors.
-		 * \param fn The callback function.
-		 * \return Reference to this adapter for chaining.
-		 */
-		auto on_error(error_fn fn) -> callback_adapter&
-		{
-			error_callback_ = std::move(fn);
-			return *this;
-		}
+    void on_receive(std::span<const std::uint8_t> data) override {
+        if (on_receive_)
+            on_receive_(data);
+    }
 
-		// connection_observer implementation
-		auto on_receive(std::span<const uint8_t> data) -> void override
-		{
-			if (receive_callback_)
-			{
-				receive_callback_(data);
-			}
-		}
+    void on_connected() override {
+        if (on_connected_)
+            on_connected_();
+    }
 
-		auto on_connected() -> void override
-		{
-			if (connected_callback_)
-			{
-				connected_callback_();
-			}
-		}
+    void on_disconnected(std::optional<std::string_view> reason = std::nullopt) override {
+        if (on_disconnected_)
+            on_disconnected_(reason);
+    }
 
-		auto on_disconnected(std::optional<std::string_view> reason) -> void override
-		{
-			if (disconnected_callback_)
-			{
-				disconnected_callback_(reason);
-			}
-		}
+    void on_error(std::error_code ec) override {
+        if (on_error_)
+            on_error_(ec);
+    }
 
-		auto on_error(std::error_code ec) -> void override
-		{
-			if (error_callback_)
-			{
-				error_callback_(ec);
-			}
-		}
+private:
+    receive_fn_t on_receive_{};
+    connected_fn_t on_connected_{};
+    disconnected_fn_t on_disconnected_{};
+    error_fn_t on_error_{};
+};
 
-	private:
-		receive_fn receive_callback_;
-		connected_fn connected_callback_;
-		disconnected_fn disconnected_callback_;
-		error_fn error_callback_;
-	};
-
-} // namespace kcenon::network::interfaces
+}  // namespace interfaces
+}  // namespace kcenon::network

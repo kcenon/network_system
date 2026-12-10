@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="Protocol Error to Connection Closure">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Path from Protocol Core Rejection to Connection Closure</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/tls-and-protocols.md · Section 8.3</text>
+  <line x1="24" y1="64" x2="856" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="24" y="134" width="165" height="48" rx="24.0" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="106.5" y="156.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#9f1239" text-anchor="middle">Core rejection</text>
+  <text x="106.5" y="171.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">Returns action</text>
+  <path d="M 189 148 L 225 148 L 225 112 L 250 112" fill="none" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrow-amber)"/>
+  <rect x="252" y="76" width="604" height="88" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M262,76 h584 a10,10 0 0 1 10,10 v18 h-604 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="252" y1="104" x2="856" y2="104" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="266" y="95" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#92400e">send_then_close(bytes, reason) — Send error response, then graceful close</text>
+  <text x="266" y="122" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">• Sends HTTP 400/413/414/431, WebSocket Close (1002, 1007, 1009), etc.</text>
+  <text x="266" y="139" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">• Adapter: enqueues bytes to lower layer → runtime graceful close (TLS: Sec. 4.3 full shutdown)</text>
+  <text x="266" y="156" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">• Subsequent inputs dropped without feeding core · Write-stall / close-wait deadlines guarantee exit</text>
+  <path d="M 189 168 L 225 168 L 225 206 L 250 206" fill="none" stroke="#f43f5e" stroke-width="1.6" marker-end="url(#arrow-rose)"/>
+  <rect x="252" y="176" width="604" height="62" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M262,176 h584 a10,10 0 0 1 10,10 v18 h-604 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
+  <line x1="252" y1="204" x2="856" y2="204" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
+  <text x="266" y="195" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#9f1239">close_now(reason) — Immediate abort when malformed input precludes response</text>
+  <text x="266" y="222" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">• Adapter: sends nothing and triggers runtime abort (linger 0)</text>
+  <line x1="554" y1="238" x2="554" y2="260" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="262" width="832" height="58" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,262 h812 a10,10 0 0 1 10,10 v18 h-832 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="24" y1="290" x2="856" y2="290" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="281" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#334155">User Notification and Logging Rules</text>
+  <text x="38" y="308" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">One error callback (per-reason code) + one close notification · Logs record reason code and numeric values only (ADR-027 item 2)</text>
+</svg>

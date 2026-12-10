@@ -1,0 +1,6 @@
+# Consolidate historical authors to unify Contributors graph
+# Format: Correct Name <correct@email> Commit Name <commit@email>
+
+kcenon <kcenon@naver.com> Claude <noreply@anthropic.com>
+kcenon <kcenon@naver.com> Claude
+kcenon <kcenon@naver.com> <noreply@anthropic.com>

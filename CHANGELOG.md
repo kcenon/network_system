@@ -9,6 +9,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-10
+
+### Changed (Breaking — Zero-Asio Generation 2)
+- **Removed Standalone Asio & zlib dependencies**: Replaced `asio::io_context` with native OS multiplexing backends (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+), a 5-phase `event_loop`, `execution_env`, and `system_resolver`.
+- **Raised Minimum Requirements**: OpenSSL 3.5 LTS or 4.x (for TLS builds; `KCENON_NETWORK_ENABLE_TLS=OFF` supports No-TLS builds), Windows 10/11+ (`_WIN32_WINNT=0x0A00`), CMake 3.24+, C++20.
+- **Removed Legacy APIs**: Asio socket constructors, `network_system::initialize/shutdown`, global `namespace network_system`, and plaintext HTTP/2 (`h2c`, excluded by security policy `REQ-SEC-02`/`ADR-028`).
+- **Behavior Hardening**: Non-blocking `send()` returns an immediate error on saturation; `use_ssl=true` never silently falls back to plaintext.
+
+### Added
+- **50 Standalone Public Headers** (`include/kcenon/network/**`): Verified free of OS socket, OpenSSL, and Asio headers (`tools/check_standalone_headers.py`), with `KCENON_NETWORK_GENERATION == 2` guard and D5 legacy concrete-class compatibility adapters.
+- **Transport Security (OpenSSL 3.5 LTS / 4.x)**: Non-blocking BIO-pair TLS 1.2/1.3, mTLS client auth, ALPN negotiation, TLS 1.3 session resumption, CRL revocation verification (`crl_check`, `crl_check_all`), and server/client OCSP stapling (`ocsp_staple_required`).
+- **Full Protocol Suite (Zero New Third-Party Dependencies)**:
+  - TCP (`tcp_facade`, `core::messaging_server`, `core::messaging_client`, `core::secure_messaging_client`, `core::connection_pool`).
+  - UDP (`udp_facade`, `core::messaging_udp_server`, `core::messaging_udp_client`) with multicast/broadcast and idle peer eviction.
+  - HTTP/1.1 & HTTPS (`http_facade`, `core::http_server`, `core::http_client`) with chunked transfer encoding, keep-alive, and zero-dependency RFC 9110 gzip.
+  - WebSocket & WSS (`websocket_facade`, `core::messaging_ws_server`, `core::messaging_ws_client`) with RFC 6455 framing, UTF-8 validation, subprotocol negotiation, and RFC 7692 `permessage-deflate`.
+  - HTTP/2 over TLS (`h2`): Sans-I/O RFC 7541 HPACK (static/dynamic + Huffman), RFC 9113 state machine, flow control, trailers, RFC 9110 gzip, RFC 9218 extensible priorities (`PRIORITY_UPDATE` + congestion scheduler), RFC 8441 Extended CONNECT (`:protocol`), and Rapid Reset / CONTINUATION flood defenses.
+  - gRPC over HTTP/2: Unary and streaming, zero-dependency RFC 1952 gzip (`grpc-encoding: gzip` + zip-bomb guard), auth interceptors, `grpc-timeout`, trailers, `grpc.health.v1.Health` (`Check` + `Watch`), `grpc.reflection.v1`/`v1alpha` (`file_containing_symbol`), and health-aware `round_robin`/`pick_first` load balancing with failover.
+  - QUIC: Native OpenSSL 3.5+/4.x QUIC (`quic_facade`, `core::messaging_quic_server`, `core::messaging_quic_client`) with multi-stream, unidirectional streams, session resumption, 0-RTT early-data fallback, 1-RTT key phase update, and `RESET_STREAM`.
+  - HTTP/3: RFC 9114 framing, RFC 9204 QPACK (static + dynamic table + Huffman + trailers), RFC 9110 gzip, RFC 9218 `PRIORITY_UPDATE`, and RFC 9220 Extended CONNECT (`connect-udp`, `webtransport`, `websocket`).
+  - DTLS 1.2+: Single-socket multi-peer demux via `BIO_s_dgram_mem` with HMAC-SHA256 stateless cookies (`dtls_facade`).
+- **Packaging, Examples, Verification & Design Documentation**:
+  - CMake `find_package(network_system 1.0.0 CONFIG REQUIRED)` exporting `kcenon::network_all`, modular `kcenon::network_*` targets, and compatibility aliases (`network_system::network_system`, `NetworkSystem::network-all`), plus `network_system.pc` and `vcpkg-ports/kcenon-network-system/`.
+  - 10 runnable protocol examples (`examples/`), deterministic ASan+UBSan fuzz corpus runner (`tests/fuzz/`), protocol benchmark suite (`tests/bench/`), coverage preset (`KCENON_NETWORK_ENABLE_COVERAGE`), and complete design/verification documentation under `docs/design/`.
+
 ## [Unreleased]
 
 ### Added
