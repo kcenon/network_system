@@ -90,13 +90,17 @@ public:
     }
 
     void close_with_notify(bool notify) {
-        if (open_.exchange(false, std::memory_order_acq_rel) && notify) {
+        if (open_.exchange(false, std::memory_order_acq_rel)) {
             disconnect_callback_t cb;
             {
                 std::lock_guard<std::mutex> lk(mu_);
-                cb = on_disc_;
+                cb = std::move(on_disc_);
+                on_recv_ = {};
+                on_err_ = {};
             }
-            safe_invoke(cb);
+            if (notify) {
+                safe_invoke(cb);
+            }
         }
     }
 
