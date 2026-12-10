@@ -20,6 +20,8 @@ else()
     )
 endif()
 
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         tls KCENON_NETWORK_ENABLE_TLS

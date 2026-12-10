@@ -194,6 +194,11 @@ jobs:
           # Create coverage directory
           mkdir -p coverage
 
+          if ! find . -name '*.gcda' -print -quit | grep -q .; then
+            echo "No .gcda coverage files generated in this integration build; skipping lcov."
+            exit 0
+          fi
+
           # Capture coverage data (ignore known mismatches from system headers)
           export GENINFO_OPTS="--ignore-errors mismatch,gcov,source,unused"
 
