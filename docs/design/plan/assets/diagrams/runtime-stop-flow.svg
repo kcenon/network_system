@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410" role="img" aria-label="stop() Call Flow">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="860" height="410" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Close and Stop — stop() Call Flow</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/runtime-architecture.md · Section 5.5</text>
+  <line x1="24" y1="64" x2="836" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="340" y="76" width="180" height="38" rx="19.0" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="430.0" y="99.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="middle">Call stop()</text>
+  <line x1="430" y1="114" x2="430" y2="134" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="170" y="136" width="520" height="44" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M180,136 h500 a10,10 0 0 1 10,10 v18 h-520 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="170" y1="164" x2="690" y2="164" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="184" y="155" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1e40af">1. CAS: running → stopping</text>
+  <text x="184" y="182" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">(On fail: external awaits completion; internal returns immediately)</text>
+  <line x1="430" y1="180" x2="430" y2="198" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="170" y="200" width="520" height="44" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M180,200 h500 a10,10 0 0 1 10,10 v18 h-520 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="170" y1="228" x2="690" y2="228" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="184" y="219" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#115e59">2. Gate: open → closed (seq_cst)</text>
+  <text x="184" y="246" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">"Notify-only" is deferred (ADR-003 items 4–7)</text>
+  <line x1="430" y1="244" x2="430" y2="262" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="80" y="264" width="700" height="46" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M90,264 h680 a10,10 0 0 1 10,10 v18 h-700 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="80" y1="292" x2="780" y2="292" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="94" y="283" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.8" font-weight="700" fill="#92400e">3. Post 'stop_part' per loop with parts → pending count == 0 → signal 'stopped'</text>
+  <text x="94" y="310" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">Loop: close listeners · drop queues · cleanup · cancel timers &amp; pending ops (active callbacks + parts + ops)</text>
+  <path d="M 310 310 L 310 336 L 230 336 L 230 348" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <path d="M 550 310 L 550 336 L 630 336 L 630 348" fill="none" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="40" y="348" width="380" height="48" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,348 h360 a10,10 0 0 1 10,10 v18 h-380 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="40" y1="376" x2="420" y2="376" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="367" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#1e40af">External Thread: Await Signal</text>
+  <text x="54" y="394" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">(Run stop-only pump if any loop lacks a driver)</text>
+  <rect x="440" y="348" width="380" height="48" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M450,348 h360 a10,10 0 0 1 10,10 v18 h-380 v-18 a10,10 0 0 1 10,-10 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="440" y1="376" x2="820" y2="376" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="454" y="367" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#166534">Internal Thread: Return Immediately</text>
+  <text x="454" y="394" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#1e293b">(Never block inside a loop thread or callback)</text>
+</svg>

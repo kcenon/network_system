@@ -1,0 +1,13 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: network_system
+Description: Zero-Asio C++20 asynchronous networking library (TCP/TLS/UDP/HTTP/WS/HTTP2/gRPC/QUIC/HTTP3/DTLS)
+Version: @PROJECT_VERSION@
+URL: https://github.com/kcenon/network_system
+Libs: -L${libdir} -lkcenon_network_grpc -lkcenon_network_http2 -lkcenon_network_http3 -lkcenon_network_quic -lkcenon_network_dtls -lkcenon_network_facade -lkcenon_network_http -lkcenon_network_ws @KCENON_PC_TLS_LIB@ -lkcenon_network -lkcenon_network_integration -lkcenon_network_backend_os -lkcenon_network_core
+Libs.private: @KCENON_PC_LIBS_PRIVATE@
+Requires.private: @KCENON_PC_REQUIRES_PRIVATE@
+Cflags: -I${includedir}
