@@ -146,8 +146,10 @@ void_result iocp_backend::submit(io_op* op) {
         return void_result::err(error_code::io_error, "AcceptEx submission failed");
     } else if (op->kind == io_op_kind::connect) {
         if (!op->peer_addr || !op->peer_addr_len || *op->peer_addr_len == 0) {
-            return void_result::err(error_code::invalid_argument,
-                                    "ConnectEx requires target peer_addr");
+            // Non-blocking ::connect() was already initiated by create_tcp_connect();
+            // poll socket writability via select() in wait().
+            pending_connects_.push_back(op);
+            return kcenon::network::ok();
         }
         LPFN_CONNECTEX connect_ex = nullptr;
         GUID guid = WSAID_CONNECTEX;
@@ -191,6 +193,16 @@ void_result iocp_backend::submit(io_op* op) {
 void iocp_backend::cancel(io_op* op) noexcept {
     if (!op || op->fd < 0)
         return;
+    for (auto it = pending_connects_.begin(); it != pending_connects_.end(); ++it) {
+        if (*it == op) {
+            pending_connects_.erase(it);
+            if (op->try_finish(op_state::cancelled)) {
+                immediate_ready_.push_back(io_completion{
+                    op->token, io_op_kind::connect, error_code::cancelled, 0, invalid_socket, op});
+            }
+            return;
+        }
+    }
     // CancelIoEx triggers ERROR_OPERATION_ABORTED completion on the IOCP queue,
     // which safely frees the heap-allocated iocp_overlapped in wait().
     ::CancelIoEx(reinterpret_cast<HANDLE>(static_cast<SOCKET>(op->fd)), nullptr);
@@ -202,6 +214,48 @@ std::size_t iocp_backend::wait(std::chrono::milliseconds timeout, std::vector<io
         out.insert(out.end(), immediate_ready_.begin(), immediate_ready_.end());
         immediate_ready_.clear();
         return out.size() - before;
+    }
+
+    if (!pending_connects_.empty()) {
+        fd_set wfds;
+        fd_set efds;
+        FD_ZERO(&wfds);
+        FD_ZERO(&efds);
+        for (io_op* op : pending_connects_) {
+            SOCKET s = static_cast<SOCKET>(op->fd);
+            FD_SET(s, &wfds);
+            FD_SET(s, &efds);
+        }
+        timeval tv{};
+        tv.tv_sec = 0;
+        tv.tv_usec = 1000;  // 1 ms non-blocking poll
+        int ready = ::select(0, nullptr, &wfds, &efds, &tv);
+        if (ready > 0) {
+            std::vector<io_op*> still_pending;
+            for (io_op* op : pending_connects_) {
+                SOCKET s = static_cast<SOCKET>(op->fd);
+                if (FD_ISSET(s, &wfds) || FD_ISSET(s, &efds)) {
+                    int so_err = 0;
+                    int len = sizeof(so_err);
+                    ::getsockopt(s, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&so_err), &len);
+                    const int mapped =
+                        (so_err == 0) ? 0 : map_win32_error(static_cast<DWORD>(so_err));
+                    if (op->try_finish(op_state::completed)) {
+                        out.push_back(io_completion{op->token, io_op_kind::connect, mapped, 0,
+                                                    invalid_socket, op});
+                    }
+                } else {
+                    still_pending.push_back(op);
+                }
+            }
+            pending_connects_ = std::move(still_pending);
+            if (out.size() > before) {
+                return out.size() - before;
+            }
+        }
+        if (timeout.count() > 5) {
+            timeout = std::chrono::milliseconds(5);
+        }
     }
 
     OVERLAPPED_ENTRY entries[64]{};

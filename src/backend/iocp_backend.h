@@ -40,6 +40,7 @@ private:
     void* iocp_{nullptr};  // HANDLE
     std::unordered_map<native_socket_t, io_token> attached_;
     std::vector<io_completion> immediate_ready_;
+    std::vector<io_op*> pending_connects_;
 };
 
 }  // namespace kcenon::network::internal
