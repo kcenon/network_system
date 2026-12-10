@@ -1,3 +1,10 @@
+#if defined(_WIN32)
+    #include <iostream>
+int main() {
+    std::cout << "[SKIP] POSIX socketpair test skipped on Windows (IOCP covered by E2E suites)\n";
+    return 0;
+}
+#else
 // BSD 3-Clause License
 // Copyright (c) 2024, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
@@ -5,24 +12,24 @@
 // Transport layer integration tests (ISS-110, 112, 117, 118, 151)
 // Exercises stream_conn, listener, datagram_sock, and udp_facade over real OS backend + event_loop.
 
-#include <fcntl.h>
-#include <kcenon/network/facade/udp_facade.h>
-#include <sys/socket.h>
-#include <unistd.h>
+    #include <fcntl.h>
+    #include <kcenon/network/facade/udp_facade.h>
+    #include <sys/socket.h>
+    #include <unistd.h>
 
-#include <cassert>
-#include <cstring>
-#include <iostream>
-#include <string>
-#include <vector>
+    #include <cassert>
+    #include <cstring>
+    #include <iostream>
+    #include <string>
+    #include <vector>
 
-#include "backend/backend_factory.h"
-#include "core/event_loop.h"
-#include "fake_clock.h"
-#include "sim_backend.h"
-#include "transport/datagram_sock.h"
-#include "transport/listener.h"
-#include "transport/stream_conn.h"
+    #include "backend/backend_factory.h"
+    #include "core/event_loop.h"
+    #include "fake_clock.h"
+    #include "sim_backend.h"
+    #include "transport/datagram_sock.h"
+    #include "transport/listener.h"
+    #include "transport/stream_conn.h"
 
 using namespace kcenon::network;
 using namespace kcenon::network::internal;
@@ -227,3 +234,5 @@ int main() {
                  "cap, datagram_sock, udp_facade\n";
     return 0;
 }
+
+#endif

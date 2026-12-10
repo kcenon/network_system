@@ -68,6 +68,9 @@ public:
                 fn(sid, to_std_error_code(info));
             }});
     }
+    void set_error_callback(std::nullptr_t) {
+        set_error_callback(error_callback_t{});
+    }
 };
 
 }  // namespace interfaces

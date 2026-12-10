@@ -8,6 +8,7 @@
 #include <kcenon/network/export.h>
 #include <kcenon/network/result.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -44,6 +45,17 @@ public:
     void set_disconnection_callback(disconnect_callback_t cb) {
         set_disconnect_callback(std::move(cb));
     }
+    void set_disconnection_callback(std::function<void(const std::string&)> cb) {
+        if (!cb) {
+            set_disconnect_callback(disconnect_callback_t{});
+            return;
+        }
+        const std::string sid = id();
+        set_disconnect_callback([fn = std::move(cb), sid]() { fn(sid); });
+    }
+    void set_disconnection_callback(std::nullptr_t) {
+        set_disconnect_callback(disconnect_callback_t{});
+    }
 
     void set_error_callback(error_code_callback_t cb) {
         if (!cb) {
@@ -52,6 +64,9 @@ public:
         }
         set_error_callback(error_callback_t{
             [fn = std::move(cb)](const error_info& info) { fn(to_std_error_code(info)); }});
+    }
+    void set_error_callback(std::nullptr_t) {
+        set_error_callback(error_callback_t{});
     }
 
     // Flow-control and hard-close controls (API-Compat section 4.1, ADR-044)

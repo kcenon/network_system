@@ -92,6 +92,9 @@ target_include_directories(kcenon_network_core
 if(TARGET common_system::common_system)
     target_link_libraries(kcenon_network_core PUBLIC common_system::common_system)
 endif()
+if(WIN32)
+    target_link_libraries(kcenon_network_core PUBLIC bcrypt)
+endif()
 
 # 2) OS Backend: epoll / kqueue / IOCP + sys_api default implementation
 add_library(kcenon_network_backend_os STATIC

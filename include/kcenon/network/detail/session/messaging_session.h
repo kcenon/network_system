@@ -32,6 +32,9 @@ public:
     [[nodiscard]] bool is_stopped() const noexcept {
         return !is_connected();
     }
+    [[nodiscard]] std::string server_id() const {
+        return id();
+    }
 };
 
 // S2 TLS sibling session type (api-compatibility.md section 4.3, does not inherit
@@ -51,6 +54,9 @@ public:
     }
     [[nodiscard]] bool is_stopped() const noexcept {
         return !is_connected();
+    }
+    [[nodiscard]] std::string server_id() const {
+        return id();
     }
 };
 

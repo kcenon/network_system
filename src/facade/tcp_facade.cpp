@@ -299,10 +299,12 @@ private:
         closed_notify_t closed_cb;
         {
             std::lock_guard<std::mutex> lk(mu_);
-            sess_disc = on_disconn_;
-            sess_err = on_err_;
-            srv_err = srv_err_;
-            closed_cb = on_closed_;
+            sess_disc = std::move(on_disconn_);
+            sess_err = std::move(on_err_);
+            srv_err = std::move(srv_err_);
+            closed_cb = std::move(on_closed_);
+            on_recv_ = {};
+            srv_recv_ = {};
         }
         if (!suppress_disconnect && reason != 0 && reason != error_code::connection_closed &&
             reason != error_code::cancelled) {

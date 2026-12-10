@@ -1,3 +1,10 @@
+#if defined(_WIN32)
+    #include <iostream>
+int main() {
+    std::cout << "[SKIP] POSIX socketpair test skipped on Windows (IOCP covered by E2E suites)\n";
+    return 0;
+}
+#else
 // BSD 3-Clause License
 // Copyright (c) 2024, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
@@ -5,20 +12,20 @@
 // Backend contract test suite (ISS-106, ISS-108 / TST-CON-01..04, TST-CON-08)
 // Runs the exact same contract assertions against BOTH sim_backend and kqueue_backend!
 
-#include <fcntl.h>
-#include <sys/socket.h>
-#include <unistd.h>
+    #include <fcntl.h>
+    #include <sys/socket.h>
+    #include <unistd.h>
 
-#include <cassert>
-#include <cstring>
-#include <iostream>
-#include <thread>
-#include <vector>
+    #include <cassert>
+    #include <cstring>
+    #include <iostream>
+    #include <thread>
+    #include <vector>
 
-#include "backend/backend_factory.h"
-#include "backend/kqueue_backend.h"
-#include "core/io_backend.h"
-#include "sim_backend.h"
+    #include "backend/backend_factory.h"
+    #include "backend/kqueue_backend.h"
+    #include "core/io_backend.h"
+    #include "sim_backend.h"
 
 using namespace kcenon::network::internal;
 
@@ -80,7 +87,7 @@ int main() {
     }
 
     // 2. Default OS backend via factory (kqueue on macOS / epoll on Linux / iocp on Windows)
-#if defined(__APPLE__) || defined(__linux__)
+    #if defined(__APPLE__) || defined(__linux__)
     {
         auto be = create_default_os_backend();
         assert(be != nullptr);
@@ -131,6 +138,8 @@ int main() {
         ::close(dsv[1]);
         std::cout << "PASS datagram contract on backend: " << default_os_backend_name() << "\n";
     }
-#endif
+    #endif
     return 0;
 }
+
+#endif

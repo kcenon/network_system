@@ -138,6 +138,9 @@ public:
     [[nodiscard]] bool is_connected() const noexcept {
         return impl_ && impl_->is_connected();
     }
+    [[nodiscard]] bool is_running() const noexcept {
+        return is_connected();
+    }
 
     void set_receive_callback(interfaces::i_protocol_client::receive_callback_t cb) {
         if (impl_)
@@ -221,6 +224,9 @@ public:
 
     [[nodiscard]] bool is_connected() const noexcept {
         return impl_ && impl_->is_connected();
+    }
+    [[nodiscard]] bool is_running() const noexcept {
+        return is_connected();
     }
 
     [[nodiscard]] bool verify_cert_enabled() const noexcept {
@@ -436,6 +442,9 @@ public:
     [[nodiscard]] bool is_connected() const noexcept {
         return impl_ && impl_->is_connected();
     }
+    [[nodiscard]] bool is_running() const noexcept {
+        return is_connected();
+    }
 
     void set_receive_callback(interfaces::i_protocol_client::receive_callback_t cb) {
         if (impl_)
@@ -539,6 +548,9 @@ public:
 
     [[nodiscard]] bool is_connected() const noexcept {
         return impl_ && impl_->is_connected();
+    }
+    [[nodiscard]] bool is_running() const noexcept {
+        return is_connected();
     }
 
     [[nodiscard]] void_result request(
@@ -864,6 +876,9 @@ public:
     }
     [[nodiscard]] bool is_connected() const noexcept {
         return impl_ && impl_->is_connected();
+    }
+    [[nodiscard]] bool is_running() const noexcept {
+        return is_connected();
     }
 
     void set_receive_callback(interfaces::i_protocol_client::receive_callback_t cb) {

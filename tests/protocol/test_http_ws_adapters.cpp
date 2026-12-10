@@ -1,3 +1,10 @@
+#if defined(_WIN32)
+    #include <iostream>
+int main() {
+    std::cout << "[SKIP] POSIX socketpair test skipped on Windows (IOCP covered by E2E suites)\n";
+    return 0;
+}
+#else
 // BSD 3-Clause License
 // Copyright (c) 2024, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
@@ -6,24 +13,24 @@
 // Exercises real socketpair + kqueue + event_loop + stream_conn + http_client_adapter +
 // ws_stream_adapter.
 
-#include <fcntl.h>
-#include <kcenon/network/facade/http_facade.h>
-#include <kcenon/network/facade/websocket_facade.h>
-#include <sys/socket.h>
-#include <unistd.h>
+    #include <fcntl.h>
+    #include <kcenon/network/facade/http_facade.h>
+    #include <kcenon/network/facade/websocket_facade.h>
+    #include <sys/socket.h>
+    #include <unistd.h>
 
-#include <cassert>
-#include <cstring>
-#include <iostream>
-#include <string>
-#include <vector>
+    #include <cassert>
+    #include <cstring>
+    #include <iostream>
+    #include <string>
+    #include <vector>
 
-#include "backend/backend_factory.h"
-#include "core/event_loop.h"
-#include "fake_clock.h"
-#include "http/http_client_adapter.h"
-#include "transport/stream_conn.h"
-#include "ws/ws_stream_adapter.h"
+    #include "backend/backend_factory.h"
+    #include "core/event_loop.h"
+    #include "fake_clock.h"
+    #include "http/http_client_adapter.h"
+    #include "transport/stream_conn.h"
+    #include "ws/ws_stream_adapter.h"
 
 using namespace kcenon::network;
 using namespace kcenon::network::internal;
@@ -297,3 +304,5 @@ int main() {
                  "handshake+text+Ping/Pong+Close, http/ws facades\n";
     return 0;
 }
+
+#endif
