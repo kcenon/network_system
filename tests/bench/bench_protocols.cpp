@@ -26,9 +26,17 @@ static double seconds_since(hrc::time_point t0) {
     return std::chrono::duration<double>(hrc::now() - t0).count();
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool json_mode = false;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--json") {
+            json_mode = true;
+        }
+    }
+
     // 1. HTTP/2 HPACK encode + decode throughput (K header-blocks/s)
     double hpack_kops = 0.0;
+    double hpack_ns = 0.0;
     {
         http2_internal::hpack_codec enc;
         http2_internal::hpack_codec dec;
@@ -50,10 +58,12 @@ int main() {
         }
         const double sec = seconds_since(t0);
         hpack_kops = (static_cast<double>(N) / sec) / 1e3;
+        hpack_ns = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 2. HTTP/2 sans-I/O client->server 4KB request+response round-trip throughput (MB/s)
     double h2_conn_mbps = 0.0;
+    double h2_conn_ns = 0.0;
     {
         http2_internal::h2_connection cli(http2_internal::h2_role::client);
         http2_internal::h2_connection srv(http2_internal::h2_role::server);
@@ -86,10 +96,12 @@ int main() {
         const double sec = seconds_since(t0);
         assert(resp_count == N);
         h2_conn_mbps = (static_cast<double>(N) * 4096.0 * 2.0 / (1024.0 * 1024.0)) / sec;
+        h2_conn_ns = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 3. HTTP/3 QPACK dynamic table encode + decode throughput (K header-blocks/s)
     double qpack_kops = 0.0;
+    double qpack_ns = 0.0;
     {
         http3::qpack_dynamic_table enc(4096);
         http3::qpack_dynamic_table dec(4096);
@@ -114,10 +126,12 @@ int main() {
         }
         const double sec = seconds_since(t0);
         qpack_kops = (static_cast<double>(N) / sec) / 1e3;
+        qpack_ns = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 4. gRPC 5-byte length-prefixed frame encode + decode throughput (MB/s)
     double grpc_mbps = 0.0;
+    double grpc_ns = 0.0;
     {
         const std::vector<std::uint8_t> payload(4096, 0x33);
         constexpr int N = 50000;
@@ -130,10 +144,12 @@ int main() {
         }
         const double sec = seconds_since(t0);
         grpc_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
+        grpc_ns = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 5. gRPC RFC 1952 gzip compressed 4KB frame encode + decode throughput (MB/s)
     double grpc_gzip_mbps = 0.0;
+    double grpc_gzip_ns = 0.0;
     {
         std::string text;
         text.reserve(4096);
@@ -153,10 +169,12 @@ int main() {
         }
         const double sec = seconds_since(t0);
         grpc_gzip_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
+        grpc_gzip_ns = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 6. RFC 1951 raw DEFLATE / INFLATE 4KB round-trip (used by WebSocket permessage-deflate)
     double raw_deflate_mbps = 0.0;
+    double raw_deflate_ns = 0.0;
     {
         std::string text;
         text.reserve(4096);
@@ -175,14 +193,40 @@ int main() {
         }
         const double sec = seconds_since(t0);
         raw_deflate_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
+        raw_deflate_ns = (sec * 1e9) / static_cast<double>(N);
     }
 
-    std::cout << std::fixed << std::setprecision(2);
-    std::cout << "[BENCH] h2_hpack_roundtrip  : " << hpack_kops << " K header-blocks/s\n";
-    std::cout << "[BENCH] h2_conn_4k_duplex   : " << h2_conn_mbps << " MB/s\n";
-    std::cout << "[BENCH] h3_qpack_roundtrip  : " << qpack_kops << " K header-blocks/s\n";
-    std::cout << "[BENCH] grpc_frame_4k_codec : " << grpc_mbps << " MB/s\n";
-    std::cout << "[BENCH] grpc_gzip_4k_codec  : " << grpc_gzip_mbps << " MB/s\n";
-    std::cout << "[BENCH] ws_deflate_4k_codec : " << raw_deflate_mbps << " MB/s\n";
+    if (json_mode) {
+        std::cout << std::fixed << std::setprecision(3) << "{\n"
+                  << "  \"benchmarks\": [\n"
+                  << "    {\"name\": \"BM_H2HpackRoundtrip\", \"real_time\": " << hpack_ns
+                  << ", \"time_unit\": \"ns\", \"items_per_second\": " << (hpack_kops * 1e3)
+                  << "},\n"
+                  << "    {\"name\": \"BM_H2Conn4KDuplex\", \"real_time\": " << h2_conn_ns
+                  << ", \"time_unit\": \"ns\", \"bytes_per_second\": "
+                  << (h2_conn_mbps * 1024.0 * 1024.0) << "},\n"
+                  << "    {\"name\": \"BM_H3QpackRoundtrip\", \"real_time\": " << qpack_ns
+                  << ", \"time_unit\": \"ns\", \"items_per_second\": " << (qpack_kops * 1e3)
+                  << "},\n"
+                  << "    {\"name\": \"BM_GrpcFrame4KCodec\", \"real_time\": " << grpc_ns
+                  << ", \"time_unit\": \"ns\", \"bytes_per_second\": "
+                  << (grpc_mbps * 1024.0 * 1024.0) << "},\n"
+                  << "    {\"name\": \"BM_GrpcGzip4KCodec\", \"real_time\": " << grpc_gzip_ns
+                  << ", \"time_unit\": \"ns\", \"bytes_per_second\": "
+                  << (grpc_gzip_mbps * 1024.0 * 1024.0) << "},\n"
+                  << "    {\"name\": \"BM_WsDeflate4KCodec\", \"real_time\": " << raw_deflate_ns
+                  << ", \"time_unit\": \"ns\", \"bytes_per_second\": "
+                  << (raw_deflate_mbps * 1024.0 * 1024.0) << "}\n"
+                  << "  ]\n"
+                  << "}\n";
+    } else {
+        std::cout << std::fixed << std::setprecision(2);
+        std::cout << "[BENCH] h2_hpack_roundtrip  : " << hpack_kops << " K header-blocks/s\n";
+        std::cout << "[BENCH] h2_conn_4k_duplex   : " << h2_conn_mbps << " MB/s\n";
+        std::cout << "[BENCH] h3_qpack_roundtrip  : " << qpack_kops << " K header-blocks/s\n";
+        std::cout << "[BENCH] grpc_frame_4k_codec : " << grpc_mbps << " MB/s\n";
+        std::cout << "[BENCH] grpc_gzip_4k_codec  : " << grpc_gzip_mbps << " MB/s\n";
+        std::cout << "[BENCH] ws_deflate_4k_codec : " << raw_deflate_mbps << " MB/s\n";
+    }
     return 0;
 }

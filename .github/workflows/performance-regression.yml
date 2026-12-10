@@ -2,7 +2,10 @@ name: Performance Regression
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,121 +13,26 @@ permissions:
 
 jobs:
   performance-regression:
-    name: Performance Regression Check
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v6
-      with:
-        fetch-depth: 0
-
-    - name: Checkout Base Branch
-      run: |
-        git checkout ${{ github.base_ref }}
-
-    - name: Setup Environment
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y cmake ninja-build libfmt-dev
-
-    - name: Build Base Branch
-      run: |
-        cmake -B build-base -G Ninja \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DNETWORK_BUILD_BENCHMARKS=ON \
-          -DKCENON_WITH_COMMON_SYSTEM=OFF \
-          -DKCENON_WITH_LOGGER_SYSTEM=OFF \
-          -DKCENON_WITH_THREAD_SYSTEM=OFF \
-          -DKCENON_WITH_CONTAINER_SYSTEM=OFF \
-          -DBUILD_MESSAGING_BRIDGE=OFF \
-          -DBUILD_TESTS=OFF \
-          -DBUILD_EXAMPLES=OFF || true
-        cmake --build build-base --target network_benchmarks || true
-
-    - name: Run Base Benchmark
-      continue-on-error: true
-      run: |
-        if [ -f "build-base/bin/benchmark" ]; then
-          cd build-base
-          ./bin/benchmark > ../benchmark-base.txt || echo "No benchmark results" > ../benchmark-base.txt
-          cd ..
-        elif [ -f "build-base/benchmark" ]; then
-          cd build-base
-          ./benchmark > ../benchmark-base.txt || echo "No benchmark results" > ../benchmark-base.txt
-          cd ..
-        else
-          echo "No benchmark executable found - documentation-only change" > benchmark-base.txt
-        fi
-
-    - name: Checkout PR Branch
-      env:
-        PR_SHA: ${{ github.event.pull_request.head.sha }}
-      run: |
-        git checkout --detach "$PR_SHA"
-
-    - name: Build PR Branch
-      run: |
-        cmake -B build-pr -G Ninja \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DNETWORK_BUILD_BENCHMARKS=ON \
-          -DKCENON_WITH_COMMON_SYSTEM=OFF \
-          -DKCENON_WITH_LOGGER_SYSTEM=OFF \
-          -DKCENON_WITH_THREAD_SYSTEM=OFF \
-          -DKCENON_WITH_CONTAINER_SYSTEM=OFF \
-          -DBUILD_MESSAGING_BRIDGE=OFF \
-          -DBUILD_TESTS=OFF \
-          -DBUILD_EXAMPLES=OFF || true
-        cmake --build build-pr --target network_benchmarks || true
-
-    - name: Run PR Benchmark
-      continue-on-error: true
-      run: |
-        if [ -f "build-pr/bin/benchmark" ]; then
-          cd build-pr
-          ./bin/benchmark > ../benchmark-pr.txt || echo "No benchmark results" > ../benchmark-pr.txt
-          cd ..
-        elif [ -f "build-pr/benchmark" ]; then
-          cd build-pr
-          ./benchmark > ../benchmark-pr.txt || echo "No benchmark results" > ../benchmark-pr.txt
-          cd ..
-        else
-          echo "No benchmark executable found - documentation-only change" > benchmark-pr.txt
-        fi
-
-    - name: Compare Performance
-      run: |
-        echo "## Performance Comparison" > performance-report.md
-        echo "### Base Branch Results" >> performance-report.md
-        grep -E "Throughput:|Latency:" benchmark-base.txt >> performance-report.md || echo "No base results" >> performance-report.md
-        echo "" >> performance-report.md
-        echo "### PR Branch Results" >> performance-report.md
-        grep -E "Throughput:|Latency:" benchmark-pr.txt >> performance-report.md || echo "No PR results" >> performance-report.md
-
-        # Simple regression check
-        base_throughput=$(grep "Average throughput:" benchmark-base.txt | grep -oE '[0-9]+' | head -1)
-        pr_throughput=$(grep "Average throughput:" benchmark-pr.txt | grep -oE '[0-9]+' | head -1)
-
-        if [ ! -z "$base_throughput" ] && [ ! -z "$pr_throughput" ]; then
-          regression_threshold=90
-          threshold=$((base_throughput * regression_threshold / 100))
-          if [ "$pr_throughput" -lt "$threshold" ]; then
-            echo "⚠️ Performance regression detected: PR throughput ($pr_throughput) is less than 90% of base ($base_throughput)" >> performance-report.md
-            exit 1
-          else
-            echo "✅ No performance regression detected" >> performance-report.md
-          fi
-        fi
-
-    - name: Comment PR with Performance Report
-      if: always()
-      uses: actions/github-script@v8
-      with:
-        script: |
-          const fs = require('fs');
-          const report = fs.readFileSync('performance-report.md', 'utf8');
-          github.rest.issues.createComment({
-            issue_number: context.issue.number,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: report
-          });
+    uses: kcenon/common_system/.github/workflows/reusable-perf-regression.yml@main
+    with:
+      apt-packages: 'g++'
+      repetitions: 5
+      threshold-pct: 10
+      comment-title: 'network_system Performance A/B Report'
+      build-cmd: |
+        mkdir -p "$BUILD_DIR/bench"
+        g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude -Isrc -Itests/support -O2 \
+          src/core/crypto_random.cpp src/backend/backend_factory.cpp \
+          src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp \
+          src/backend/iocp_backend.cpp src/transport/stream_conn.cpp \
+          src/http/http1_parser.cpp src/ws/ws_frame.cpp \
+          tests/bench/bench_runtime.cpp -o "$BUILD_DIR/bench/bench_runtime"
+        g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude -Isrc -Itests/support -O2 \
+          src/http2/hpack.cpp src/http2/h2_connection.cpp \
+          tests/bench/bench_protocols.cpp -o "$BUILD_DIR/bench/bench_protocols"
+      run-cmd: |
+        "$BUILD_DIR/bench/bench_runtime" --json > "$BUILD_DIR/runtime.json"
+        "$BUILD_DIR/bench/bench_protocols" --json > "$BUILD_DIR/protocols.json"
+        python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
+          --merge-json "$PERF_OUT" \
+          "$BUILD_DIR/runtime.json" "$BUILD_DIR/protocols.json"
