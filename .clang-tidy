@@ -1,6 +1,6 @@
 ---
 # Phase 0: Baseline static analysis configuration
-# Enable checks incrementally across phases
+# Unified with kcenon ecosystem (thread_system / container_system)
 
 Checks: >
   -*,

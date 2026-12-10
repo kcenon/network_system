@@ -1,245 +1,168 @@
 {
-    "version": 6,
-    "cmakeMinimumRequired": {
-        "major": 3,
-        "minor": 21,
-        "patch": 0
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "20",
+        "KCENON_NETWORK_BUILD_TESTS": "ON"
+      }
     },
-    "configurePresets": [
-        {
-            "name": "base",
-            "hidden": true,
-            "binaryDir": "${sourceDir}/build/${presetName}",
-            "cacheVariables": {
-                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-            }
-        },
-        {
-            "name": "debug",
-            "inherits": "base",
-            "displayName": "Debug",
-            "description": "Debug build with full debugging information",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
-            }
-        },
-        {
-            "name": "release",
-            "inherits": "base",
-            "displayName": "Release",
-            "description": "Release build with optimizations",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
-            }
-        },
-        {
-            "name": "relwithdebinfo",
-            "inherits": "base",
-            "displayName": "RelWithDebInfo",
-            "description": "Release build with debug information",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
-            }
-        },
-        {
-            "name": "asan",
-            "inherits": "debug",
-            "displayName": "AddressSanitizer",
-            "description": "Debug build with AddressSanitizer enabled",
-            "cacheVariables": {
-                "ENABLE_ASAN": "ON"
-            }
-        },
-        {
-            "name": "tsan",
-            "inherits": "debug",
-            "displayName": "ThreadSanitizer",
-            "description": "Debug build with ThreadSanitizer enabled",
-            "cacheVariables": {
-                "ENABLE_TSAN": "ON"
-            }
-        },
-        {
-            "name": "ubsan",
-            "inherits": "debug",
-            "displayName": "UndefinedBehaviorSanitizer",
-            "description": "Debug build with UndefinedBehaviorSanitizer enabled",
-            "cacheVariables": {
-                "ENABLE_UBSAN": "ON"
-            }
-        },
-        {
-            "name": "coverage",
-            "inherits": "debug",
-            "displayName": "Coverage",
-            "description": "Debug build with code coverage enabled",
-            "cacheVariables": {
-                "ENABLE_COVERAGE": "ON"
-            }
-        },
-        {
-            "name": "ci-standalone",
-            "inherits": "debug",
-            "displayName": "CI Standalone",
-            "description": "CI build without external dependencies",
-            "cacheVariables": {
-                "KCENON_WITH_COMMON_SYSTEM": "OFF",
-                "KCENON_WITH_LOGGER_SYSTEM": "OFF",
-                "KCENON_WITH_THREAD_SYSTEM": "OFF",
-                "KCENON_WITH_CONTAINER_SYSTEM": "OFF",
-                "BUILD_MESSAGING_BRIDGE": "OFF",
-                "BUILD_TESTS": "ON",
-                "BUILD_EXAMPLES": "OFF"
-            }
-        },
-        {
-            "name": "ci-full",
-            "inherits": "debug",
-            "displayName": "CI Full",
-            "description": "CI build with all external dependencies",
-            "cacheVariables": {
-                "KCENON_WITH_COMMON_SYSTEM": "ON",
-                "KCENON_WITH_LOGGER_SYSTEM": "ON",
-                "KCENON_WITH_THREAD_SYSTEM": "ON",
-                "KCENON_WITH_CONTAINER_SYSTEM": "ON",
-                "BUILD_MESSAGING_BRIDGE": "OFF",
-                "BUILD_TESTS": "ON",
-                "BUILD_EXAMPLES": "OFF"
-            }
-        },
-        {
-            "name": "ci-asan",
-            "inherits": ["ci-standalone", "asan"],
-            "displayName": "CI AddressSanitizer",
-            "description": "CI build with AddressSanitizer"
-        },
-        {
-            "name": "ci-tsan",
-            "inherits": ["ci-standalone", "tsan"],
-            "displayName": "CI ThreadSanitizer",
-            "description": "CI build with ThreadSanitizer"
-        },
-        {
-            "name": "ci-ubsan",
-            "inherits": ["ci-standalone", "ubsan"],
-            "displayName": "CI UndefinedBehaviorSanitizer",
-            "description": "CI build with UndefinedBehaviorSanitizer"
-        },
-        {
-            "name": "grpc",
-            "inherits": "release",
-            "displayName": "gRPC Official",
-            "description": "Release build with official gRPC library",
-            "cacheVariables": {
-                "NETWORK_ENABLE_GRPC_OFFICIAL": "ON"
-            }
-        },
-        {
-            "name": "minimal",
-            "inherits": "release",
-            "displayName": "Minimal",
-            "description": "Minimal build without optional features",
-            "cacheVariables": {
-                "BUILD_TESTS": "OFF",
-                "BUILD_EXAMPLES": "OFF",
-                "BUILD_WEBSOCKET_SUPPORT": "OFF",
-                "BUILD_MESSAGING_BRIDGE": "OFF",
-                "NETWORK_BUILD_BENCHMARKS": "OFF",
-                "NETWORK_BUILD_INTEGRATION_TESTS": "OFF"
-            }
-        },
-        {
-            "name": "vcpkg",
-            "displayName": "vcpkg Release",
-            "description": "Release build using vcpkg for dependency management",
-            "inherits": "base",
-            "binaryDir": "${sourceDir}/build/vcpkg",
-            "cacheVariables": {
-                "CMAKE_TOOLCHAIN_FILE": {
-                    "type": "FILEPATH",
-                    "value": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
-                },
-                "CMAKE_BUILD_TYPE": "Release",
-                "BUILD_TESTS": "OFF",
-                "BUILD_EXAMPLES": "OFF",
-                "NETWORK_BUILD_BENCHMARKS": "OFF",
-                "NETWORK_BUILD_INTEGRATION_TESTS": "OFF",
-                "NETWORK_BUILD_MODULES": "OFF",
-                "FETCHCONTENT_FULLY_DISCONNECTED": "ON"
-            }
+    {
+      "name": "debug",
+      "displayName": "Debug Static (Tests + Examples)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "KCENON_NETWORK_BUILD_EXAMPLES": "ON",
+        "KCENON_NETWORK_STRICT_DEPS": "OFF"
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "displayName": "ASan + UBSan (REQ-TST-13, _FORTIFY_SOURCE=0)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "-O1 -g -fno-omit-frame-pointer -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fsanitize=address,undefined -fno-sanitize-recover=all",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "TSan PIE (REQ-TST-13, _FORTIFY_SOURCE=0)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "CMAKE_CXX_FLAGS": "-O1 -g -fno-omit-frame-pointer -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fsanitize=thread -fPIE",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread -pie"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release Static (Default Distribution)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "OFF"
+      }
+    },
+    {
+      "name": "release-shared",
+      "displayName": "Release Shared (ELF Hardening REQ-BLD-06)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "ON"
+      }
+    },
+    {
+      "name": "no-tls",
+      "displayName": "No-TLS Package (K-20, Zero OpenSSL Dependency)",
+      "inherits": "asan-ubsan",
+      "cacheVariables": {
+        "KCENON_NETWORK_ENABLE_TLS": "OFF"
+      }
+    },
+    {
+      "name": "coverage",
+      "displayName": "Debug Coverage (gcov / llvm-cov for Codecov)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "KCENON_NETWORK_ENABLE_COVERAGE": "ON",
+        "KCENON_NETWORK_STRICT_DEPS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug"
+    },
+    {
+      "name": "asan-ubsan",
+      "configurePreset": "asan-ubsan"
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "release-shared",
+      "configurePreset": "release-shared"
+    },
+    {
+      "name": "no-tls",
+      "configurePreset": "no-tls"
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "timeout": 15
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "configurePreset": "asan-ubsan",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "timeout": 15
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "timeout": 15
+      }
+    },
+    {
+      "name": "no-tls",
+      "configurePreset": "no-tls",
+      "filter": {
+        "include": {
+          "label": "NO_TLS"
         }
-    ],
-    "buildPresets": [
-        {
-            "name": "debug",
-            "configurePreset": "debug"
-        },
-        {
-            "name": "release",
-            "configurePreset": "release"
-        },
-        {
-            "name": "asan",
-            "configurePreset": "asan"
-        },
-        {
-            "name": "tsan",
-            "configurePreset": "tsan"
-        },
-        {
-            "name": "ubsan",
-            "configurePreset": "ubsan"
-        },
-        {
-            "name": "coverage",
-            "configurePreset": "coverage"
-        },
-        {
-            "name": "vcpkg",
-            "configurePreset": "vcpkg"
-        }
-    ],
-    "testPresets": [
-        {
-            "name": "debug",
-            "configurePreset": "debug",
-            "output": {
-                "outputOnFailure": true,
-                "verbosity": "default"
-            }
-        },
-        {
-            "name": "asan",
-            "configurePreset": "asan",
-            "output": {
-                "outputOnFailure": true,
-                "verbosity": "verbose"
-            },
-            "environment": {
-                "ASAN_OPTIONS": "detect_leaks=1:strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:strict_init_order=1"
-            }
-        },
-        {
-            "name": "tsan",
-            "configurePreset": "tsan",
-            "output": {
-                "outputOnFailure": true,
-                "verbosity": "verbose"
-            },
-            "environment": {
-                "TSAN_OPTIONS": "second_deadlock_stack=1"
-            }
-        },
-        {
-            "name": "ubsan",
-            "configurePreset": "ubsan",
-            "output": {
-                "outputOnFailure": true,
-                "verbosity": "verbose"
-            },
-            "environment": {
-                "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=0"
-            }
-        }
-    ]
+      },
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "timeout": 15
+      }
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "timeout": 15
+      }
+    }
+  ]
 }

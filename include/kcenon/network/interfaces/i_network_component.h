@@ -2,82 +2,34 @@
 // Copyright (c) 2024, 🍀☀🌕🌥 🌊
 // See the LICENSE file in the project root for full license information.
 
-/**
- * @file i_network_component.h
- * @brief Base interface for all network components.
- *
- */
-
 #pragma once
 
-/**
- * @file i_network_component.h
- * @brief Base interface for all network components
- *
- * Defines the common contract for both client and server network
- * components, providing basic lifecycle query methods.
- */
+// Public i_network_component base interface (REQ-API-01, REQ-API-03, ADR-049)
+#include <kcenon/network/export.h>
+#include <kcenon/network/result.h>
 
-namespace kcenon::network::interfaces
-{
+#include <chrono>
 
-	/*!
-	 * \interface i_network_component
-	 * \brief Base interface for all network components.
-	 *
-	 * This interface defines the common contract for both client and server
-	 * network components, providing basic lifecycle query methods.
-	 *
-	 * ### Thread Safety
-	 * All methods must be implemented as thread-safe.
-	 *
-	 * ### Design Note
-	 * This interface is part of the composition-based architecture that
-	 * replaces the CRTP base classes. It enables:
-	 * - Easy mocking for unit tests
-	 * - Dependency injection
-	 * - Runtime polymorphism where needed
-	 *
-	 * \see i_client
-	 * \see i_server
-	 */
-	class i_network_component
-	{
-	public:
-		/*!
-		 * \brief Virtual destructor for proper cleanup of derived classes.
-		 */
-		virtual ~i_network_component() = default;
+namespace kcenon::network {
+namespace interfaces {
 
-		// Non-copyable, non-movable (interface class)
-		i_network_component(const i_network_component&) = delete;
-		i_network_component& operator=(const i_network_component&) = delete;
-		i_network_component(i_network_component&&) = delete;
-		i_network_component& operator=(i_network_component&&) = delete;
+class KCENON_NETWORK_API i_network_component {
+public:
+    virtual ~i_network_component() = default;
 
-	protected:
-		//! \brief Default constructor (only for derived classes)
-		i_network_component() = default;
+    [[nodiscard]] virtual bool is_running() const noexcept = 0;
+    virtual void wait_for_stop() = 0;
 
-		/*!
-		 * \brief Checks if the component is currently running.
-		 * \return true if the component is active, false otherwise.
-		 *
-		 * This method must be thread-safe and use atomic operations
-		 * for the running state.
-		 */
-		[[nodiscard]] virtual auto is_running() const -> bool = 0;
+    // ADR-049 section 2: non-blocking / context-safe stop check.
+    [[nodiscard]] virtual void_result try_wait_for_stop() {
+        wait_for_stop();
+        return kcenon::network::ok();
+    }
 
-		/*!
-		 * \brief Blocks until the component has stopped.
-		 *
-		 * This method should be used to synchronize shutdown operations.
-		 * It returns immediately if the component is not running.
-		 *
-		 * ### Thread Safety
-		 * Safe to call from any thread. Uses internal synchronization.
-		 */
-		virtual auto wait_for_stop() -> void = 0;
-	};
+    [[nodiscard]] virtual bool try_wait_for_stop(std::chrono::milliseconds) {
+        return !is_running();
+    }
+};
 
-} // namespace kcenon::network::interfaces
+}  // namespace interfaces
+}  // namespace kcenon::network

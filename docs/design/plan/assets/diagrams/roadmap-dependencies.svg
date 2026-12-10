@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 720" width="1020" height="720" role="img" aria-label="Roadmap Dependency Graph">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="1020" height="720" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Phases, Pre-Verifications (PV) &amp; Decision Gates Dependency Graph</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/execution/roadmap.md · Section 3.1</text>
+  <line x1="24" y1="64" x2="996" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="24" y="74" width="972" height="290" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="38" y="224.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#334155">Phase 0: Prep · PV · Gates (P-0 ~ P-4)</text>
+  <rect x="932" y="79" width="54" height="18" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="959.0" y="91.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#334155" text-anchor="middle">Parallel</text>
+  <rect x="40" y="114" width="175" height="42" rx="21.0" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="127.5" y="133.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#92400e" text-anchor="middle">P-0 Decision</text>
+  <text x="127.5" y="148.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle">D1~D11, U-n, Sec 5</text>
+  <line x1="215" y1="135" x2="245" y2="135" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="247" y="112" width="165" height="46" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M257,112 h145 a10,10 0 0 1 10,10 v18 h-165 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="247" y1="140" x2="412" y2="140" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="261" y="131" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#1e40af">WBS-0.9 Repo</text>
+  <text x="261" y="158" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">→ WBS-0.10 Build Skeleton</text>
+  <line x1="412" y1="135" x2="442" y2="135" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="444" y="112" width="250" height="46" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M454,112 h230 a10,10 0 0 1 10,10 v18 h-250 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="444" y1="140" x2="694" y2="140" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="458" y="131" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#1e40af">WBS-0.11 CI PR Job</text>
+  <text x="458" y="158" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">→ 0.12 Nightly, 0.13 Probe Jobs</text>
+  <rect x="714" y="112" width="266" height="46" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6,4" filter="url(#shadow)"/>
+  <path d="M724,112 h246 a10,10 0 0 1 10,10 v18 h-266 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="714" y1="140" x2="980" y2="140" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="728" y="131" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#334155">Upstream Requests (Parallel)</text>
+  <text x="728" y="158" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">0.14→0.15 Constants(→5.16) · 0.16 U1~U7</text>
+  <rect x="40" y="174" width="670" height="38" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="54" y="197" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="11.2" font-weight="700" fill="#1e293b">Runtime PV:</text>
+  <text x="128" y="197" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="10.8" fill="#334155">PV-01 Proto(0.24)→PV-02~08,11,12 · PV-09(0.32)→D9(0.91) · Re-est(0.96)</text>
+  <line x1="710" y1="193" x2="756" y2="193" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="758" y="174" width="222" height="38" rx="19.0" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="869.0" y="197.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#1e40af" text-anchor="middle">P-2 Runtime ADR (WBS-0.5, 0.6)</text>
+  <rect x="40" y="220" width="670" height="38" rx="7" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="54" y="243" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="11.2" font-weight="700" fill="#1e293b">TLS PV:</text>
+  <text x="128" y="243" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="10.8" fill="#334155">PV-06→PV-22→PV-13,34 · PV-20~27,31,33~36 · Lock U-1,3(0.93)</text>
+  <line x1="710" y1="239" x2="756" y2="239" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="758" y="220" width="222" height="38" rx="19.0" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="869.0" y="243.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#115e59" text-anchor="middle">P-3 TLS ADR (WBS-0.7)</text>
+  <rect x="40" y="266" width="670" height="38" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="54" y="289" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="11.2" font-weight="700" fill="#1e293b">Protocol PV:</text>
+  <text x="128" y="289" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="10.8" fill="#334155">PV-32 MUST List → Lock U-8(0.93)</text>
+  <line x1="710" y1="285" x2="756" y2="285" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="758" y="266" width="222" height="38" rx="19.0" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="869.0" y="289.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="middle">P-3 Protocol ADR (WBS-0.94)</text>
+  <rect x="40" y="312" width="670" height="38" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="54" y="335" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="11.2" font-weight="700" fill="#1e293b">API PV:</text>
+  <text x="128" y="335" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="10.8" fill="#334155">PV-42 Corpus → PV-40,43~51 · PV-14,41,44→Lock D10·D11(0.92)</text>
+  <line x1="710" y1="331" x2="756" y2="331" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="758" y="312" width="222" height="38" rx="19.0" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="869.0" y="335.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#92400e" text-anchor="middle">P-4 API Freeze (WBS-0.8)</text>
+  <rect x="24" y="382" width="972" height="168" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="38" y="471.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#1e40af">Implementation (Phases 1 ~ 4) — Protocol Core parallel w/ Phases 1·2</text>
+  <rect x="932" y="387" width="54" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+  <text x="959.0" y="399.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">Parallel</text>
+  <rect x="40" y="418" width="290" height="56" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,418 h270 a10,10 0 0 1 10,10 v18 h-290 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="40" y1="446" x2="330" y2="446" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="437" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#1e40af">Phase 1: Runtime Core (1.1 → 1.20)</text>
+  <text x="54" y="464" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.8" fill="#1e293b">1.1→1.5→1.2~1.4→1.6→1.7,1.9,1.10→1.11~1.13→1.20</text>
+  <rect x="352" y="418" width="300" height="56" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M362,418 h280 a10,10 0 0 1 10,10 v18 h-300 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="352" y1="446" x2="652" y2="446" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="366" y="437" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#115e59">Phase 2: TLS (2.1 → 2.9)</text>
+  <text x="366" y="464" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.8" fill="#1e293b">[P-3 TLS]+1.7+1.9 → 2.1→2.2→2.3→2.4~2.6→2.7~2.9</text>
+  <rect x="674" y="418" width="306" height="56" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M684,418 h286 a10,10 0 0 1 10,10 v18 h-306 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="674" y1="446" x2="980" y2="446" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="688" y="437" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#3730a3">Phase 3 Core (Parallel w/ 1·2)</text>
+  <text x="688" y="464" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b">[P-3 Protocol] → 3.1~3.3, 3.5, 3.7~3.8, 3.10~3.11 (3.6 after 2.6)</text>
+  <rect x="40" y="488" width="450" height="48" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M50,488 h430 a10,10 0 0 1 10,10 v18 h-450 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="40" y1="516" x2="490" y2="516" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="54" y="507" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#3730a3">Phase 3 Adapters (3.4, 3.9 → 3.12)</text>
+  <text x="54" y="534" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.2" fill="#1e293b">Prereq: Phase 1 Pass (1.20) + WBS-2.2</text>
+  <rect x="512" y="488" width="468" height="48" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M522,488 h448 a10,10 0 0 1 10,10 v18 h-468 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="512" y1="516" x2="980" y2="516" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="526" y="507" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Phase 4: Compat Layer &amp; Public API (4.1 → 4.12)</text>
+  <text x="526" y="534" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.2" fill="#1e293b">Prereq: [P-4] + Phase 1 Pass + Phase 2 Pass + PV-14</text>
+  <line x1="510" y1="550" x2="510" y2="570" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="572" width="310" height="62" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,572 h290 a10,10 0 0 1 10,10 v18 h-310 v-18 a10,10 0 0 1 10,-10 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="24" y1="600" x2="334" y2="600" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="591" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#166534">Phase 5: Release Prep → WBS-5.16 1st Ed.</text>
+  <text x="38" y="618" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.8" fill="#1e293b">Phases 1~4 + 0.15(Constants) + 0.19(Lock Limits)</text>
+  <text x="38" y="635" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.8" fill="#1e293b">→ 5.18 Port · 5.23 Perf Bench · 5.24 Re-extract</text>
+  <line x1="334" y1="603" x2="366" y2="603" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="368" y="572" width="370" height="62" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M378,572 h350 a10,10 0 0 1 10,10 v18 h-370 v-18 a10,10 0 0 1 10,-10 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="368" y1="600" x2="738" y2="600" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="382" y="591" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#166534">Phase 6: Consumer Migration (6.1 → 6.10)</text>
+  <text x="382" y="618" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.8" fill="#1e293b">Prereq: 5.16 + 5.17, 5.18, 5.23, 5.24 + migration Sec 4.1</text>
+  <text x="382" y="635" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.8" fill="#1e293b">Order: 6.4→6.5→6.7→6.8→6.9→6.10 (6.6, 6.11 parallel)</text>
+  <line x1="738" y1="603" x2="770" y2="603" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <rect x="772" y="572" width="224" height="62" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M782,572 h204 a10,10 0 0 1 10,10 v18 h-224 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="772" y1="600" x2="996" y2="600" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="786" y="591" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#334155">WBS-6.15 Archive Legacy Repo</text>
+  <text x="786" y="618" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">P-6 Gate → (if deferred)</text>
+  <text x="786" y="635" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">WBS-6.16 Re-evaluate</text>
+  <rect x="24" y="650" width="714" height="52" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4" filter="url(#shadow)"/>
+  <path d="M34,650 h694 a10,10 0 0 1 10,10 v18 h-714 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="24" y1="678" x2="738" y2="678" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="669" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2" font-weight="700" fill="#92400e">Post-Gate Prereqs (J-1 · J-3) → Legacy Repo Archive (WBS-6.15) Preconditions</text>
+  <text x="38" y="696" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">• Corpus (PV-42) → J-1 Step 1 (Unused: Exclude) → J-1 Resolution (J1.4)</text>
+  <text x="38" y="713" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" fill="#1e293b">• ASM-30 Check (Not shipped: Exclude, No PV-29) → J-3 Resolution (J3.5)</text>
+  <path d="M 738 676 L 884 676 L 884 634" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+</svg>

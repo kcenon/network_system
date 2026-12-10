@@ -1,0 +1,188 @@
+// BSD 3-Clause License
+// Copyright (c) 2024, 🍀☀🌕🌥 🌊
+// See the LICENSE file in the project root for full license information.
+
+// Modern Protocol Codec Benchmark Harness (HTTP/2 HPACK+Connection, HTTP/3 QPACK, gRPC Framing)
+
+#include <kcenon/network/grpc/grpc_types.h>
+#include <kcenon/network/http3/http3_types.h>
+
+#include <cassert>
+#include <chrono>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "http2/h2_connection.h"
+#include "http2/hpack.h"
+
+using namespace kcenon::network;
+using hrc = std::chrono::steady_clock;
+
+static double seconds_since(hrc::time_point t0) {
+    return std::chrono::duration<double>(hrc::now() - t0).count();
+}
+
+int main() {
+    // 1. HTTP/2 HPACK encode + decode throughput (K header-blocks/s)
+    double hpack_kops = 0.0;
+    {
+        http2_internal::hpack_codec enc;
+        http2_internal::hpack_codec dec;
+        const std::vector<std::pair<std::string, std::string>> headers = {
+            {":method", "POST"},
+            {":scheme", "https"},
+            {":path", "/api/v2/telemetry/ingest"},
+            {":authority", "ingest.kcenon.internal:8443"},
+            {"content-type", "application/grpc"},
+            {"x-tenant-id", "alpha-corp-001"},
+            {"x-trace-id", "4bf92f3577b34da6a3ce929d0e0e4736"},
+        };
+        constexpr int N = 50000;
+        auto t0 = hrc::now();
+        for (int i = 0; i < N; ++i) {
+            auto block = enc.encode(headers);
+            auto decoded = dec.decode(block);
+            assert(decoded.is_ok() && decoded.value().size() == headers.size());
+        }
+        const double sec = seconds_since(t0);
+        hpack_kops = (static_cast<double>(N) / sec) / 1e3;
+    }
+
+    // 2. HTTP/2 sans-I/O client->server 4KB request+response round-trip throughput (MB/s)
+    double h2_conn_mbps = 0.0;
+    {
+        http2_internal::h2_connection cli(http2_internal::h2_role::client);
+        http2_internal::h2_connection srv(http2_internal::h2_role::server);
+        std::size_t resp_count = 0;
+        srv.set_request_callback([&](const http2::h2_request& req) {
+            http2::h2_response r{};
+            r.resp = http::http_response::ok(req.req.body_string(), "application/octet-stream");
+            assert(srv.submit_response(req.stream_id, r).is_ok());
+        });
+        cli.set_response_callback([&](const http2::h2_response&) { ++resp_count; });
+        cli.start();
+        srv.start();
+        assert(srv.feed(cli.take_outbound()).is_ok());
+        assert(cli.feed(srv.take_outbound()).is_ok());
+        assert(srv.feed(cli.take_outbound()).is_ok());
+        assert(cli.feed(srv.take_outbound()).is_ok());
+
+        http::http_request req{};
+        req.method = "POST";
+        req.target = "/bench";
+        req.set_body(std::string(4096, 'A'));
+
+        constexpr int N = 5000;
+        auto t0 = hrc::now();
+        for (int i = 0; i < N; ++i) {
+            assert(cli.submit_request(req, "localhost").is_ok());
+            assert(srv.feed(cli.take_outbound()).is_ok());
+            assert(cli.feed(srv.take_outbound()).is_ok());
+        }
+        const double sec = seconds_since(t0);
+        assert(resp_count == N);
+        h2_conn_mbps = (static_cast<double>(N) * 4096.0 * 2.0 / (1024.0 * 1024.0)) / sec;
+    }
+
+    // 3. HTTP/3 QPACK dynamic table encode + decode throughput (K header-blocks/s)
+    double qpack_kops = 0.0;
+    {
+        http3::qpack_dynamic_table enc(4096);
+        http3::qpack_dynamic_table dec(4096);
+        const std::vector<std::pair<std::string, std::string>> headers = {
+            {":method", "POST"},
+            {":scheme", "https"},
+            {":path", "/h3/echo"},
+            {":authority", "localhost"},
+            {"content-type", "application/json"},
+            {"x-custom-tenant", "alpha-corp"},
+        };
+        constexpr int N = 50000;
+        auto t0 = hrc::now();
+        for (int i = 0; i < N; ++i) {
+            std::vector<std::uint8_t> enc_stream;
+            auto field_section = enc.encode_field_section(headers, enc_stream);
+            if (!enc_stream.empty()) {
+                assert(dec.apply_encoder_stream(enc_stream).is_ok());
+            }
+            auto decoded = dec.decode_field_section(field_section);
+            assert(decoded.is_ok() && decoded.value().size() == headers.size());
+        }
+        const double sec = seconds_since(t0);
+        qpack_kops = (static_cast<double>(N) / sec) / 1e3;
+    }
+
+    // 4. gRPC 5-byte length-prefixed frame encode + decode throughput (MB/s)
+    double grpc_mbps = 0.0;
+    {
+        const std::vector<std::uint8_t> payload(4096, 0x33);
+        constexpr int N = 50000;
+        auto t0 = hrc::now();
+        for (int i = 0; i < N; ++i) {
+            auto wire = grpc::encode_grpc_frame(payload);
+            assert(wire.is_ok());
+            auto decoded = grpc::decode_grpc_frame(wire.value());
+            assert(decoded.is_ok() && decoded.value().size() == payload.size());
+        }
+        const double sec = seconds_since(t0);
+        grpc_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
+    }
+
+    // 5. gRPC RFC 1952 gzip compressed 4KB frame encode + decode throughput (MB/s)
+    double grpc_gzip_mbps = 0.0;
+    {
+        std::string text;
+        text.reserve(4096);
+        while (text.size() < 4096) {
+            text += "{\"service\":\"telemetry\",\"status\":\"ok\",\"region\":\"ap-northeast-2\"},";
+        }
+        text.resize(4096);
+        const std::vector<std::uint8_t> payload(text.begin(), text.end());
+        constexpr int N = 2000;
+        auto t0 = hrc::now();
+        for (int i = 0; i < N; ++i) {
+            auto wire = grpc::encode_grpc_frame(payload, 4 * 1024 * 1024, true);
+            assert(wire.is_ok() && wire.value().size() < payload.size() / 4);
+            auto decoded = grpc::decode_grpc_frame(wire.value(), 4 * 1024 * 1024,
+                                                   grpc::grpc_compression::gzip);
+            assert(decoded.is_ok() && decoded.value().size() == payload.size());
+        }
+        const double sec = seconds_since(t0);
+        grpc_gzip_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
+    }
+
+    // 6. RFC 1951 raw DEFLATE / INFLATE 4KB round-trip (used by WebSocket permessage-deflate)
+    double raw_deflate_mbps = 0.0;
+    {
+        std::string text;
+        text.reserve(4096);
+        while (text.size() < 4096) {
+            text += "{\"event\":\"tick\",\"symbol\":\"KCENON\",\"bid\":100.25,\"ask\":100.30},";
+        }
+        text.resize(4096);
+        const std::vector<std::uint8_t> payload(text.begin(), text.end());
+        constexpr int N = 2000;
+        auto t0 = hrc::now();
+        for (int i = 0; i < N; ++i) {
+            auto comp = grpc::deflate_raw(payload);
+            assert(comp.size() < payload.size() / 4);
+            auto dec = grpc::inflate_raw(comp, 4 * 1024 * 1024, true);
+            assert(dec.is_ok() && dec.value().size() == payload.size());
+        }
+        const double sec = seconds_since(t0);
+        raw_deflate_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
+    }
+
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << "[BENCH] h2_hpack_roundtrip  : " << hpack_kops << " K header-blocks/s\n";
+    std::cout << "[BENCH] h2_conn_4k_duplex   : " << h2_conn_mbps << " MB/s\n";
+    std::cout << "[BENCH] h3_qpack_roundtrip  : " << qpack_kops << " K header-blocks/s\n";
+    std::cout << "[BENCH] grpc_frame_4k_codec : " << grpc_mbps << " MB/s\n";
+    std::cout << "[BENCH] grpc_gzip_4k_codec  : " << grpc_gzip_mbps << " MB/s\n";
+    std::cout << "[BENCH] ws_deflate_4k_codec : " << raw_deflate_mbps << " MB/s\n";
+    return 0;
+}

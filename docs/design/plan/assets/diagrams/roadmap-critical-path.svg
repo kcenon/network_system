@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" role="img" aria-label="Roadmap Critical Path">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="980" height="520" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Critical Path (47.1 ~ 110.8 person-weeks · 34 tasks total)</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/execution/roadmap.md · Section 11 (per traceability.md Table 5)</text>
+  <line x1="24" y1="64" x2="956" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="24" y="76" width="162" height="50" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105.0" y="106.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" font-weight="700" fill="#334155" text-anchor="middle">Stage 0: Prep &amp; PV</text>
+  <rect x="200" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M207,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="200" y1="107" x2="284.25" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="242.125" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.1</text>
+  <text x="242.125" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Decisions</text>
+  <line x1="284.25" y1="101" x2="296.25" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="296.25" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M303.25,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="296.25" y1="107" x2="380.5" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="338.375" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.9</text>
+  <text x="338.375" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Repo setup</text>
+  <line x1="380.5" y1="101" x2="392.5" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="392.5" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M399.5,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="392.5" y1="107" x2="476.75" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="434.625" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.10</text>
+  <text x="434.625" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Build skeleton</text>
+  <line x1="476.75" y1="101" x2="488.75" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="488.75" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M495.75,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="488.75" y1="107" x2="573.0" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="530.875" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.24</text>
+  <text x="530.875" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">PV-01 proto</text>
+  <line x1="573.0" y1="101" x2="585.0" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="585.0" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M592.0,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="585.0" y1="107" x2="669.25" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="627.125" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.29</text>
+  <text x="627.125" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">PV-06 seams</text>
+  <line x1="669.25" y1="101" x2="681.25" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="681.25" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M688.25,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="681.25" y1="107" x2="765.5" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="723.375" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.41</text>
+  <text x="723.375" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">PV-22 TLS</text>
+  <line x1="765.5" y1="101" x2="777.5" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="777.5" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M784.5,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="777.5" y1="107" x2="861.75" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="819.625" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.36</text>
+  <text x="819.625" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">PV-13 measure</text>
+  <line x1="861.75" y1="101" x2="873.75" y2="101" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="873.75" y="79" width="84.25" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M880.75,79 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#e2e8f0" opacity="0.85"/>
+  <line x1="873.75" y1="107" x2="958.0" y2="107" stroke="#64748b" stroke-width="0.8" opacity="0.4"/>
+  <text x="915.875" y="98" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">WBS-0.5</text>
+  <text x="915.875" y="125" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Adopt ADRs</text>
+  <line x1="105" y1="126" x2="105" y2="138" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="138" width="162" height="50" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105.0" y="168.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" font-weight="700" fill="#1e40af" text-anchor="middle">Stage 1: Runtime Core</text>
+  <rect x="200" y="141" width="116" height="44" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M207,141 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="200" y1="169" x2="316" y2="169" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="258.0" y="160" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#1e40af" text-anchor="middle">WBS-1.1</text>
+  <text x="258.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">sys_api</text>
+  <line x1="316" y1="163" x2="328" y2="163" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="328" y="141" width="116" height="44" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M335,141 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="328" y1="169" x2="444" y2="169" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="386.0" y="160" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#1e40af" text-anchor="middle">WBS-1.5</text>
+  <text x="386.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Sim &amp; contracts</text>
+  <line x1="444" y1="163" x2="456" y2="163" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="456" y="141" width="116" height="44" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M463,141 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="456" y1="169" x2="572" y2="169" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="514.0" y="160" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#1e40af" text-anchor="middle">WBS-1.2</text>
+  <text x="514.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">epoll</text>
+  <line x1="572" y1="163" x2="584" y2="163" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="584" y="141" width="116" height="44" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M591,141 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="584" y1="169" x2="700" y2="169" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="642.0" y="160" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#1e40af" text-anchor="middle">WBS-1.6</text>
+  <text x="642.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Event loop</text>
+  <line x1="700" y1="163" x2="712" y2="163" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="712" y="141" width="116" height="44" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M719,141 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#dbeafe" opacity="0.85"/>
+  <line x1="712" y1="169" x2="828" y2="169" stroke="#3b82f6" stroke-width="0.8" opacity="0.4"/>
+  <text x="770.0" y="160" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#1e40af" text-anchor="middle">WBS-1.9</text>
+  <text x="770.0" y="187" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Send queue</text>
+  <line x1="105" y1="188" x2="105" y2="200" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="200" width="162" height="50" rx="8" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105.0" y="230.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" font-weight="700" fill="#115e59" text-anchor="middle">Stage 2: TLS</text>
+  <rect x="200" y="203" width="116" height="44" rx="7" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M207,203 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="200" y1="231" x2="316" y2="231" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="258.0" y="222" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#115e59" text-anchor="middle">WBS-2.2</text>
+  <text x="258.0" y="249" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">TLS transform</text>
+  <line x1="316" y1="225" x2="328" y2="225" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="328" y="203" width="116" height="44" rx="7" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M335,203 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="328" y1="231" x2="444" y2="231" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="386.0" y="222" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#115e59" text-anchor="middle">WBS-2.8</text>
+  <text x="386.0" y="249" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">No-TLS package</text>
+  <line x1="444" y1="225" x2="456" y2="225" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="456" y="203" width="116" height="44" rx="7" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M463,203 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#ccfbf1" opacity="0.85"/>
+  <line x1="456" y1="231" x2="572" y2="231" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+  <text x="514.0" y="222" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#115e59" text-anchor="middle">WBS-2.9</text>
+  <text x="514.0" y="249" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">TLS gate</text>
+  <line x1="105" y1="250" x2="105" y2="262" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="262" width="162" height="50" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105.0" y="292.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">Stage 4: Compat &amp; API</text>
+  <rect x="200" y="265" width="116" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M207,265 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="200" y1="293" x2="316" y2="293" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="258.0" y="284" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">WBS-4.1</text>
+  <text x="258.0" y="311" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">facade</text>
+  <line x1="316" y1="287" x2="328" y2="287" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="328" y="265" width="116" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M335,265 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="328" y1="293" x2="444" y2="293" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="386.0" y="284" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">WBS-4.3</text>
+  <text x="386.0" y="311" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Public interfaces</text>
+  <line x1="444" y1="287" x2="456" y2="287" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="456" y="265" width="116" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M463,265 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="456" y1="293" x2="572" y2="293" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="514.0" y="284" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">WBS-4.6</text>
+  <text x="514.0" y="311" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Headers &amp; pkgs</text>
+  <line x1="572" y1="287" x2="584" y2="287" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="584" y="265" width="116" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M591,265 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="584" y1="293" x2="700" y2="293" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="642.0" y="284" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">WBS-4.9</text>
+  <text x="642.0" y="311" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Corpus job</text>
+  <line x1="700" y1="287" x2="712" y2="287" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="712" y="265" width="116" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M719,265 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="712" y1="293" x2="828" y2="293" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="770.0" y="284" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">WBS-4.14</text>
+  <text x="770.0" y="311" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Migration guide</text>
+  <line x1="828" y1="287" x2="840" y2="287" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="840" y="265" width="116" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M847,265 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#fef3c7" opacity="0.85"/>
+  <line x1="840" y1="293" x2="956" y2="293" stroke="#f59e0b" stroke-width="0.8" opacity="0.4"/>
+  <text x="898.0" y="284" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">WBS-4.12</text>
+  <text x="898.0" y="311" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Compat gate</text>
+  <line x1="105" y1="312" x2="105" y2="324" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="324" width="162" height="50" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105.0" y="354.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" font-weight="700" fill="#3730a3" text-anchor="middle">Stage 5: Release Prep</text>
+  <rect x="200" y="327" width="116" height="44" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M207,327 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="200" y1="355" x2="316" y2="355" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="258.0" y="346" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#3730a3" text-anchor="middle">WBS-5.14</text>
+  <text x="258.0" y="373" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Perf tests</text>
+  <line x1="316" y1="349" x2="328" y2="349" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="328" y="327" width="116" height="44" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M335,327 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="328" y1="355" x2="444" y2="355" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="386.0" y="346" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#3730a3" text-anchor="middle">WBS-5.25</text>
+  <text x="386.0" y="373" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Sanitizer cost</text>
+  <line x1="444" y1="349" x2="456" y2="349" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="456" y="327" width="116" height="44" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M463,327 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="456" y1="355" x2="572" y2="355" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="514.0" y="346" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#3730a3" text-anchor="middle">WBS-5.16</text>
+  <text x="514.0" y="373" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">First release</text>
+  <line x1="572" y1="349" x2="584" y2="349" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="584" y="327" width="116" height="44" rx="7" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M591,327 h102 a7,7 0 0 1 7,7 v21 h-116 v-21 a7,7 0 0 1 7,-7 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="584" y1="355" x2="700" y2="355" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="642.0" y="346" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#3730a3" text-anchor="middle">WBS-5.18</text>
+  <text x="642.0" y="373" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">vcpkg port</text>
+  <line x1="105" y1="374" x2="105" y2="386" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="24" y="386" width="162" height="50" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105.0" y="416.0" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" font-weight="700" fill="#166534" text-anchor="middle">Stage 6: Migration</text>
+  <rect x="200" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M207,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="200" y1="417" x2="284.25" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="242.125" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.1</text>
+  <text x="242.125" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Migr. start</text>
+  <line x1="284.25" y1="411" x2="296.25" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="296.25" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M303.25,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="296.25" y1="417" x2="380.5" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="338.375" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.4</text>
+  <text x="338.375" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">db_server</text>
+  <line x1="380.5" y1="411" x2="392.5" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="392.5" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M399.5,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="392.5" y1="417" x2="476.75" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="434.625" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.5</text>
+  <text x="434.625" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">messaging</text>
+  <line x1="476.75" y1="411" x2="488.75" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="488.75" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M495.75,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="488.75" y1="417" x2="573.0" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="530.875" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.7</text>
+  <text x="530.875" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">pacs_bridge</text>
+  <line x1="573.0" y1="411" x2="585.0" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="585.0" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M592.0,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="585.0" y1="417" x2="669.25" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="627.125" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.8</text>
+  <text x="627.125" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">file_trans</text>
+  <line x1="669.25" y1="411" x2="681.25" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="681.25" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M688.25,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="681.25" y1="417" x2="765.5" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="723.375" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.9</text>
+  <text x="723.375" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">pacs_sys</text>
+  <line x1="765.5" y1="411" x2="777.5" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="777.5" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M784.5,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="777.5" y1="417" x2="861.75" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="819.625" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.10</text>
+  <text x="819.625" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">dicom_view</text>
+  <line x1="861.75" y1="411" x2="873.75" y2="411" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-slate)"/>
+  <rect x="873.75" y="389" width="84.25" height="44" rx="7" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M880.75,389 h70.25 a7,7 0 0 1 7,7 v21 h-84.25 v-21 a7,7 0 0 1 7,-7 z" fill="#dcfce7" opacity="0.85"/>
+  <line x1="873.75" y1="417" x2="958.0" y2="417" stroke="#22c55e" stroke-width="0.8" opacity="0.4"/>
+  <text x="915.875" y="408" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#166534" text-anchor="middle">WBS-6.15</text>
+  <text x="915.875" y="435" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="#1e293b" text-anchor="middle">Archive legacy</text>
+  <rect x="24" y="460" width="932" height="42" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="36" y="479" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#475569">• Critical-path totals sum effort (person-weeks), not calendar duration. Actual duration varies with staffing, external waits, and PV outcomes.</text>
+</svg>

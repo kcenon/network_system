@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="Public Namespace Structure">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="860" height="360" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Public Namespace Structure</text>
+  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/api-compatibility.md · Section 10.1 (ADR-045)</text>
+  <line x1="24" y1="64" x2="836" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="24" y="78" width="220" height="62" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+  <path d="M34,78 h200 a10,10 0 0 1 10,10 v18 h-220 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+  <line x1="24" y1="106" x2="244" y2="106" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+  <text x="38" y="97" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">kcenon::network</text>
+  <text x="38" y="124" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Consumer-facing spelling</text>
+  <text x="38" y="141" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">└ inline namespace abi</text>
+  <rect x="290" y="78" width="546" height="34" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="304" y="99" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="11.5" font-weight="700" fill="#1e293b">interfaces::</text>
+  <text x="412" y="99" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#334155">i_network_component, i_protocol_client/server, i_session, connection_observer, callback_adapter</text>
+  <path d="M 244 114 L 266 114 L 266 95 L 290 95" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="290" y="118" width="546" height="34" rx="7" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="304" y="139" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="11.5" font-weight="700" fill="#1e293b">facade::</text>
+  <text x="412" y="139" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#334155">tcp_facade, udp_facade, websocket_facade, http_facade (baseline spelling)</text>
+  <path d="M 244 114 L 266 114 L 266 135 L 290 135" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="290" y="158" width="546" height="34" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="304" y="179" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="11.5" font-weight="700" fill="#1e293b">session::</text>
+  <text x="412" y="179" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#334155">messaging_session (S2, deprecated)</text>
+  <path d="M 244 114 L 266 114 L 266 175 L 290 175" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="290" y="198" width="546" height="34" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="304" y="219" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="11.5" font-weight="700" fill="#1e293b">integration::</text>
+  <text x="412" y="219" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#334155">thread_pool_interface, basic_thread_pool (S2, deprecated)</text>
+  <path d="M 244 114 L 266 114 L 266 215 L 290 215" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="290" y="238" width="546" height="34" rx="7" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="304" y="259" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="11.5" font-weight="700" fill="#1e293b">(top-level)</text>
+  <text x="412" y="259" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#334155">execution_environment, runtime, adopt_stream_socket, errc, ...</text>
+  <path d="M 244 114 L 266 114 L 266 255 L 290 255" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="290" y="278" width="546" height="34" rx="7" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="304" y="299" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="11.5" font-weight="700" fill="#1e293b">(TLS design)</text>
+  <text x="412" y="299" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#334155">transport_security, tls_client_context, tls_server_context</text>
+  <path d="M 244 114 L 266 114 L 266 295 L 290 295" fill="none" stroke="#6366f1" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <rect x="24" y="320" width="812" height="28" rx="8" fill="#fff1f2" stroke="#f43f5e" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="36" y="339" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#475569">Removed: global namespace network_system is not defined (REQ-API-08). inline namespace abi bumps on major/ABI changes.</text>
+</svg>
