@@ -22,7 +22,6 @@
 #include <string>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 class KCENON_NETWORK_API dtls_facade {
@@ -55,5 +54,4 @@ public:
 };
 
 }  // namespace facade
-}  // namespace abi
 }  // namespace kcenon::network

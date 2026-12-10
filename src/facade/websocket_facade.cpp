@@ -29,7 +29,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 namespace {
@@ -820,8 +819,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            loop_done_cv_.notify_all();
         }
-        loop_done_cv_.notify_all();
     }
 
     static constexpr internal::io_token conn_token_{30U, 1U};
@@ -1148,6 +1147,7 @@ private:
             if (auto sess = sessions_.lookup(tok)) {
                 sess->force_close_on_loop(error_code::cancelled);
             }
+            (void)sessions_.remove(tok);
         }
         active_tokens_.clear();
         sessions_.reclaim_deferred();
@@ -1171,8 +1171,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            loop_done_cv_.notify_all();
         }
-        loop_done_cv_.notify_all();
     }
 
     static constexpr internal::io_token listen_token_{0xFFFFFFFDU, 1U};
@@ -1265,5 +1265,4 @@ result<std::shared_ptr<interfaces::i_protocol_server>> websocket_facade::create_
 }
 
 }  // namespace facade
-}  // namespace abi
 }  // namespace kcenon::network

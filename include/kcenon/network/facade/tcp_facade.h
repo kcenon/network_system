@@ -27,7 +27,6 @@
 #include <string>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 struct tcp_server_config {
@@ -106,5 +105,4 @@ public:
 };
 
 }  // namespace facade
-}  // namespace abi
 }  // namespace kcenon::network

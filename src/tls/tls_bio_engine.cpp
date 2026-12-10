@@ -14,14 +14,12 @@
 #include "tls/ossl_compat.h"
 
 namespace kcenon::network {
-inline namespace abi {
 
 KCENON_NETWORK_API bool is_keylog_env_set() noexcept {
     const char* val = std::getenv("SSLKEYLOGFILE");
     return val != nullptr && val[0] != '\0';
 }
 
-}  // namespace abi
 }  // namespace kcenon::network
 
 namespace kcenon::network::tls_internal {

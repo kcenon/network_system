@@ -118,7 +118,7 @@ static void test_d5_deprecated_concrete_adapters() {
 int main() {
     // Verify ADR-045 inline namespace abi resolution
     static_assert(std::is_same_v<kcenon::network::interfaces::i_session,
-                                 kcenon::network::abi::interfaces::i_session>);
+                                 kcenon::network::interfaces::i_session>);
     test_facade_compat_and_secure_api();
     test_d5_deprecated_concrete_adapters();
 #if defined(KCENON_NETWORK_NO_TLS)

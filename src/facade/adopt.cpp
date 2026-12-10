@@ -26,7 +26,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 
 namespace {
 
@@ -381,5 +380,4 @@ result<std::shared_ptr<interfaces::i_session>> adopt_stream_socket(
     return result<std::shared_ptr<interfaces::i_session>>::ok(std::move(sess));
 }
 
-}  // namespace abi
 }  // namespace kcenon::network

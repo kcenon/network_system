@@ -8,7 +8,6 @@
 #include <kcenon/network/version.h>
 
 namespace kcenon::network {
-inline namespace abi {
 
 class execution_env;
 class clock_source;
@@ -62,5 +61,4 @@ class thread_pool_interface;
 class basic_thread_pool;
 }  // namespace integration
 
-}  // namespace abi
 }  // namespace kcenon::network

@@ -40,7 +40,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 #if defined(KCENON_NETWORK_NO_TLS)
@@ -975,5 +974,4 @@ result<std::shared_ptr<interfaces::i_protocol_client>> dtls_facade::create_clien
 #endif
 
 }  // namespace facade
-}  // namespace abi
 }  // namespace kcenon::network

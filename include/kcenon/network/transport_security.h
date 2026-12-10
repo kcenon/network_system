@@ -17,7 +17,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 
 enum class tls_profile : std::uint8_t {
     messaging_tls13 = 0,  // U-4: TLS 1.3 minimum for internal messaging
@@ -134,5 +133,4 @@ private:
 // Checks whether SSLKEYLOGFILE is set in process environment (U-3, PV-27, TST-SEC-08)
 KCENON_NETWORK_API bool is_keylog_env_set() noexcept;
 
-}  // namespace abi
 }  // namespace kcenon::network

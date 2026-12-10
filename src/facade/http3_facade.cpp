@@ -15,7 +15,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 namespace {
@@ -896,5 +895,4 @@ std::uint64_t http3_client::qpack_rx_insert_count() const noexcept {
 }
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

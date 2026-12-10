@@ -9,7 +9,6 @@
 #include "backend/socket_ops.h"
 
 namespace kcenon::network {
-inline namespace abi {
 
 void_result system_resolver::resolve(std::string host, std::uint16_t port, resolve_callback_t cb) {
     if (host.empty()) {
@@ -28,5 +27,4 @@ void_result system_resolver::resolve(std::string host, std::uint16_t port, resol
     return kcenon::network::ok();
 }
 
-}  // namespace abi
 }  // namespace kcenon::network

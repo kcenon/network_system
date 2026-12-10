@@ -16,7 +16,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace core {
 
 class messaging_udp_client {
@@ -89,5 +88,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

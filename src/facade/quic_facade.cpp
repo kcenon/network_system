@@ -31,7 +31,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 #if defined(KCENON_NETWORK_NO_TLS)
@@ -1467,5 +1466,4 @@ void_result quic_facade::send_unidirectional(const client_config& config,
 #endif
 
 }  // namespace facade
-}  // namespace abi
 }  // namespace kcenon::network

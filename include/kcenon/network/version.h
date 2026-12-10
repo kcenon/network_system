@@ -17,7 +17,6 @@
 #define KCENON_NETWORK_GENERATION    2
 
 namespace kcenon::network {
-inline namespace abi {
 
 struct version_info {
     int major;
@@ -35,5 +34,4 @@ struct version_info {
     };
 }
 
-}  // namespace abi
 }  // namespace kcenon::network

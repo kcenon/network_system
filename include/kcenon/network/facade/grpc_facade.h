@@ -25,7 +25,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 class KCENON_NETWORK_API grpc_facade {
@@ -166,5 +165,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

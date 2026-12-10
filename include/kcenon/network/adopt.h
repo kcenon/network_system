@@ -21,7 +21,6 @@
 #include <string>
 
 namespace kcenon::network {
-inline namespace abi {
 
 struct adopt_options {
     std::string session_id{};
@@ -38,5 +37,4 @@ struct adopt_options {
     adopt_options opts = {}, runtime_metrics* metrics = nullptr,
     rate_limited_logger* logger = nullptr);
 
-}  // namespace abi
 }  // namespace kcenon::network

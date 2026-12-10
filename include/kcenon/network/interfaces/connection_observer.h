@@ -17,7 +17,6 @@
 #include <utility>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace interfaces {
 
 class KCENON_NETWORK_API connection_observer {
@@ -104,5 +103,4 @@ private:
 };
 
 }  // namespace interfaces
-}  // namespace abi
 }  // namespace kcenon::network

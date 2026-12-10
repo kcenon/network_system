@@ -21,7 +21,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace interfaces {
 
 class KCENON_NETWORK_API i_protocol_server : public i_network_component {
@@ -72,5 +71,4 @@ public:
 };
 
 }  // namespace interfaces
-}  // namespace abi
 }  // namespace kcenon::network

@@ -16,7 +16,6 @@
 #include <string_view>
 
 namespace kcenon::network {
-inline namespace abi {
 
 enum class log_level : std::uint8_t {
     trace = 0,
@@ -84,5 +83,4 @@ private:
     std::atomic<clock_source::duration::rep> last_emit_ns_{0};
 };
 
-}  // namespace abi
 }  // namespace kcenon::network

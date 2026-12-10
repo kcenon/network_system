@@ -13,7 +13,6 @@
 #include <cstdint>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace session {
 
 class KCENON_NETWORK_API quic_session : public interfaces::i_session {
@@ -42,5 +41,4 @@ public:
 };
 
 }  // namespace session
-}  // namespace abi
 }  // namespace kcenon::network

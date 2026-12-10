@@ -17,7 +17,6 @@
 #include "http2/h2_connection.h"
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 namespace {
@@ -813,5 +812,4 @@ void_result http2_client::ping(std::chrono::milliseconds timeout) {
 }
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

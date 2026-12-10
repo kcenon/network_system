@@ -26,7 +26,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace core {
 
 class KCENON_NETWORK_API connection_pool {
@@ -177,5 +176,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

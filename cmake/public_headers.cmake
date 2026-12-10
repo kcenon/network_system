@@ -51,5 +51,8 @@ set(KCENON_NETWORK_PUBLIC_HEADERS
     include/kcenon/network/facade/dtls_facade.h
     include/kcenon/network/facade/websocket_facade.h
     include/kcenon/network/compat/legacy_adapters.h
+    include/kcenon/network/experimental/quic_server.h
+    include/kcenon/network/tcp_client.h
+    include/kcenon/network/tcp_server.h
     include/kcenon/network/network_system.h
 )

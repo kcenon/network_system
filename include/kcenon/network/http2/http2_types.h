@@ -19,7 +19,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace http2 {
 
 enum class h2_error_code : std::uint32_t {
@@ -67,5 +66,4 @@ struct h2_response {
 using h2_handler_t = std::function<h2_response(const h2_request&)>;
 
 }  // namespace http2
-}  // namespace abi
 }  // namespace kcenon::network

@@ -22,7 +22,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace grpc {
 
 enum class grpc_status_code : std::uint32_t {
@@ -318,5 +317,4 @@ enum class grpc_compression : std::uint8_t {
 }
 
 }  // namespace grpc
-}  // namespace abi
 }  // namespace kcenon::network

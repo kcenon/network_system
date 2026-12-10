@@ -17,7 +17,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 
 namespace {
 
@@ -1327,5 +1326,4 @@ std::size_t grpc_client::refresh_endpoint_health(const std::string& service_name
 }
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

@@ -114,7 +114,6 @@ inline VoidResult ok() noexcept {
 #endif
 
 namespace kcenon::network {
-inline namespace abi {
 
 template <typename T>
 using result = kcenon::common::Result<T>;
@@ -274,10 +273,9 @@ inline std::error_code to_std_error_code(const error_info& info) noexcept {
     return std::error_code(info.code, network_category());
 }
 
-}  // namespace abi
 }  // namespace kcenon::network
 
 namespace std {
 template <>
-struct is_error_code_enum<kcenon::network::abi::errc> : std::true_type {};
+struct is_error_code_enum<kcenon::network::errc> : std::true_type {};
 }  // namespace std

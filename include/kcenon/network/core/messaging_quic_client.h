@@ -17,8 +17,9 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace core {
+
+using quic_client_config = facade::quic_facade::client_config;
 
 class KCENON_NETWORK_API messaging_quic_client {
 public:
@@ -92,5 +93,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

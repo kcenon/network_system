@@ -11,7 +11,6 @@
 #include <chrono>
 
 namespace kcenon::network {
-inline namespace abi {
 
 class KCENON_NETWORK_API clock_source {
 public:
@@ -30,5 +29,4 @@ public:
     }
 };
 
-}  // namespace abi
 }  // namespace kcenon::network

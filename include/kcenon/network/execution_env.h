@@ -16,7 +16,6 @@
 #include <memory>
 
 namespace kcenon::network {
-inline namespace abi {
 
 struct execution_env_options {
     std::size_t default_loop_threads{1};   // N=1 default (Open Q6 confirmed 2026-12-07)
@@ -61,5 +60,4 @@ private:
     std::shared_ptr<env_link> link_;
 };
 
-}  // namespace abi
 }  // namespace kcenon::network

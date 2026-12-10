@@ -14,9 +14,7 @@
 #include <span>
 
 namespace kcenon::network {
-inline namespace abi {
 
 KCENON_NETWORK_API void_result crypto_random_bytes(std::span<std::uint8_t> out) noexcept;
 
-}  // namespace abi
 }  // namespace kcenon::network

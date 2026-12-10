@@ -27,7 +27,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 namespace {
@@ -497,8 +496,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            loop_done_cv_.notify_all();
         }
-        loop_done_cv_.notify_all();
     }
 
     static constexpr internal::io_token conn_token_{20U, 1U};
@@ -943,5 +942,4 @@ std::size_t http_server::connection_count() const noexcept {
 }
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

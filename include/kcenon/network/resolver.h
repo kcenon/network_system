@@ -17,7 +17,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 
 struct resolved_endpoint {
     std::string address;
@@ -86,5 +85,4 @@ private:
     env_handle env_;
 };
 
-}  // namespace abi
 }  // namespace kcenon::network

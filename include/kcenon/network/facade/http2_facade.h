@@ -23,7 +23,6 @@
 #include <string>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 class KCENON_NETWORK_API http2_facade {
@@ -142,5 +141,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

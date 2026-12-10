@@ -23,7 +23,6 @@
 #include <utility>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace integration {
 
 class KCENON_NETWORK_API thread_pool_interface {
@@ -110,5 +109,4 @@ private:
 };
 
 }  // namespace integration
-}  // namespace abi
 }  // namespace kcenon::network

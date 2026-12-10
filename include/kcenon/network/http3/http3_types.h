@@ -24,7 +24,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace http3 {
 
 enum class h3_frame_type : std::uint64_t {
@@ -993,5 +992,4 @@ inline std::vector<std::uint8_t> encode_h3_message(const h3_message& msg) {
 }
 
 }  // namespace http3
-}  // namespace abi
 }  // namespace kcenon::network

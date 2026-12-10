@@ -42,7 +42,6 @@ int map_win32_error(DWORD err) noexcept {
         case ERROR_SUCCESS:
             return 0;
         case ERROR_OPERATION_ABORTED:
-        case WSA_OPERATION_ABORTED:
             return error_code::cancelled;
         case WSAECONNRESET:
         case ERROR_NETNAME_DELETED:

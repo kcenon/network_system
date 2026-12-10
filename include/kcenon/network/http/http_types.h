@@ -21,7 +21,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace http {
 
 inline bool iequals_ascii(std::string_view a, std::string_view b) noexcept {
@@ -222,5 +221,4 @@ struct http_response {
 using http_handler_t = std::function<http_response(const http_request&)>;
 
 }  // namespace http
-}  // namespace abi
 }  // namespace kcenon::network

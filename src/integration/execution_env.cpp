@@ -13,7 +13,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 
 namespace {
 thread_local const env_link* tls_current_env_link = nullptr;
@@ -270,5 +269,4 @@ std::size_t execution_env::spawned_thread_count() const noexcept {
     return link_ ? link_->thread_count() : 0;
 }
 
-}  // namespace abi
 }  // namespace kcenon::network

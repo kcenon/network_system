@@ -25,7 +25,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace grpc {
 namespace detail {
 
@@ -703,5 +702,4 @@ inline void_result inflate_huffman_block(bit_reader& br, const huffman_decoder& 
 }
 
 }  // namespace grpc
-}  // namespace abi
 }  // namespace kcenon::network

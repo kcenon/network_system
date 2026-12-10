@@ -21,7 +21,6 @@
 #include "transport/datagram_sock.h"
 
 namespace kcenon::network {
-inline namespace abi {
 namespace facade {
 
 namespace {
@@ -484,8 +483,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            loop_done_cv_.notify_all();
         }
-        loop_done_cv_.notify_all();
     }
 
     static constexpr internal::io_token sock_token_{10U, 1U};
@@ -768,8 +767,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            loop_done_cv_.notify_all();
         }
-        loop_done_cv_.notify_all();
     }
 
     static constexpr internal::io_token sock_token_{11U, 1U};
@@ -837,5 +836,4 @@ result<std::shared_ptr<interfaces::i_protocol_client>> udp_facade::create_client
 }
 
 }  // namespace facade
-}  // namespace abi
 }  // namespace kcenon::network

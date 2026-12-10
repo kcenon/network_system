@@ -22,7 +22,6 @@
 #include <string>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace core {
 
 class KCENON_NETWORK_API http_server final : public interfaces::i_network_component {
@@ -72,5 +71,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

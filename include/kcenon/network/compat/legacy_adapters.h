@@ -25,7 +25,6 @@
 #include <vector>
 
 namespace kcenon::network {
-inline namespace abi {
 namespace core {
 
 class [[deprecated("Use facade::tcp_facade::create_server_secure() (D5 S2 adapter)")]]
@@ -899,5 +898,4 @@ private:
 };
 
 }  // namespace core
-}  // namespace abi
 }  // namespace kcenon::network

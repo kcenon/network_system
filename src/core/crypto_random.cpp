@@ -11,14 +11,13 @@
 
     #include <cerrno>
 #elif defined(_WIN32)
-    // clang-format off
+// clang-format off
     #include <windows.h>
     #include <bcrypt.h>
-    // clang-format on
+// clang-format on
 #endif
 
 namespace kcenon::network {
-inline namespace abi {
 
 KCENON_NETWORK_API void_result crypto_random_bytes(std::span<std::uint8_t> out) noexcept {
     if (out.empty()) {
@@ -51,5 +50,4 @@ KCENON_NETWORK_API void_result crypto_random_bytes(std::span<std::uint8_t> out) 
 #endif
 }
 
-}  // namespace abi
 }  // namespace kcenon::network
