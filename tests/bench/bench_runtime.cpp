@@ -38,9 +38,17 @@ static double seconds_since(hrc::time_point t0) {
     return std::chrono::duration<double>(hrc::now() - t0).count();
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool json_mode = false;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--json") {
+            json_mode = true;
+        }
+    }
+
     // 1. slot_table alloc/lookup/release throughput
     double slot_mops = 0.0;
+    double slot_ns_per_op = 0.0;
     {
         constexpr int N = 200000;
         slot_table<int> tbl;
@@ -55,10 +63,12 @@ int main() {
         }
         double sec = seconds_since(t0);
         slot_mops = (static_cast<double>(N) / sec) / 1e6;
+        slot_ns_per_op = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 2. timer_heap schedule + fire throughput
     double timer_mops = 0.0;
+    double timer_ns_per_op = 0.0;
     {
         constexpr int N = 100000;
         timer_heap heap;
@@ -72,10 +82,12 @@ int main() {
         double sec = seconds_since(t0);
         assert(fired == N);
         timer_mops = (static_cast<double>(N) / sec) / 1e6;
+        timer_ns_per_op = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 3. HTTP/1.1 response parser throughput (MB/s)
     double http_mbps = 0.0;
+    double http_ns_per_op = 0.0;
     {
         const std::string body(1024, 'x');
         const std::string raw =
@@ -95,10 +107,12 @@ int main() {
         double sec = seconds_since(t0);
         http_mbps =
             (static_cast<double>(N) * static_cast<double>(raw.size()) / (1024.0 * 1024.0)) / sec;
+        http_ns_per_op = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 4. WebSocket RFC 6455 masked encode + decode throughput (MB/s)
     double ws_mbps = 0.0;
+    double ws_ns_per_op = 0.0;
     {
         ws_frame f{true, ws_opcode::binary, true, std::vector<std::uint8_t>(1024, 0x5A)};
         constexpr int N = 20000;
@@ -112,6 +126,7 @@ int main() {
         }
         double sec = seconds_since(t0);
         ws_mbps = (static_cast<double>(N) * 1024.0 / (1024.0 * 1024.0)) / sec;
+        ws_ns_per_op = (sec * 1e9) / static_cast<double>(N);
     }
 
     // 5. event_loop + OS backend (kqueue) ping-pong round-trip latency p50/p99 (us)
@@ -165,14 +180,38 @@ int main() {
         ::close(sv[1]);
     }
 
-    std::cout << std::fixed << std::setprecision(2) << "{\n"
-              << "  \"backend\": \"" << default_os_backend_name() << "\",\n"
-              << "  \"slot_table_mops\": " << slot_mops << ",\n"
-              << "  \"timer_heap_mops\": " << timer_mops << ",\n"
-              << "  \"http1_parse_mbps\": " << http_mbps << ",\n"
-              << "  \"ws_frame_mbps\": " << ws_mbps << ",\n"
-              << "  \"os_loop_oneway_p50_us\": " << rtt_p50_us << ",\n"
-              << "  \"os_loop_oneway_p99_us\": " << rtt_p99_us << "\n"
-              << "}\n";
+    if (json_mode) {
+        std::cout << std::fixed << std::setprecision(3) << "{\n"
+                  << "  \"context\": {\"backend\": \"" << default_os_backend_name() << "\"},\n"
+                  << "  \"benchmarks\": [\n"
+                  << "    {\"name\": \"BM_SlotTableAllocLookupRelease\", \"real_time\": "
+                  << slot_ns_per_op << ", \"time_unit\": \"ns\", \"items_per_second\": "
+                  << (slot_mops * 1e6) << "},\n"
+                  << "    {\"name\": \"BM_TimerHeapScheduleFire\", \"real_time\": "
+                  << timer_ns_per_op << ", \"time_unit\": \"ns\", \"items_per_second\": "
+                  << (timer_mops * 1e6) << "},\n"
+                  << "    {\"name\": \"BM_Http1Parse1KB\", \"real_time\": " << http_ns_per_op
+                  << ", \"time_unit\": \"ns\", \"bytes_per_second\": "
+                  << (http_mbps * 1024.0 * 1024.0) << "},\n"
+                  << "    {\"name\": \"BM_WebSocketMaskedCodec1KB\", \"real_time\": "
+                  << ws_ns_per_op << ", \"time_unit\": \"ns\", \"bytes_per_second\": "
+                  << (ws_mbps * 1024.0 * 1024.0) << "},\n"
+                  << "    {\"name\": \"BM_OsLoopOneWayP50\", \"real_time\": " << rtt_p50_us
+                  << ", \"time_unit\": \"us\"},\n"
+                  << "    {\"name\": \"BM_OsLoopOneWayP99\", \"real_time\": " << rtt_p99_us
+                  << ", \"time_unit\": \"us\"}\n"
+                  << "  ]\n"
+                  << "}\n";
+    } else {
+        std::cout << std::fixed << std::setprecision(2) << "{\n"
+                  << "  \"backend\": \"" << default_os_backend_name() << "\",\n"
+                  << "  \"slot_table_mops\": " << slot_mops << ",\n"
+                  << "  \"timer_heap_mops\": " << timer_mops << ",\n"
+                  << "  \"http1_parse_mbps\": " << http_mbps << ",\n"
+                  << "  \"ws_frame_mbps\": " << ws_mbps << ",\n"
+                  << "  \"os_loop_oneway_p50_us\": " << rtt_p50_us << ",\n"
+                  << "  \"os_loop_oneway_p99_us\": " << rtt_p99_us << "\n"
+                  << "}\n";
+    }
     return 0;
 }
