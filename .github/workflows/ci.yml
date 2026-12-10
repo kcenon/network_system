@@ -16,12 +16,12 @@ concurrency:
 
 jobs:
   gates:
-    name: Policy, Header & Doc Gates
+    name: Minimal Build (Fast Feedback)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - name: Run standalone header purity gate (50/50)
+      - name: Run standalone header purity gate (53/53)
         run: python3 -I tools/check_standalone_headers.py
       - name: Run CI and policy gates (zero-Asio, 4-way version, h2c exclusion)
         run: |
@@ -31,16 +31,35 @@ jobs:
         run: make check-docs
 
   build-no-tls:
-    name: Build & Test (No-TLS, ${{ matrix.os }})
+    name: ${{ matrix.os }} / ${{ matrix.compiler }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2022]
+        include:
+          - os: ubuntu-24.04
+            compiler: gcc
+            cc: gcc
+            cxx: g++
+          - os: ubuntu-24.04
+            compiler: clang
+            cc: clang
+            cxx: clang++
+          - os: macos-15
+            compiler: clang
+            cc: clang
+            cxx: clang++
+          - os: windows-2022
+            compiler: msvc
+            cc: ""
+            cxx: ""
     steps:
       - uses: actions/checkout@v6
       - name: Configure (No-TLS, standalone)
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
         run: cmake -S . -B build-notls -DCMAKE_BUILD_TYPE=Release -DKCENON_NETWORK_ENABLE_TLS=OFF -DKCENON_NETWORK_STRICT_DEPS=OFF -DKCENON_NETWORK_BUILD_TESTS=ON
       - name: Build
         run: cmake --build build-notls --config Release --parallel
