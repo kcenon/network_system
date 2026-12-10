@@ -350,7 +350,6 @@ private:
             closed_cb = std::move(on_closed_);
             on_recv_ = {};
             srv_recv_ = {};
-            on_open_ = {};
         }
         if (reason != 0 && reason != error_code::connection_closed &&
             reason != error_code::cancelled) {

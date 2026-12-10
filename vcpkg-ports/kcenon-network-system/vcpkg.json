@@ -5,7 +5,7 @@
   "description": "Zero-Asio C++20 asynchronous networking library (TCP/TLS/UDP/HTTP/WS/HTTP2/gRPC/QUIC/HTTP3/DTLS)",
   "homepage": "https://github.com/kcenon/network_system",
   "license": "BSD-3-Clause",
-  "supports": "!(uwp | xbox | arm & windows)",
+  "supports": "!(uwp | xbox | (arm & windows))",
   "dependencies": [
     "kcenon-common-system",
     "kcenon-thread-system",
