@@ -1531,6 +1531,52 @@ void test_http_gzip_e2e() {
 
     assert(srv.stop().is_ok());
     srv.wait_for_stop();
+
+    // 5. RFC 9110 §9.3.2: HEAD response with non-zero Content-Length and 0 body bytes
+    {
+        facade::tcp_facade::server_config tcfg{};
+        tcfg.bind_address = "127.0.0.1";
+        tcfg.port = 0;
+        auto tsrv_res = facade::tcp_facade::create_server(tcfg, nullptr, nullptr, &env);
+        assert(tsrv_res.is_ok());
+        auto tsrv = std::move(tsrv_res.value());
+        tsrv->set_connection_callback([](std::shared_ptr<interfaces::i_session> sess) {
+            sess->set_receive_callback([sess](const std::vector<std::uint8_t>&) {
+                const std::string raw =
+                    "HTTP/1.1 200 OK\r\n"
+                    "Content-Length: 4096\r\n"
+                    "Content-Encoding: gzip\r\n"
+                    "ETag: \"head-ok\"\r\n"
+                    "\r\n";
+                std::vector<std::uint8_t> bytes(raw.begin(), raw.end());
+                (void)sess->send(std::move(bytes));
+            });
+        });
+        assert(tsrv->start(0).is_ok());
+        const auto head_port = tsrv->bound_port();
+        assert(head_port != 0);
+
+        facade::http_facade::client_config ccfg{};
+        ccfg.host = "127.0.0.1";
+        ccfg.port = head_port;
+        ccfg.enable_gzip = true;
+        ccfg.timeout = std::chrono::milliseconds(3000);
+
+        http::http_request req{};
+        req.method = "HEAD";
+        req.target = "/blob/metadata";
+        auto resp = facade::http_facade::send_request(ccfg, req, &env);
+        assert(resp.is_ok());
+        assert(resp.value().status_code == 200);
+        assert(resp.value().body.empty());
+        auto cl = resp.value().get_header("Content-Length");
+        assert(cl.has_value() && *cl == "4096");
+        auto etag = resp.value().get_header("ETag");
+        assert(etag.has_value() && *etag == "\"head-ok\"");
+
+        assert(tsrv->stop().is_ok());
+        tsrv->wait_for_stop();
+    }
 }
 
 void test_websocket_deflate_and_subprotocol_e2e() {
