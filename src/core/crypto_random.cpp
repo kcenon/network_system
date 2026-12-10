@@ -11,8 +11,10 @@
 
     #include <cerrno>
 #elif defined(_WIN32)
-    #include <bcrypt.h>
+    // clang-format off
     #include <windows.h>
+    #include <bcrypt.h>
+    // clang-format on
 #endif
 
 namespace kcenon::network {

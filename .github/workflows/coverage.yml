@@ -33,8 +33,8 @@ jobs:
         run: ctest --test-dir build-cov -L "NO_TLS" --output-on-failure --timeout 30
       - name: Generate Coverage Report
         run: |
-          lcov --capture --directory build-cov --output-file coverage.info --ignore-errors mismatch,inconsistent
-          lcov --remove coverage.info '/usr/*' '*/tests/*' --output-file coverage.filtered.info --ignore-errors unused
+          lcov --capture --directory build-cov --output-file coverage.info --ignore-errors mismatch,inconsistent,negative,gcov
+          lcov --remove coverage.info '/usr/*' '*/tests/*' --output-file coverage.filtered.info --ignore-errors unused,mismatch,inconsistent,negative
           lcov --summary coverage.filtered.info
       - name: Upload to Codecov
         uses: codecov/codecov-action@v5
