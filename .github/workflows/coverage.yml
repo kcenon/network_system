@@ -37,7 +37,7 @@ jobs:
           lcov --remove coverage.info '/usr/*' '*/tests/*' --output-file coverage.filtered.info --ignore-errors unused,mismatch,inconsistent,negative
           lcov --summary coverage.filtered.info
       - name: Upload to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           files: coverage.filtered.info
           fail_ci_if_error: false
