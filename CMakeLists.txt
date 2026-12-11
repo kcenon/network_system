@@ -470,6 +470,7 @@ if(KCENON_NETWORK_BUILD_TESTS)
 
     add_executable(kcenon_fuzz_corpus_runner
         tests/fuzz/fuzz_http1_parser.cpp
+        tests/fuzz/fuzz_http1_request_parser.cpp
         tests/fuzz/fuzz_ws_frame.cpp
         tests/fuzz/fuzz_h2_codec.cpp
         tests/fuzz/fuzz_h3_qpack.cpp
