@@ -1,278 +1,103 @@
-name: Network Load Tests
+name: Network Load and Soak Tests
 
 on:
+  schedule:
+    # Weekly staggered schedule (Sunday 04:17 UTC)
+    - cron: '17 4 * * 0'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/network-load-tests.yml'
+      - 'tests/fault/**'
   workflow_dispatch:
     inputs:
-      update_baseline:
-        description: 'Update BASELINE.md with results'
+      iterations:
+        description: 'Number of repeated test iterations per target'
         required: false
-        default: 'false'
-        type: choice
-        options:
-          - 'true'
-          - 'false'
+        default: '5'
 
-env:
-  BUILD_TYPE: Release
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'schedule' || 'ci' }}
+  cancel-in-progress: true
 
 jobs:
-  load-tests-ubuntu:
-    name: Load Tests (Ubuntu)
+  load-and-soak-ubuntu:
+    name: Load & Soak (${{ matrix.profile }}, Ubuntu)
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: release
+            build_type: Release
+            extra_flags: ''
+          - profile: asan-ubsan
+            build_type: RelWithDebInfo
+            extra_flags: '-fsanitize=address,undefined -fno-omit-frame-pointer'
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
-      with:
-        submodules: recursive
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y cmake ninja-build g++-14
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang
 
-    - name: Configure CMake
-      run: |
-        cmake -B build -G Ninja \
-          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
-          -DCMAKE_CXX_COMPILER=g++-14 \
-          -DBUILD_TESTS=ON \
-          -DBUILD_BENCHMARKS=OFF \
-          -DBUILD_EXAMPLES=OFF \
-          -DBUILD_SAMPLES=OFF
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DCMAKE_CXX_FLAGS="${{ matrix.extra_flags }}" \
+            -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.extra_flags }}" \
+            -DKCENON_NETWORK_ENABLE_TLS=OFF \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF \
+            -DKCENON_NETWORK_BUILD_TESTS=ON
 
-    - name: Build
-      run: cmake --build build --config ${{ env.BUILD_TYPE }}
+      - name: Build soak and e2e targets
+        run: |
+          cmake --build build --parallel \
+            --target kcenon_alloc_and_soak \
+            --target kcenon_test_transport_layer \
+            --target kcenon_test_facade_e2e \
+            --target kcenon_test_parity_1to1 \
+            --target kcenon_test_protocols_v2
 
-    - name: Run TCP Load Tests
-      run: |
-        ./build/bin/integration_tests/tcp_load_test --gtest_output=json:tcp_load_results.json
-      continue-on-error: true
+      - name: Run repeated load and soak suite
+        env:
+          ASAN_OPTIONS: 'detect_leaks=1:halt_on_error=1:abort_on_error=1'
+          UBSAN_OPTIONS: 'print_stacktrace=1:halt_on_error=1'
+        run: |
+          ITERS="${{ github.event.inputs.iterations || '5' }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ITERS="2"
+          fi
+          mkdir -p load_results
+          ctest --test-dir build \
+            -R "^(alloc_and_soak|test_transport_layer|test_facade_e2e|test_parity_1to1|test_protocols_v2)$" \
+            --repeat until-fail:${ITERS} \
+            --output-on-failure \
+            --timeout 120 \
+            --output-junit load_results/junit-${{ matrix.profile }}.xml
 
-    - name: Run UDP Load Tests
-      run: |
-        ./build/bin/integration_tests/udp_load_test --gtest_output=json:udp_load_results.json
-      continue-on-error: true
+      - name: Write step summary
+        if: always()
+        run: |
+          echo "## Network Load & Soak (${{ matrix.profile }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Event: \`${{ github.event_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Targets: \`alloc_and_soak\`, \`test_transport_layer\`, \`test_facade_e2e\`, \`test_parity_1to1\`, \`test_protocols_v2\`" >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Run WebSocket Load Tests
-      run: |
-        ./build/bin/integration_tests/websocket_load_test --gtest_output=json:websocket_load_results.json
-      continue-on-error: true
-
-    - name: Collect performance metrics
-      run: |
-        python3 scripts/collect_metrics.py \
-          --tcp-json tcp_64b_results.json \
-          --udp-json udp_64b_results.json \
-          --websocket-json websocket_text_64b_results.json \
-          --output metrics_ubuntu.json
-      continue-on-error: true
-
-    - name: Upload performance results
-      uses: actions/upload-artifact@v7
-      continue-on-error: true
-      with:
-        name: performance-results-ubuntu
-        path: |
-          *_results.json
-          metrics_ubuntu.json
-        retention-days: 90
-
-    - name: Update baseline (if requested)
-      if: github.event.inputs.update_baseline == 'true'
-      run: |
-        python3 scripts/update_baseline.py \
-          --metrics metrics_ubuntu.json \
-          --baseline docs/BASELINE.md \
-          --platform ubuntu-24.04
-
-    - name: Create Pull Request (if baseline updated)
-      if: github.event.inputs.update_baseline == 'true'
-      uses: peter-evans/create-pull-request@v8
-      with:
-        commit-message: "perf: update network performance baseline (Ubuntu)"
-        title: "Update Network Performance Baseline (Ubuntu)"
-        body: |
-          ## Performance Baseline Update
-
-          This PR updates the network performance baseline with new load test results.
-
-          **Platform:** Ubuntu 22.04
-          **Test Date:** ${{ github.run_id }}
-
-          Please review the changes to ensure the performance metrics are acceptable.
-        branch: perf/update-baseline-ubuntu
-        delete-branch: true
-
-  load-tests-macos:
-    name: Load Tests (macOS)
-    runs-on: macos-15
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
-      with:
-        submodules: recursive
-
-    - name: Install dependencies
-      run: |
-        brew install cmake ninja
-
-    - name: Configure CMake
-      run: |
-        cmake -B build -G Ninja \
-          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
-          -DBUILD_TESTS=ON \
-          -DBUILD_BENCHMARKS=OFF \
-          -DBUILD_EXAMPLES=OFF \
-          -DBUILD_SAMPLES=OFF
-
-    - name: Build
-      run: cmake --build build --config ${{ env.BUILD_TYPE }}
-
-    - name: Run TCP Load Tests
-      run: |
-        ./build/bin/integration_tests/tcp_load_test --gtest_output=json:tcp_load_results.json
-      continue-on-error: true
-
-    - name: Run UDP Load Tests
-      run: |
-        ./build/bin/integration_tests/udp_load_test --gtest_output=json:udp_load_results.json
-      continue-on-error: true
-
-    - name: Run WebSocket Load Tests
-      run: |
-        ./build/bin/integration_tests/websocket_load_test --gtest_output=json:websocket_load_results.json
-      continue-on-error: true
-
-    - name: Collect performance metrics
-      run: |
-        python3 scripts/collect_metrics.py \
-          --tcp-json tcp_64b_results.json \
-          --udp-json udp_64b_results.json \
-          --websocket-json websocket_text_64b_results.json \
-          --output metrics_macos.json
-      continue-on-error: true
-
-    - name: Upload performance results
-      uses: actions/upload-artifact@v7
-      continue-on-error: true
-      with:
-        name: performance-results-macos
-        path: |
-          *_results.json
-          metrics_macos.json
-        retention-days: 90
-
-    - name: Update baseline (if requested)
-      if: github.event.inputs.update_baseline == 'true'
-      run: |
-        python3 scripts/update_baseline.py \
-          --metrics metrics_macos.json \
-          --baseline docs/BASELINE.md \
-          --platform macos-15
-
-    - name: Create Pull Request (if baseline updated)
-      if: github.event.inputs.update_baseline == 'true'
-      uses: peter-evans/create-pull-request@v8
-      with:
-        commit-message: "perf: update network performance baseline (macOS)"
-        title: "Update Network Performance Baseline (macOS)"
-        body: |
-          ## Performance Baseline Update
-
-          This PR updates the network performance baseline with new load test results.
-
-          **Platform:** macOS 13
-          **Test Date:** ${{ github.run_id }}
-
-          Please review the changes to ensure the performance metrics are acceptable.
-        branch: perf/update-baseline-macos
-        delete-branch: true
-
-  load-tests-windows:
-    name: Load Tests (Windows)
-    runs-on: windows-2022
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
-      with:
-        submodules: recursive
-
-    - name: Configure CMake
-      run: |
-        cmake -B build `
-          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} `
-          -DBUILD_TESTS=ON `
-          -DBUILD_BENCHMARKS=OFF `
-          -DBUILD_EXAMPLES=OFF `
-          -DBUILD_SAMPLES=OFF
-
-    - name: Build
-      run: cmake --build build --config ${{ env.BUILD_TYPE }}
-
-    - name: Run TCP Load Tests
-      run: |
-        ./build/bin/integration_tests/${{ env.BUILD_TYPE }}/tcp_load_test.exe --gtest_output=json:tcp_load_results.json
-      continue-on-error: true
-      shell: pwsh
-
-    - name: Run UDP Load Tests
-      run: |
-        ./build/bin/integration_tests/${{ env.BUILD_TYPE }}/udp_load_test.exe --gtest_output=json:udp_load_results.json
-      continue-on-error: true
-      shell: pwsh
-
-    - name: Run WebSocket Load Tests
-      run: |
-        ./build/bin/integration_tests/${{ env.BUILD_TYPE }}/websocket_load_test.exe --gtest_output=json:websocket_load_results.json
-      continue-on-error: true
-      shell: pwsh
-
-    - name: Collect performance metrics
-      run: |
-        python scripts/collect_metrics.py `
-          --tcp-json tcp_64b_results.json `
-          --udp-json udp_64b_results.json `
-          --websocket-json websocket_text_64b_results.json `
-          --output metrics_windows.json
-      continue-on-error: true
-      shell: pwsh
-
-    - name: Upload performance results
-      uses: actions/upload-artifact@v7
-      continue-on-error: true
-      with:
-        name: performance-results-windows
-        path: |
-          *_results.json
-          metrics_windows.json
-        retention-days: 90
-
-    - name: Update baseline (if requested)
-      if: github.event.inputs.update_baseline == 'true'
-      run: |
-        python scripts/update_baseline.py `
-          --metrics metrics_windows.json `
-          --baseline docs/BASELINE.md `
-          --platform windows-2022
-      shell: pwsh
-
-    - name: Create Pull Request (if baseline updated)
-      if: github.event.inputs.update_baseline == 'true'
-      uses: peter-evans/create-pull-request@v8
-      with:
-        commit-message: "perf: update network performance baseline (Windows)"
-        title: "Update Network Performance Baseline (Windows)"
-        body: |
-          ## Performance Baseline Update
-
-          This PR updates the network performance baseline with new load test results.
-
-          **Platform:** Windows 2022
-          **Test Date:** ${{ github.run_id }}
-
-          Please review the changes to ensure the performance metrics are acceptable.
-        branch: perf/update-baseline-windows
-        delete-branch: true
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: network-load-soak-${{ matrix.profile }}
+          path: load_results/
+          retention-days: 30
+          if-no-files-found: ignore
