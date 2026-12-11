@@ -2,7 +2,8 @@ name: Fuzzing Tests
 
 on:
   schedule:
-    - cron: '0 2 * * 1'
+    # Weekly staggered libFuzzer run (Sunday 03:53 UTC)
+    - cron: '53 3 * * 0'
   pull_request:
     branches: [main]
     paths:
@@ -12,7 +13,19 @@ on:
       - 'src/ws/**'
       - 'src/facade/**'
       - 'tests/fuzz/**'
+      - 'Makefile'
+      - '.github/workflows/fuzzing.yml'
   workflow_dispatch:
+    inputs:
+      duration:
+        description: 'libFuzzer duration per target in seconds'
+        required: false
+        default: '60'
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -28,5 +41,78 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang
-      - name: Run deterministic protocol fuzz runner (HTTP/1.1, WS, HTTP/2, HTTP/3, gRPC)
+      - name: Run deterministic protocol fuzz runner (HTTP/1.1 req+resp, WS, HTTP/2, HTTP/3, gRPC)
         run: make test-fuzz CXX=clang++
+
+  libfuzzer:
+    name: libFuzzer (ASan + UBSan) - ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: fuzz_http1_parser
+            dict: tests/fuzz/http.dict
+          - target: fuzz_http1_request_parser
+            dict: tests/fuzz/http.dict
+          - target: fuzz_ws_frame
+            dict: tests/fuzz/http.dict
+          - target: fuzz_h2_codec
+            dict: tests/fuzz/http.dict
+          - target: fuzz_h3_qpack
+            dict: tests/fuzz/http.dict
+          - target: fuzz_grpc_frame
+            dict: tests/fuzz/http.dict
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Clang toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang
+
+      - name: Build libFuzzer targets
+        run: make build-libfuzzer CXX=clang++
+
+      - name: Determine fuzz duration
+        id: config
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            DURATION="${{ inputs.duration }}"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            DURATION="180"
+          else
+            DURATION="15"
+          fi
+          echo "duration=${DURATION}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore fuzz corpus cache
+        uses: actions/cache@v4
+        with:
+          path: corpus-${{ matrix.target }}
+          key: network-system-fuzz-${{ matrix.target }}-${{ github.sha }}
+          restore-keys: |
+            network-system-fuzz-${{ matrix.target }}-
+
+      - name: Run ${{ matrix.target }}
+        run: |
+          mkdir -p corpus-${{ matrix.target }} artifacts
+          ASAN_OPTIONS="detect_leaks=1:abort_on_error=1:halt_on_error=1" \
+          UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1" \
+          ./build/local/libfuzzer/${{ matrix.target }} \
+            corpus-${{ matrix.target }} \
+            -dict=${{ matrix.dict }} \
+            -max_total_time=${{ steps.config.outputs.duration }} \
+            -max_len=65536 \
+            -artifact_prefix=artifacts/ \
+            -print_final_stats=1
+
+      - name: Upload crash artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes-${{ matrix.target }}
+          path: artifacts/
+          retention-days: 30

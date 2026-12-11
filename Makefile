@@ -10,7 +10,7 @@ BUILD_DIR := build/local
 
 CLANG_FORMAT ?= $(shell command -v clang-format 2>/dev/null || xcrun --find clang-format 2>/dev/null)
 
-.PHONY: all format check-format check-headers check-ci check-gates check-docs test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz test-fault test-install bench clean
+.PHONY: all format check-format check-headers check-ci check-gates check-docs test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz build-libfuzzer test-fault test-install bench clean
 
 all: check-headers check-ci check-gates test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz test-fault check-docs
 
@@ -90,8 +90,19 @@ test-pv:
 
 test-fuzz:
 	@mkdir -p $(BUILD_DIR)/fuzz
-	$(CXX) $(CXXFLAGS_ASAN) -DKCENON_FUZZ_STANDALONE src/core/crypto_random.cpp src/http/http1_parser.cpp src/ws/ws_frame.cpp src/http2/hpack.cpp src/http2/h2_connection.cpp tests/fuzz/fuzz_http1_parser.cpp tests/fuzz/fuzz_ws_frame.cpp tests/fuzz/fuzz_h2_codec.cpp tests/fuzz/fuzz_h3_qpack.cpp tests/fuzz/fuzz_grpc_frame.cpp tests/fuzz/fuzz_corpus_runner.cpp -o $(BUILD_DIR)/fuzz/fuzz_corpus_runner $(LDFLAGS_ASAN)
+	$(CXX) $(CXXFLAGS_ASAN) -DKCENON_FUZZ_STANDALONE src/core/crypto_random.cpp src/http/http1_parser.cpp src/ws/ws_frame.cpp src/http2/hpack.cpp src/http2/h2_connection.cpp tests/fuzz/fuzz_http1_parser.cpp tests/fuzz/fuzz_http1_request_parser.cpp tests/fuzz/fuzz_ws_frame.cpp tests/fuzz/fuzz_h2_codec.cpp tests/fuzz/fuzz_h3_qpack.cpp tests/fuzz/fuzz_grpc_frame.cpp tests/fuzz/fuzz_corpus_runner.cpp -o $(BUILD_DIR)/fuzz/fuzz_corpus_runner $(LDFLAGS_ASAN)
 	$(BUILD_DIR)/fuzz/fuzz_corpus_runner
+
+CXXFLAGS_LIBFUZZER := $(CXXFLAGS_BASE) -O1 -g -fno-omit-frame-pointer -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all
+
+build-libfuzzer:
+	@mkdir -p $(BUILD_DIR)/libfuzzer
+	$(CXX) $(CXXFLAGS_LIBFUZZER) src/http/http1_parser.cpp tests/fuzz/fuzz_http1_parser.cpp -o $(BUILD_DIR)/libfuzzer/fuzz_http1_parser
+	$(CXX) $(CXXFLAGS_LIBFUZZER) src/http/http1_parser.cpp tests/fuzz/fuzz_http1_request_parser.cpp -o $(BUILD_DIR)/libfuzzer/fuzz_http1_request_parser
+	$(CXX) $(CXXFLAGS_LIBFUZZER) src/core/crypto_random.cpp src/ws/ws_frame.cpp tests/fuzz/fuzz_ws_frame.cpp -o $(BUILD_DIR)/libfuzzer/fuzz_ws_frame
+	$(CXX) $(CXXFLAGS_LIBFUZZER) src/http2/hpack.cpp src/http2/h2_connection.cpp tests/fuzz/fuzz_h2_codec.cpp -o $(BUILD_DIR)/libfuzzer/fuzz_h2_codec
+	$(CXX) $(CXXFLAGS_LIBFUZZER) tests/fuzz/fuzz_h3_qpack.cpp -o $(BUILD_DIR)/libfuzzer/fuzz_h3_qpack
+	$(CXX) $(CXXFLAGS_LIBFUZZER) tests/fuzz/fuzz_grpc_frame.cpp -o $(BUILD_DIR)/libfuzzer/fuzz_grpc_frame
 
 test-fault:
 	@mkdir -p $(BUILD_DIR)/fault

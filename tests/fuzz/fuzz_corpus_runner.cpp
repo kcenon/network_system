@@ -13,6 +13,7 @@
 
 namespace kcenon::network::fuzz {
 void fuzz_http1_input(const std::uint8_t* data, std::size_t size);
+void fuzz_http1_request_input(const std::uint8_t* data, std::size_t size);
 void fuzz_ws_input(const std::uint8_t* data, std::size_t size);
 void fuzz_h2_input(const std::uint8_t* data, std::size_t size);
 void fuzz_h3_input(const std::uint8_t* data, std::size_t size);
@@ -146,9 +147,24 @@ int main() {
         to_bytes("invalid"),
     };
 
+    const std::vector<std::vector<std::uint8_t>> http_req_seeds = {
+        {},
+        to_bytes("GET / HTTP/1.1\r\nHost: localhost\r\n\r\n"),
+        to_bytes("POST /api/data HTTP/1.1\r\nHost: example.com\r\nContent-Length: 5\r\n\r\nhello"),
+        to_bytes("POST /upload HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n"
+                 "5\r\nhello\r\n0\r\n\r\n"),
+        to_bytes(
+            "POST /smuggle HTTP/1.1\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n"),
+        to_bytes("GET /bad HTTP/1.1\r\nBadHeaderNoColon\r\n\r\n"),
+        to_bytes("INVALID_REQUEST_LINE\r\n\r\n"),
+        to_bytes("POST / HTTP/1.1\r\nContent-Length: 99999999999999999999\r\n\r\n"),
+    };
+
     constexpr std::size_t kIterations = 2000;
     run_mutations(&kcenon::network::fuzz::fuzz_http1_input, http_seeds, kIterations,
                   0x1122334455667788ULL);
+    run_mutations(&kcenon::network::fuzz::fuzz_http1_request_input, http_req_seeds, kIterations,
+                  0x2233445566778899ULL);
     run_mutations(&kcenon::network::fuzz::fuzz_ws_input, ws_seeds, kIterations,
                   0x8877665544332211ULL);
     run_mutations(&kcenon::network::fuzz::fuzz_h2_input, h2_seeds, kIterations,
@@ -159,10 +175,10 @@ int main() {
                   0x0F1E2D3C4B5A6978ULL);
 
     std::printf(
-        "[PASS] fuzz_corpus_runner (%zu HTTP/1.1 + %zu WebSocket + %zu HTTP/2 + %zu HTTP/3 + %zu "
-        "gRPC mutations, ASan+UBSan clean)\n",
-        kIterations + http_seeds.size(), kIterations + ws_seeds.size(),
-        kIterations + h2_seeds.size(), kIterations + h3_seeds.size(),
+        "[PASS] fuzz_corpus_runner (%zu HTTP/1.1 resp + %zu HTTP/1.1 req + %zu WebSocket + "
+        "%zu HTTP/2 + %zu HTTP/3 + %zu gRPC mutations, ASan+UBSan clean)\n",
+        kIterations + http_seeds.size(), kIterations + http_req_seeds.size(),
+        kIterations + ws_seeds.size(), kIterations + h2_seeds.size(), kIterations + h3_seeds.size(),
         kIterations + grpc_seeds.size());
     return 0;
 }
