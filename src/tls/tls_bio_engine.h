@@ -20,6 +20,8 @@
 
 namespace kcenon::network::tls_internal {
 
+struct tls_context_snapshot;
+
 enum class tls_role : std::uint8_t {
     client = 0,
     server = 1,
@@ -44,6 +46,10 @@ public:
     void_result init(tls_role role, const transport_security& sec,
                      runtime_metrics* metrics = nullptr, const std::string& pem_cert = {},
                      const std::string& pem_key = {}, const std::string& pem_ca = {});
+
+    // Initialize a server-side engine from a shared pre-validated SSL_CTX snapshot (Wave 1-C).
+    // Holds the snapshot alive for the lifetime of this connection without disk I/O per accept.
+    void_result init_from_snapshot(std::shared_ptr<const tls_context_snapshot> snap);
 
     // Feed encrypted bytes received from the network transport into network BIO
     result<tls_step_output> feed_ciphertext(std::span<const std::uint8_t> in);

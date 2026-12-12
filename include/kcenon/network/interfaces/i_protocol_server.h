@@ -9,6 +9,7 @@
 #include <kcenon/network/interfaces/i_network_component.h>
 #include <kcenon/network/interfaces/i_session.h>
 #include <kcenon/network/result.h>
+#include <kcenon/network/transport_security.h>
 
 #include <chrono>
 #include <cstddef>
@@ -36,6 +37,14 @@ public:
 
     [[nodiscard]] virtual void_result start(std::uint16_t port) = 0;
     [[nodiscard]] virtual void_result stop() = 0;
+
+    // Hot-reload server TLS credentials without dropping active connections (Wave 1-C).
+    // Returns operation_not_supported for plaintext or non-TLS servers.
+    [[nodiscard]] virtual void_result reload_tls(const tls_policy_config& new_policy) {
+        (void)new_policy;
+        return void_result::err(error_code::operation_not_supported,
+                                "TLS reload is not supported by this server");
+    }
 
     [[nodiscard]] virtual std::size_t connection_count() const noexcept {
         return 0;
