@@ -27,8 +27,11 @@ result<std::unique_ptr<tls_stream_conn>> tls_stream_conn::create(
 
     std::unique_ptr<tls_stream_conn> conn(
         new tls_stream_conn(std::move(transport), loop, std::move(cfg), metrics));
-    auto init_r = conn->engine_.init(conn->cfg_.role, conn->cfg_.security, conn->metrics_,
-                                     conn->cfg_.pem_cert, conn->cfg_.pem_key, conn->cfg_.pem_ca);
+    void_result init_r =
+        conn->cfg_.shared_ctx
+            ? conn->engine_.init_from_snapshot(conn->cfg_.shared_ctx)
+            : conn->engine_.init(conn->cfg_.role, conn->cfg_.security, conn->metrics_,
+                                 conn->cfg_.pem_cert, conn->cfg_.pem_key, conn->cfg_.pem_ca);
     if (!init_r.is_ok()) {
         return result<std::unique_ptr<tls_stream_conn>>::err(init_r.error().code,
                                                              init_r.error().message);

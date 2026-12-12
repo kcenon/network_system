@@ -152,6 +152,7 @@ if(KCENON_NETWORK_ENABLE_TLS)
     add_library(kcenon_network_tls
         src/tls/tls_anchor.cpp
         src/tls/tls_bio_engine.cpp
+        src/tls/tls_context_store.cpp
         src/tls/tls_stream_conn.cpp
     )
     add_library(kcenon::network_tls ALIAS kcenon_network_tls)
@@ -466,6 +467,10 @@ if(KCENON_NETWORK_BUILD_TESTS)
         add_executable(kcenon_test_tls_stream_integration tests/tls/test_tls_stream_integration.cpp)
         target_link_libraries(kcenon_test_tls_stream_integration PRIVATE kcenon_network_test_support kcenon_network_backend_os kcenon_network_tls kcenon_network_http kcenon_network_ws OpenSSL::SSL OpenSSL::Crypto)
         add_test(NAME test_tls_stream_integration COMMAND kcenon_test_tls_stream_integration)
+
+        add_executable(kcenon_test_tls_cert_rotation tests/tls/test_tls_cert_rotation.cpp)
+        target_link_libraries(kcenon_test_tls_cert_rotation PRIVATE kcenon_network_facade kcenon_network_tls kcenon_network OpenSSL::SSL OpenSSL::Crypto)
+        add_test(NAME test_tls_cert_rotation COMMAND kcenon_test_tls_cert_rotation)
     endif()
 
     add_executable(kcenon_fuzz_corpus_runner
@@ -519,6 +524,7 @@ if(KCENON_NETWORK_BUILD_TESTS)
         list(APPEND KCENON_TEST_TARGETS
             kcenon_test_tls_bio_layer
             kcenon_test_tls_stream_integration
+            kcenon_test_tls_cert_rotation
         )
     endif()
     foreach(_test_target ${KCENON_TEST_TARGETS})
@@ -548,6 +554,7 @@ if(KCENON_NETWORK_BUILD_TESTS)
         set_tests_properties(
             test_tls_bio_layer
             test_tls_stream_integration
+            test_tls_cert_rotation
             PROPERTIES LABELS "TLS"
         )
     endif()

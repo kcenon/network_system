@@ -14,6 +14,7 @@
 #include "transport/stream_conn.h"
 
 #if !defined(KCENON_NETWORK_NO_TLS)
+    #include "tls/tls_context_store.h"
     #include "tls/tls_stream_conn.h"
 #endif
 
@@ -397,6 +398,17 @@ public:
             running_.store(false, std::memory_order_release);
             return void_result::err(bound.error());
         }
+#if !defined(KCENON_NETWORK_NO_TLS)
+        if (sec_.mode != transport_mode::plaintext) {
+            auto store = std::make_unique<tls_internal::tls_context_store>();
+            if (auto lr = store->load_initial(sec_, metrics_); lr.is_err()) {
+                internal::close_native_socket(bound.value().fd);
+                running_.store(false, std::memory_order_release);
+                return lr;
+            }
+            tls_store_ = std::move(store);
+        }
+#endif
         listen_fd_ = bound.value().fd;
         port_ = bound.value().local_port;
 
@@ -538,6 +550,24 @@ public:
                                               "server is not listening");
         }
         return result<endpoint_info>::ok(endpoint_info{bind_addr_, port_});
+    }
+
+    void_result reload_tls(const tls_policy_config& new_policy) override {
+        if (sec_.mode == transport_mode::plaintext) {
+            return void_result::err(error_code::operation_not_supported,
+                                    "cannot reload TLS on a plaintext server");
+        }
+#if defined(KCENON_NETWORK_NO_TLS)
+        (void)new_policy;
+        return void_result::err(error_code::operation_not_supported,
+                                "TLS is disabled in this build");
+#else
+        if (!tls_store_) {
+            return void_result::err(error_code::server_not_started,
+                                    "TLS context store is not initialized");
+        }
+        return tls_store_->reload(new_policy, metrics_);
+#endif
     }
 
     void set_connection_callback(connection_callback_t cb) override {
@@ -706,6 +736,9 @@ private:
             tls_internal::tls_stream_config tcfg{};
             tcfg.role = tls_internal::tls_role::server;
             tcfg.security = sec_;
+            if (tls_store_) {
+                tcfg.shared_ctx = tls_store_->current();
+            }
             auto tc_res = tls_internal::tls_stream_conn::create(std::move(sc_res.value()),
                                                                 loop_.get(), tcfg, metrics_);
             if (tc_res.is_err()) {
@@ -764,6 +797,9 @@ private:
     std::unique_ptr<internal::io_backend> backend_;
     std::unique_ptr<internal::event_loop> loop_;
     std::unique_ptr<internal::listener> listener_;
+#if !defined(KCENON_NETWORK_NO_TLS)
+    std::unique_ptr<tls_internal::tls_context_store> tls_store_;
+#endif
     internal::native_socket_t listen_fd_{internal::invalid_socket};
     std::uint16_t port_{0};
     std::atomic<bool> running_{false};

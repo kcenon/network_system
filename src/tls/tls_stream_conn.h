@@ -34,6 +34,7 @@ struct tls_stream_config {
     std::string pem_cert{};                 // Optional in-memory PEM (tests/embedded)
     std::string pem_key{};
     std::string pem_ca{};
+    std::shared_ptr<const tls_context_snapshot> shared_ctx{};  // Optional shared server SSL_CTX
 };
 
 class KCENON_NETWORK_API tls_stream_conn {
