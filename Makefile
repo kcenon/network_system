@@ -10,9 +10,9 @@ BUILD_DIR := build/local
 
 CLANG_FORMAT ?= $(shell command -v clang-format 2>/dev/null || xcrun --find clang-format 2>/dev/null)
 
-.PHONY: all format check-format check-headers check-ci check-gates check-docs test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz build-libfuzzer test-fault test-install bench clean
+.PHONY: all format check-format check-headers check-ci check-gates check-docs test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz build-libfuzzer test-fault test-resilience test-install bench clean
 
-all: check-headers check-ci check-gates test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz test-fault check-docs
+all: check-headers check-ci check-gates test-pv test-core test-transport test-tls test-protocol test-api test-e2e test-fuzz test-fault test-resilience check-docs
 
 bench:
 	@mkdir -p $(BUILD_DIR)/bench
@@ -108,6 +108,11 @@ test-fault:
 	@mkdir -p $(BUILD_DIR)/fault
 	$(CXX) $(CXXFLAGS_ASAN) src/core/crypto_random.cpp src/backend/backend_factory.cpp src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp src/backend/iocp_backend.cpp src/transport/stream_conn.cpp src/http/http1_parser.cpp src/ws/ws_frame.cpp tests/fault/test_alloc_and_soak.cpp -o $(BUILD_DIR)/fault/test_alloc_and_soak $(LDFLAGS_ASAN)
 	$(BUILD_DIR)/fault/test_alloc_and_soak
+
+test-resilience:
+	@mkdir -p $(BUILD_DIR)/resilience
+	$(CXX) $(CXXFLAGS_ASAN) -DKCENON_NETWORK_NO_TLS src/core/crypto_random.cpp src/backend/backend_factory.cpp src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp src/backend/iocp_backend.cpp src/backend/socket_ops.cpp src/integration/execution_env.cpp src/integration/system_resolver.cpp src/transport/stream_conn.cpp src/transport/listener.cpp src/facade/tcp_facade.cpp tests/resilience/test_resilience.cpp -o $(BUILD_DIR)/resilience/test_resilience $(LDFLAGS_ASAN)
+	$(BUILD_DIR)/resilience/test_resilience
 
 format:
 	@test -n "$(CLANG_FORMAT)" || (echo "clang-format not found" && exit 1)
