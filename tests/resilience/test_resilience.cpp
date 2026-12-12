@@ -88,20 +88,32 @@ bool verify_echo(const std::shared_ptr<interfaces::i_protocol_client>& cli,
                  const std::string& payload, std::chrono::milliseconds timeout = 3000ms) {
     if (!wait_until([&]() { return cli->is_connected(); }, timeout))
         return false;
-    std::mutex mu;
-    std::string rx;
-    std::atomic<bool> done{false};
-    cli->set_receive_callback([&](const std::vector<std::uint8_t>& data) {
-        std::lock_guard<std::mutex> lk(mu);
-        rx.append(reinterpret_cast<const char*>(data.data()), data.size());
-        if (rx == payload) {
-            done.store(true, std::memory_order_release);
+
+    struct echo_state {
+        std::mutex mu;
+        std::string rx;
+        std::string expected;
+        std::atomic<bool> done{false};
+    };
+    auto state = std::make_shared<echo_state>();
+    state->expected = payload;
+
+    cli->set_receive_callback([state](const std::vector<std::uint8_t>& data) {
+        std::lock_guard<std::mutex> lk(state->mu);
+        state->rx.append(reinterpret_cast<const char*>(data.data()), data.size());
+        if (state->rx == state->expected) {
+            state->done.store(true, std::memory_order_release);
         }
     });
     auto res = cli->send(std::vector<std::uint8_t>(payload.begin(), payload.end()));
-    if (res.is_err())
+    if (res.is_err()) {
+        cli->set_receive_callback(nullptr);
         return false;
-    return wait_until([&]() { return done.load(std::memory_order_acquire); }, timeout);
+    }
+    const bool ok =
+        wait_until([state]() { return state->done.load(std::memory_order_acquire); }, timeout);
+    cli->set_receive_callback(nullptr);
+    return ok;
 }
 
 // ---------------------------------------------------------------------------
