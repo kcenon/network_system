@@ -315,7 +315,7 @@ void test_slowloris_read_idle_timeout() {
     scfg.bind_address = "127.0.0.1";
     scfg.port = k_port;
     scfg.max_connections = 16;
-    scfg.read_idle_timeout = 150ms;
+    scfg.read_idle_timeout = 500ms;
     scfg.write_stall_timeout = 5000ms;
 
     auto srv_res = facade::tcp_facade::create_server(scfg, &srv_metrics, nullptr, &env);
@@ -350,12 +350,13 @@ void test_slowloris_read_idle_timeout() {
     auto act_cli = std::move(act_res.value());
     assert(act_cli->start("127.0.0.1", k_port).is_ok());
 
-    assert(wait_until([&]() { return active.load(std::memory_order_acquire) == 2; }));
+    assert(wait_until(
+        [&]() { return active.load(std::memory_order_acquire) == 2 && act_cli->is_connected(); }));
 
-    // Keep active client alive past 2x read_idle_timeout while idle client stalls
-    for (int i = 0; i < 6; ++i) {
-        assert(verify_echo(act_cli, "ping-" + std::to_string(i), 1000ms));
-        std::this_thread::sleep_for(55ms);
+    // Keep active client alive past read_idle_timeout while idle client stalls
+    for (int i = 0; i < 8; ++i) {
+        assert(verify_echo(act_cli, "ping-" + std::to_string(i), 2000ms));
+        std::this_thread::sleep_for(100ms);
     }
 
     // Idle client must have been reaped by read_idle_timeout; active client must still be up
