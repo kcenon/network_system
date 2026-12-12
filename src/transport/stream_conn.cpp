@@ -86,6 +86,9 @@ void_result stream_conn::send(std::vector<std::uint8_t> data, send_priority prio
     }
     auto enq = queue_.enqueue(std::move(data), prio);
     if (enq.is_err()) {
+        if (metrics_ && enq.error().code == error_code::backpressure_saturated) {
+            metrics_->backpressure_rejections.fetch_add(1, std::memory_order_relaxed);
+        }
         return void_result::err(enq.error().code, enq.error().message);
     }
     if (enq.value().crossed_high && on_watermark_) {
@@ -160,6 +163,9 @@ void stream_conn::arm_write_stall_timer() {
         return;
     write_stall_tid_ = loop_->schedule_timer(cfg_.write_stall_timeout, [this]() {
         if (!closed_ && send_in_flight_) {
+            if (metrics_) {
+                metrics_->timeouts_fired.fetch_add(1, std::memory_order_relaxed);
+            }
             close(error_code::timed_out);
         }
     });
@@ -178,6 +184,9 @@ void stream_conn::arm_read_idle_timer() {
         return;
     read_idle_tid_ = loop_->schedule_timer(cfg_.read_idle_timeout, [this]() {
         if (!closed_ && recv_in_flight_) {
+            if (metrics_) {
+                metrics_->timeouts_fired.fetch_add(1, std::memory_order_relaxed);
+            }
             close(error_code::timed_out);
         }
     });
@@ -206,6 +215,9 @@ void stream_conn::close(int reason) {
     }
     backend_->detach(fd_, token_);
     queue_.clear();
+    if (metrics_) {
+        metrics_->connections_closed.fetch_add(1, std::memory_order_relaxed);
+    }
     if (on_close_) {
         auto cb = std::move(on_close_);
         cb(reason);

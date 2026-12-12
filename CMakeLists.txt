@@ -489,6 +489,17 @@ if(KCENON_NETWORK_BUILD_TESTS)
     target_link_libraries(kcenon_alloc_and_soak PRIVATE kcenon_network_test_support kcenon_network kcenon_network_backend_os kcenon_network_http kcenon_network_ws)
     add_test(NAME alloc_and_soak COMMAND kcenon_alloc_and_soak)
 
+    add_executable(kcenon_test_resilience
+        tests/resilience/test_resilience.cpp
+    )
+    target_link_libraries(kcenon_test_resilience PRIVATE kcenon_network_facade kcenon_network)
+    if(KCENON_NETWORK_ENABLE_TLS)
+        target_link_libraries(kcenon_test_resilience PRIVATE kcenon_network_tls OpenSSL::SSL OpenSSL::Crypto)
+    else()
+        target_compile_definitions(kcenon_test_resilience PRIVATE KCENON_NETWORK_NO_TLS)
+    endif()
+    add_test(NAME test_resilience COMMAND kcenon_test_resilience)
+
     set(KCENON_TEST_TARGETS
         kcenon_test_core_primitives
         kcenon_test_backend_contract
@@ -502,6 +513,7 @@ if(KCENON_NETWORK_BUILD_TESTS)
         kcenon_test_protocols_v2
         kcenon_fuzz_corpus_runner
         kcenon_alloc_and_soak
+        kcenon_test_resilience
     )
     if(KCENON_NETWORK_ENABLE_TLS)
         list(APPEND KCENON_TEST_TARGETS
@@ -529,6 +541,7 @@ if(KCENON_NETWORK_BUILD_TESTS)
         test_protocols_v2
         fuzz_corpus_runner
         alloc_and_soak
+        test_resilience
         PROPERTIES LABELS "NO_TLS"
     )
     if(KCENON_NETWORK_ENABLE_TLS)
