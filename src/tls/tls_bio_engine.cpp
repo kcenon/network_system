@@ -12,6 +12,7 @@
 #include <iterator>
 
 #include "tls/ossl_compat.h"
+#include "tls/tls_context_store.h"
 
 namespace kcenon::network {
 
@@ -25,6 +26,7 @@ KCENON_NETWORK_API bool is_keylog_env_set() noexcept {
 namespace kcenon::network::tls_internal {
 
 struct tls_bio_engine::impl {
+    std::shared_ptr<const tls_context_snapshot> shared_snap{};
     SSL_CTX* ctx{nullptr};
     SSL* ssl{nullptr};
     BIO* internal_bio{nullptr};
@@ -99,6 +101,7 @@ struct tls_bio_engine::impl {
             ::SSL_CTX_free(ctx);
             ctx = nullptr;
         }
+        shared_snap.reset();
     }
 
     std::vector<std::uint8_t> drain_network_bio() {
@@ -386,6 +389,29 @@ void_result tls_bio_engine::init(tls_role role, const transport_security& sec,
     } else {
         ::SSL_set_connect_state(impl_->ssl);
     }
+    return kcenon::network::ok();
+}
+
+void_result tls_bio_engine::init_from_snapshot(std::shared_ptr<const tls_context_snapshot> snap) {
+    if (!snap || !snap->ctx) {
+        return void_result::err(error_code::invalid_argument,
+                                "valid tls_context_snapshot is required");
+    }
+    impl_->role = tls_role::server;
+    impl_->shared_snap = std::move(snap);
+    impl_->ssl = ::SSL_new(impl_->shared_snap->ctx);
+    if (!impl_->ssl) {
+        impl_->shared_snap.reset();
+        return void_result::err(error_code::tls_handshake_failed, "SSL_new failed");
+    }
+    if (::BIO_new_bio_pair(&impl_->internal_bio, 0, &impl_->network_bio, 0) != 1) {
+        ::SSL_free(impl_->ssl);
+        impl_->ssl = nullptr;
+        impl_->shared_snap.reset();
+        return void_result::err(error_code::tls_handshake_failed, "BIO_new_bio_pair failed");
+    }
+    ::SSL_set_bio(impl_->ssl, impl_->internal_bio, impl_->internal_bio);
+    ::SSL_set_accept_state(impl_->ssl);
     return kcenon::network::ok();
 }
 
