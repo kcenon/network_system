@@ -86,6 +86,8 @@ int connect_raw_loopback(std::uint16_t port) {
 // Helper: verify a connected tcp client can roundtrip an echo payload
 bool verify_echo(const std::shared_ptr<interfaces::i_protocol_client>& cli,
                  const std::string& payload, std::chrono::milliseconds timeout = 3000ms) {
+    if (!wait_until([&]() { return cli->is_connected(); }, timeout))
+        return false;
     std::mutex mu;
     std::string rx;
     std::atomic<bool> done{false};
