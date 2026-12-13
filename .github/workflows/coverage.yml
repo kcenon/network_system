@@ -17,20 +17,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - name: Install lcov
+      - name: Install lcov and OpenSSL
         run: |
           sudo apt-get update
-          sudo apt-get install -y lcov
+          sudo apt-get install -y lcov libssl-dev
       - name: Configure & Build with Coverage
         run: |
           cmake -S . -B build-cov \
             -DCMAKE_BUILD_TYPE=Debug \
             -DKCENON_NETWORK_ENABLE_COVERAGE=ON \
-            -DKCENON_NETWORK_ENABLE_TLS=OFF \
+            -DKCENON_NETWORK_ENABLE_TLS=ON \
             -DKCENON_NETWORK_STRICT_DEPS=OFF
           cmake --build build-cov --parallel
       - name: Run Tests
-        run: ctest --test-dir build-cov -L "NO_TLS" --output-on-failure --timeout 30
+        run: ctest --test-dir build-cov --output-on-failure --timeout 45
       - name: Generate Coverage Report
         run: |
           lcov --capture --directory build-cov --output-file coverage.info --ignore-errors mismatch,inconsistent,negative,gcov

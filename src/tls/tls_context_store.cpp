@@ -94,14 +94,21 @@ result<std::shared_ptr<tls_context_snapshot>> tls_context_store::build_server_sn
     auto load_ca = [&]() -> void_result {
         if (!pem_ca.empty()) {
             BIO* ca_bio = ::BIO_new_mem_buf(pem_ca.data(), static_cast<int>(pem_ca.size()));
-            X509* ca_cert = ::PEM_read_bio_X509(ca_bio, nullptr, nullptr, nullptr);
-            ::BIO_free(ca_bio);
-            if (!ca_cert) {
-                return void_result::err(error_code::tls_policy_rejected, "invalid PEM CA");
+            if (!ca_bio) {
+                return void_result::err(error_code::tls_policy_rejected, "failed to allocate CA BIO");
             }
             X509_STORE* store = ::SSL_CTX_get_cert_store(snap->ctx);
-            ::X509_STORE_add_cert(store, ca_cert);
-            ::X509_free(ca_cert);
+            int loaded = 0;
+            while (X509* ca_cert = ::PEM_read_bio_X509(ca_bio, nullptr, nullptr, nullptr)) {
+                ::X509_STORE_add_cert(store, ca_cert);
+                ::X509_free(ca_cert);
+                ++loaded;
+            }
+            ::ERR_clear_error();
+            ::BIO_free(ca_bio);
+            if (loaded == 0) {
+                return void_result::err(error_code::tls_policy_rejected, "invalid PEM CA");
+            }
         } else if (!sec.tls.ca_bundle_path.empty()) {
             if (::SSL_CTX_load_verify_locations(snap->ctx, sec.tls.ca_bundle_path.c_str(),
                                                 nullptr) != 1) {
@@ -128,14 +135,17 @@ result<std::shared_ptr<tls_context_snapshot>> tls_context_store::build_server_sn
     // Load & pre-validate server certificate chain and private key
     if (!pem_cert.empty() && !pem_key.empty()) {
         BIO* cbio = ::BIO_new_mem_buf(pem_cert.data(), static_cast<int>(pem_cert.size()));
-        X509* cert = ::PEM_read_bio_X509(cbio, nullptr, nullptr, nullptr);
-        ::BIO_free(cbio);
+        X509* cert = cbio ? ::PEM_read_bio_X509(cbio, nullptr, nullptr, nullptr) : nullptr;
         BIO* kbio = ::BIO_new_mem_buf(pem_key.data(), static_cast<int>(pem_key.size()));
-        EVP_PKEY* pkey = ::PEM_read_bio_PrivateKey(kbio, nullptr, nullptr, nullptr);
-        ::BIO_free(kbio);
+        EVP_PKEY* pkey = kbio ? ::PEM_read_bio_PrivateKey(kbio, nullptr, nullptr, nullptr) : nullptr;
+        if (kbio) {
+            ::BIO_free(kbio);
+        }
         if (!cert || !pkey || ::SSL_CTX_use_certificate(snap->ctx, cert) != 1 ||
             ::SSL_CTX_use_PrivateKey(snap->ctx, pkey) != 1 ||
             ::SSL_CTX_check_private_key(snap->ctx) != 1) {
+            if (cbio)
+                ::BIO_free(cbio);
             if (cert)
                 ::X509_free(cert);
             if (pkey)
@@ -143,6 +153,27 @@ result<std::shared_ptr<tls_context_snapshot>> tls_context_store::build_server_sn
             ::ERR_clear_error();
             return result<std::shared_ptr<tls_context_snapshot>>::err(
                 error_code::tls_policy_rejected, "invalid PEM cert/key");
+        }
+        // Load any intermediate certificates present in the PEM chain
+        while (cbio) {
+            X509* chain_cert = ::PEM_read_bio_X509(cbio, nullptr, nullptr, nullptr);
+            if (!chain_cert) {
+                break;
+            }
+            if (::SSL_CTX_add1_chain_cert(snap->ctx, chain_cert) != 1) {
+                ::X509_free(chain_cert);
+                ::BIO_free(cbio);
+                ::X509_free(cert);
+                ::EVP_PKEY_free(pkey);
+                ::ERR_clear_error();
+                return result<std::shared_ptr<tls_context_snapshot>>::err(
+                    error_code::tls_policy_rejected, "failed to add intermediate PEM cert");
+            }
+            ::X509_free(chain_cert);
+        }
+        ::ERR_clear_error();
+        if (cbio) {
+            ::BIO_free(cbio);
         }
         ::X509_free(cert);
         ::EVP_PKEY_free(pkey);
@@ -277,7 +308,12 @@ void_result tls_context_store::load_initial(const transport_security& sec, runti
 void_result tls_context_store::reload(const tls_policy_config& new_policy, runtime_metrics* metrics,
                                       const std::string& pem_cert, const std::string& pem_key,
                                       const std::string& pem_ca) {
+    // Serialize concurrent reloads to prevent lost updates and duplicate generations,
+    // while keeping mu_ free during SSL_CTX build so active accepts never block.
+    std::lock_guard<std::mutex> reload_lk(reload_mu_);
+
     transport_security next_sec{};
+    std::uint64_t next_gen{0};
     {
         std::lock_guard<std::mutex> lk(mu_);
         if (!current_) {
@@ -285,11 +321,11 @@ void_result tls_context_store::reload(const tls_policy_config& new_policy, runti
                                     "TLS context store is not initialized");
         }
         next_sec = current_->security;
+        next_gen = generation_.load(std::memory_order_acquire) + 1;
     }
     next_sec.tls = new_policy;
 
-    const std::uint64_t next_gen = generation_.load(std::memory_order_acquire) + 1;
-    // Build & pre-validate completely off-lock so active accepts are never blocked
+    // Build & pre-validate off mu_ so active accepts are never blocked
     auto built = build_server_snapshot(next_sec, next_gen, metrics, pem_cert, pem_key, pem_ca);
     if (built.is_err()) {
         return void_result::err(built.error().code, built.error().message);

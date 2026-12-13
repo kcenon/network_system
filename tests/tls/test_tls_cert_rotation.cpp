@@ -606,6 +606,91 @@ void test_rot05_multi_generation_rotation() {
     std::cout << "[PASS] ROT-05: multi-generation A(101) -> B(202) -> C(303) all sessions alive\n";
 }
 
+// ROT-06: Reloaded certificate policy persists across server stop() / start() restart
+void test_rot06_reload_persists_across_restart() {
+    constexpr std::uint16_t k_port = 19706;
+    auto cert_a = generate_localhost_cert(101, "rot06_a");
+    auto cert_b = generate_localhost_cert(202, "rot06_b");
+
+    execution_env env(execution_env_options{1, 2, 64});
+
+    auto make_pol = [](const temp_cert_files& f) {
+        tls_policy_config p{};
+        p.profile = tls_profile::messaging_tls13;
+        p.cert_chain_path = f.cert_path;
+        p.private_key_path = f.key_path;
+        return p;
+    };
+
+    auto srv_res = facade::tcp_facade::create_server_secure(
+        "rot06_srv", "127.0.0.1", k_port, transport_security::tls_strict(make_pol(cert_a)), nullptr,
+        nullptr, &env);
+    assert(srv_res.is_ok());
+    auto srv = std::move(srv_res.value());
+    assert(srv->start(k_port).is_ok());
+    assert(probe_server_cert_serial(k_port, cert_a.cert_path) == 101);
+
+    assert(srv->reload_tls(make_pol(cert_b)).is_ok());
+    assert(probe_server_cert_serial(k_port, cert_b.cert_path) == 202);
+
+    // Stop and restart: the server must keep serving cert B (202), not revert to A (101)
+    assert(srv->stop().is_ok());
+    assert(srv->start(k_port).is_ok());
+    assert(probe_server_cert_serial(k_port, cert_b.cert_path) == 202);
+    assert(srv->stop().is_ok());
+    std::cout << "[PASS] ROT-06: reloaded cert B(202) persists across stop/start restart\n";
+}
+
+// ROT-07: Concurrent reload_tls calls from multiple threads are serialized safely
+void test_rot07_concurrent_reloads_serialized() {
+    constexpr std::uint16_t k_port = 19707;
+    auto cert_a = generate_localhost_cert(101, "rot07_a");
+    auto cert_b = generate_localhost_cert(202, "rot07_b");
+
+    execution_env env(execution_env_options{1, 2, 64});
+
+    auto make_pol = [](const temp_cert_files& f) {
+        tls_policy_config p{};
+        p.profile = tls_profile::messaging_tls13;
+        p.cert_chain_path = f.cert_path;
+        p.private_key_path = f.key_path;
+        return p;
+    };
+
+    const auto pol_a = make_pol(cert_a);
+    const auto pol_b = make_pol(cert_b);
+
+    auto srv_res = facade::tcp_facade::create_server_secure(
+        "rot07_srv", "127.0.0.1", k_port, transport_security::tls_strict(pol_a), nullptr, nullptr,
+        &env);
+    assert(srv_res.is_ok());
+    auto srv = std::move(srv_res.value());
+    assert(srv->start(k_port).is_ok());
+
+    std::atomic<int> failures{0};
+    std::vector<std::thread> reloaders;
+    for (int t = 0; t < 4; ++t) {
+        reloaders.emplace_back([&, t]() {
+            for (int i = 0; i < 8; ++i) {
+                const auto& pol = ((t + i) % 2 == 0) ? pol_b : pol_a;
+                if (srv->reload_tls(pol).is_err()) {
+                    failures.fetch_add(1);
+                }
+            }
+        });
+    }
+    for (auto& th : reloaders) {
+        th.join();
+    }
+    assert(failures.load() == 0);
+
+    // Final reload to B must deterministically serve 202
+    assert(srv->reload_tls(pol_b).is_ok());
+    assert(probe_server_cert_serial(k_port, cert_b.cert_path) == 202);
+    assert(srv->stop().is_ok());
+    std::cout << "[PASS] ROT-07: concurrent multi-thread reloads serialized cleanly\n";
+}
+
 }  // namespace
 
 int main() {
@@ -618,7 +703,9 @@ int main() {
     test_rot03_concurrent_storm_during_rotation();
     test_rot04_plaintext_server_rejects_reload();
     test_rot05_multi_generation_rotation();
-    std::cout << "[PASS] All TLS certificate rotation tests passed (5/5)\n";
+    test_rot06_reload_persists_across_restart();
+    test_rot07_concurrent_reloads_serialized();
+    std::cout << "[PASS] All TLS certificate rotation tests passed (7/7)\n";
 #if defined(_WIN32)
     ::WSACleanup();
 #endif

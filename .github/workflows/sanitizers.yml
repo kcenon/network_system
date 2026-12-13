@@ -48,3 +48,49 @@ jobs:
         env:
           TSAN_OPTIONS: "suppressions=${{ github.workspace }}/tsan.supp:halt_on_error=1"
         run: ctest --test-dir build-tsan -L "NO_TLS" --output-on-failure --timeout 45
+
+  asan-ubsan-tls:
+    name: ASan + UBSan (TLS)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OpenSSL dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build-asan-tls \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
+            -DKCENON_NETWORK_ENABLE_TLS=ON \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF
+          cmake --build build-asan-tls --parallel
+      - name: Test (TLS)
+        run: ctest --test-dir build-asan-tls -L "TLS" --output-on-failure --timeout 45
+
+  tsan-tls:
+    name: TSan (TLS)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OpenSSL dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build-tsan-tls \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" \
+            -DKCENON_NETWORK_ENABLE_TLS=ON \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF
+          cmake --build build-tsan-tls --parallel
+      - name: Test (TLS)
+        env:
+          TSAN_OPTIONS: "suppressions=${{ github.workspace }}/tsan.supp:halt_on_error=1"
+        run: ctest --test-dir build-tsan-tls -L "TLS" --output-on-failure --timeout 60
