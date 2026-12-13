@@ -18,6 +18,7 @@ jobs:
       apt-packages: 'g++'
       repetitions: 5
       threshold-pct: 10
+      fail-on-regression: true
       comment-title: 'network_system Performance A/B Report'
       build-cmd: |
         mkdir -p "$BUILD_DIR/bench"

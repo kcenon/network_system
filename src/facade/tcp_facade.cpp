@@ -565,21 +565,30 @@ public:
         return void_result::err(error_code::operation_not_supported,
                                 "TLS is disabled in this build");
 #else
-        std::shared_ptr<tls_internal::tls_context_store> store;
-        {
-            std::lock_guard<std::mutex> tlk(tls_mu_);
-            store = tls_store_;
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            std::shared_ptr<tls_internal::tls_context_store> store;
+            {
+                std::lock_guard<std::mutex> tlk(tls_mu_);
+                store = tls_store_;
+            }
+            if (!store) {
+                return void_result::err(error_code::server_not_started,
+                                        "TLS context store is not initialized");
+            }
+            auto res = store->reload(new_policy, metrics_);
+            if (res.is_err()) {
+                return res;
+            }
+            {
+                std::lock_guard<std::mutex> tlk(tls_mu_);
+                sec_.tls = new_policy;
+                // Guard against concurrent stop()/start() replacing tls_store_ mid-reload
+                if (tls_store_ == store || !tls_store_) {
+                    return res;
+                }
+            }
         }
-        if (!store) {
-            return void_result::err(error_code::server_not_started,
-                                    "TLS context store is not initialized");
-        }
-        auto res = store->reload(new_policy, metrics_);
-        if (res.is_ok()) {
-            std::lock_guard<std::mutex> tlk(tls_mu_);
-            sec_.tls = new_policy;
-        }
-        return res;
+        return kcenon::network::ok();
 #endif
     }
 
