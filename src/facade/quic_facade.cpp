@@ -677,8 +677,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            done_cv_.notify_all();
         }
-        done_cv_.notify_all();
     }
 
     void cleanup_resources() noexcept {
@@ -1082,8 +1082,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            done_cv_.notify_all();
         }
-        done_cv_.notify_all();
     }
 
     void notify_error(const error_info& ei) {
