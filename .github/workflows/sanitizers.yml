@@ -55,20 +55,35 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - name: Install OpenSSL dev
+      - name: Cache OpenSSL 3.5.0
+        id: cache-openssl
+        uses: actions/cache@v4
+        with:
+          path: /opt/openssl-3.5
+          key: openssl-3.5.0-linux-x64-v1
+      - name: Build OpenSSL 3.5.0
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libssl-dev
+          curl -sSL https://github.com/openssl/openssl/releases/download/openssl-3.5.0/openssl-3.5.0.tar.gz -o /tmp/openssl.tar.gz
+          tar -xzf /tmp/openssl.tar.gz -C /tmp
+          cd /tmp/openssl-3.5.0
+          ./Configure --prefix=/opt/openssl-3.5 --libdir=lib no-tests
+          make -j"$(nproc)"
+          sudo make install_sw
       - name: Configure & Build
         run: |
           cmake -S . -B build-asan-tls \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
+            -DOPENSSL_ROOT_DIR=/opt/openssl-3.5 \
+            -DCMAKE_PREFIX_PATH=/opt/openssl-3.5 \
             -DKCENON_NETWORK_ENABLE_TLS=ON \
             -DKCENON_NETWORK_STRICT_DEPS=OFF
           cmake --build build-asan-tls --parallel
       - name: Test (TLS)
+        env:
+          LD_LIBRARY_PATH: /opt/openssl-3.5/lib
         run: ctest --test-dir build-asan-tls -L "TLS" --output-on-failure --timeout 45
 
   tsan-tls:
@@ -77,20 +92,34 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - name: Install OpenSSL dev
+      - name: Cache OpenSSL 3.5.0
+        id: cache-openssl
+        uses: actions/cache@v4
+        with:
+          path: /opt/openssl-3.5
+          key: openssl-3.5.0-linux-x64-v1
+      - name: Build OpenSSL 3.5.0
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libssl-dev
+          curl -sSL https://github.com/openssl/openssl/releases/download/openssl-3.5.0/openssl-3.5.0.tar.gz -o /tmp/openssl.tar.gz
+          tar -xzf /tmp/openssl.tar.gz -C /tmp
+          cd /tmp/openssl-3.5.0
+          ./Configure --prefix=/opt/openssl-3.5 --libdir=lib no-tests
+          make -j"$(nproc)"
+          sudo make install_sw
       - name: Configure & Build
         run: |
           cmake -S . -B build-tsan-tls \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" \
+            -DOPENSSL_ROOT_DIR=/opt/openssl-3.5 \
+            -DCMAKE_PREFIX_PATH=/opt/openssl-3.5 \
             -DKCENON_NETWORK_ENABLE_TLS=ON \
             -DKCENON_NETWORK_STRICT_DEPS=OFF
           cmake --build build-tsan-tls --parallel
       - name: Test (TLS)
         env:
+          LD_LIBRARY_PATH: /opt/openssl-3.5/lib
           TSAN_OPTIONS: "suppressions=${{ github.workspace }}/tsan.supp:halt_on_error=1"
         run: ctest --test-dir build-tsan-tls -L "TLS" --output-on-failure --timeout 60
