@@ -21,16 +21,35 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lcov
+      - name: Cache OpenSSL 3.5.0
+        id: cache-openssl
+        uses: actions/cache@v4
+        with:
+          path: /opt/openssl-3.5
+          key: openssl-3.5.0-linux-x64-v1
+      - name: Build OpenSSL 3.5.0
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL https://github.com/openssl/openssl/releases/download/openssl-3.5.0/openssl-3.5.0.tar.gz -o /tmp/openssl.tar.gz
+          tar -xzf /tmp/openssl.tar.gz -C /tmp
+          cd /tmp/openssl-3.5.0
+          ./Configure --prefix=/opt/openssl-3.5 --libdir=lib no-tests
+          make -j"$(nproc)"
+          sudo make install_sw
       - name: Configure & Build with Coverage
         run: |
           cmake -S . -B build-cov \
             -DCMAKE_BUILD_TYPE=Debug \
+            -DOPENSSL_ROOT_DIR=/opt/openssl-3.5 \
+            -DCMAKE_PREFIX_PATH=/opt/openssl-3.5 \
             -DKCENON_NETWORK_ENABLE_COVERAGE=ON \
-            -DKCENON_NETWORK_ENABLE_TLS=OFF \
+            -DKCENON_NETWORK_ENABLE_TLS=ON \
             -DKCENON_NETWORK_STRICT_DEPS=OFF
           cmake --build build-cov --parallel
       - name: Run Tests
-        run: ctest --test-dir build-cov -L "NO_TLS" --output-on-failure --timeout 30
+        env:
+          LD_LIBRARY_PATH: /opt/openssl-3.5/lib
+        run: ctest --test-dir build-cov --output-on-failure --timeout 45
       - name: Generate Coverage Report
         run: |
           lcov --capture --directory build-cov --output-file coverage.info --ignore-errors mismatch,inconsistent,negative,gcov
