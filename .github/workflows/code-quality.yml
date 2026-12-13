@@ -149,7 +149,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: /opt/openssl-3.5
-        key: openssl-3.5.0-linux-x64-v1
+        key: openssl-3.5.0-linux-x64-v2
 
     - name: Build OpenSSL 3.5.0
       if: steps.cache-openssl.outputs.cache-hit != 'true'
