@@ -190,8 +190,21 @@ public:
         return kcenon::network::ok();
     }
 
+    void clear_callbacks() {
+        receive_callback_t r;
+        disconnect_callback_t d;
+        error_callback_t e;
+        {
+            std::lock_guard<std::mutex> lk(cb_mu_);
+            r = std::move(on_recv_);
+            d = std::move(on_disc_);
+            e = std::move(on_err_);
+        }
+    }
+
     void close() override {
         open_.store(false, std::memory_order_release);
+        clear_callbacks();
     }
 
     void set_receive_callback(receive_callback_t cb) override {
@@ -603,8 +616,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            done_cv_.notify_all();
         }
-        done_cv_.notify_all();
     }
 
     void cleanup() noexcept {
@@ -901,8 +914,8 @@ private:
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
+            done_cv_.notify_all();
         }
-        done_cv_.notify_all();
     }
 
     void cleanup() noexcept {

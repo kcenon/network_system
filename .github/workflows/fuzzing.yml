@@ -11,6 +11,8 @@ on:
       - 'src/http2/**'
       - 'src/http3/**'
       - 'src/ws/**'
+      - 'src/tls/**'
+      - 'src/quic/**'
       - 'src/facade/**'
       - 'tests/fuzz/**'
       - 'Makefile'

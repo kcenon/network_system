@@ -76,6 +76,7 @@ private:
         const std::string& pem_cert, const std::string& pem_key, const std::string& pem_ca);
 
     mutable std::mutex mu_;
+    std::mutex reload_mu_;
     std::shared_ptr<const tls_context_snapshot> current_;
     std::atomic<std::uint64_t> generation_{0};
 };
