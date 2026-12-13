@@ -211,8 +211,22 @@ public:
         return kcenon::network::ok();
     }
 
+    void clear_callbacks() {
+        receive_callback_t r;
+        disconnect_callback_t d;
+        error_callback_t e;
+        {
+            std::lock_guard<std::mutex> lk(cb_mu_);
+            r = std::move(on_recv_);
+            d = std::move(on_disc_);
+            e = std::move(on_err_);
+        }
+        // Destroy callbacks outside cb_mu_ to break shared_ptr self-capture cycles safely
+    }
+
     void close() override {
         open_.store(false, std::memory_order_release);
+        clear_callbacks();
     }
 
     void set_receive_callback(receive_callback_t cb) override {
@@ -646,6 +660,7 @@ private:
             for (auto it = sessions_.begin(); it != sessions_.end();) {
                 if (!(*it)->poll_io(srv_recv, cfg_.on_unidirectional_data, metrics_)) {
                     const std::string sid = (*it)->id();
+                    (*it)->clear_callbacks();
                     (*it)->notify_disconnected();
                     it = sessions_.erase(it);
                     active_count_.store(sessions_.size(), std::memory_order_release);
