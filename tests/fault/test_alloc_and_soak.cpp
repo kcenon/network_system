@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <cassert>
+#include <csignal>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -349,7 +350,39 @@ void test_soak_real_sockets_no_fd_leak() {
 
 }  // namespace
 
-int main() {
+static std::atomic<bool> g_soak_stop{false};
+
+extern "C" void soak_signal_handler(int) {
+    g_soak_stop.store(true, std::memory_order_release);
+}
+
+int main(int argc, char** argv) {
+    bool continuous = false;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--soak-continuous") == 0) {
+            continuous = true;
+        }
+    }
+
+    if (continuous) {
+        std::signal(SIGTERM, soak_signal_handler);
+        std::signal(SIGINT, soak_signal_handler);
+        std::size_t iter = 0;
+        while (!g_soak_stop.load(std::memory_order_acquire)) {
+            ++iter;
+            test_soak_core_and_protocols();
+#if defined(__APPLE__) || defined(__linux__)
+            test_soak_real_sockets_no_fd_leak();
+#endif
+            if ((iter % 20) == 0) {
+                std::printf("[soak-continuous] completed %zu iterations in single process\n", iter);
+                std::fflush(stdout);
+            }
+        }
+        std::printf("[soak-continuous] clean shutdown after %zu iterations\n", iter);
+        return 0;
+    }
+
     test_oom_send_queue();
     test_oom_slot_table();
     test_oom_timer_heap();
