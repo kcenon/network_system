@@ -14,10 +14,10 @@ Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_s
 `network_system` v1.0.0은 **Asio 의존성이 완전히 제거된 C++20 비동기 네트워킹 라이브러리**입니다. 네이티브 OS 이벤트 멀티플렉싱(macOS/BSD `kqueue`, Linux `epoll`, Windows 10/11+ `IOCP`)과 OpenSSL 3.5 LTS / 4.x만을 사용하며 **추가 서드파티 의존성이 0개**입니다.
 
 지원 프로토콜:
-- **전송 계층**: TCP, TLS 1.2/1.3, mTLS (CRL 폐기 검증 및 OCSP stapling), UDP, DTLS 1.2+ (stateless cookie + 단일 소켓 다중 피어 demux), QUIC (OpenSSL 3.5+/4.x 네이티브, 멀티 스트림, 단방향 스트림, 키 업데이트, `RESET_STREAM`)
+- **전송 계층**: TCP, TLS 1.2/1.3, mTLS (CRL 폐기 검증, OCSP stapling 및 무중단 `reload_tls` 인증서 교체), UDP, DTLS 1.2+ (stateless cookie + 단일 소켓 다중 피어 demux), QUIC (OpenSSL 3.5+/4.x 네이티브, 멀티 스트림, 단방향 스트림, 키 업데이트, `RESET_STREAM`)
 - **애플리케이션 계층**: HTTP/1.1 & HTTPS (chunked, keep-alive, RFC 9110 gzip), WebSocket & WSS (RFC 6455, 서브프로토콜, RFC 7692 `permessage-deflate`), HTTP/2 over TLS (`h2`, HPACK, 흐름 제어, 트레일러, RFC 9218 우선순위, RFC 8441 Extended CONNECT), gRPC (Unary/Streaming, gzip, 인터셉터, `Health`, `ServerReflection v1/v1alpha`, health-aware `round_robin`/`pick_first` LB), HTTP/3 (RFC 9114, QPACK 정적/동적 테이블, RFC 9218 `PRIORITY_UPDATE`, RFC 9220 Extended CONNECT)
 
-`include/kcenon/network/**`의 **50개 공개 헤더 전체**는 단독 컴파일이 가능하며 OS 소켓·OpenSSL·Asio 헤더를 노출하지 않습니다.
+`include/kcenon/network/**`의 **53개 공개 헤더 전체**는 단독 컴파일이 가능하며 OS 소켓·OpenSSL·Asio 헤더를 노출하지 않습니다.
 
 ## 요구 사항
 
@@ -73,7 +73,21 @@ vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 - [변경 이력 (CHANGELOG)](CHANGELOG.md)
 - [버전 정책 (VERSIONING)](VERSIONING.md)
 - [아키텍처·요구사항·검증 설계 문서](docs/design/plan/charter/scope.md)
-- [실행 가능한 프로토콜 예제](examples/)
+- [실행 가능한 프로토콜 예제](examples/) (`tcp`, `udp`, `http`, `websocket`, `tls`, `http2`, `grpc`, `quic`, `http3`, `dtls`)
+
+## 검증 게이트
+
+```bash
+make check-format      # clang-format 검사
+make check-headers     # 53/53 공개 헤더 단독 컴파일 및 순수성 검사
+make check-ci          # 오류 은폐 및 금지 API 검사
+make check-gates       # 버전 정합성 및 Zero-Asio/h2c 정책 게이트
+make check-docs        # 요구사항/WBS/이슈/추적성 검증
+make test-fuzz         # ASan+UBSan 프로토콜 퍼즈 코퍼스 및 libFuzzer 실행
+make test-resilience   # 연결 폭주·백프레셔·타임아웃 복원력 테스트
+make test-install      # 하위 find_package + pkg-config 통합 테스트
+# CI에서 24h 연속 soak 및 interleaved A/B 성능 회귀 게이트를 함께 검증합니다
+```
 
 ## 라이선스
 

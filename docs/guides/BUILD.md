@@ -3,12 +3,14 @@ doc_id: "NET-GUID-015"
 doc_title: "Build Instructions"
 doc_version: "1.1.0"
 doc_date: "2026-10-11"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "network_system"
 category: "GUID"
 ---
 
 # Build Instructions
+
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](../MIGRATION.md), [SOUP.md](../SOUP.md), and [v1.0.0 Design & Verification Suite](../design/plan/charter/scope.md).
 
 [한국어](BUILD.kr.md)
 

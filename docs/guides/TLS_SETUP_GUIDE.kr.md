@@ -3,12 +3,14 @@ doc_id: "NET-SECU-001"
 doc_title: "network_system을 위한 TLS/SSL 설정 가이드"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "network_system"
 category: "SECU"
 ---
 
 # network_system을 위한 TLS/SSL 설정 가이드
+
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](../MIGRATION.md), [SOUP.md](../SOUP.md), and [v1.0.0 Design & Verification Suite](../design/plan/charter/scope.md).
 
 > **SSOT**: This document is the single source of truth for **network_system을 위한 TLS/SSL 설정 가이드**.
 

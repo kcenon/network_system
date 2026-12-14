@@ -3,7 +3,7 @@ doc_id: "NET-PROJ-006"
 doc_title: "Contributing to Network System"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "network_system"
 category: "PROJ"
 ---
@@ -11,6 +11,8 @@ category: "PROJ"
 > **Note**: The canonical version of this document is at the [project root](../../CONTRIBUTING.md). This copy is kept for reference.
 
 # Contributing to Network System
+
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](../MIGRATION.md), [SOUP.md](../SOUP.md), and [v1.0.0 Design & Verification Suite](../design/plan/charter/scope.md).
 
 > **SSOT**: This document is the single source of truth for **Contributing to Network System**.
 
