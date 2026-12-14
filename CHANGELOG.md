@@ -9,28 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- Zero-downtime TLS certificate rotation (`tls_context_store`, `reload_tls` API, concurrency/restart persistence tests, and reload/restart TOCTOU closure) ([#1219](https://github.com/kcenon/network_system/pull/1219), [#1221](https://github.com/kcenon/network_system/pull/1221), [#1223](https://github.com/kcenon/network_system/pull/1223))
-- Connection storm, backpressure, and timeout resilience test suite (`make test-resilience`) ([#1218](https://github.com/kcenon/network_system/pull/1218))
-- HTTP/1.1 request fuzzer and libFuzzer + ASan/UBSan CI workflow ([#1217](https://github.com/kcenon/network_system/pull/1217))
-- Reusable diagnostic soak CI, 24h continuous single-process soak mode (`--soak-continuous`), and blocking scheduled soak enforcement ([#1220](https://github.com/kcenon/network_system/pull/1220), [#1222](https://github.com/kcenon/network_system/pull/1222))
-- Strict v1.0.0 load test workflow and interleaved A/B performance regression hard-gate ([#1216](https://github.com/kcenon/network_system/pull/1216), [#1223](https://github.com/kcenon/network_system/pull/1223))
-
-### Security
-- Enforce SHA256 verification on OpenSSL CI cache (`v2` cache key) and pin `trivy-action` revisions ([#1223](https://github.com/kcenon/network_system/pull/1223), [#1224](https://github.com/kcenon/network_system/pull/1224))
-
-### Changed
-- Synchronize ecosystem documentation (`docs/ECOSYSTEM.md`, `README.md`, `README.kr.md`), IEC 62304 `docs/SOUP.md`, and `CONTRIBUTING.md` with Zero-Asio v1.0.0 and the 14-repository hierarchy ([#1225](https://github.com/kcenon/network_system/pull/1225))
-
-## [1.0.0] - 2026-12-10 (Staged — tag pending #1165)
+## [1.0.0] - 2026-12-15
 
 ### Changed (Breaking — Zero-Asio Generation 2)
 - **Removed Standalone Asio & zlib dependencies**: Replaced `asio::io_context` with native OS multiplexing backends (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+), a 5-phase `event_loop`, `execution_env`, and `system_resolver`.
 - **Raised Minimum Requirements**: OpenSSL 3.5 LTS or 4.x (for TLS builds; `KCENON_NETWORK_ENABLE_TLS=OFF` supports No-TLS builds), Windows 10/11+ (`_WIN32_WINNT=0x0A00`), CMake 3.24+, C++20.
 - **Removed Legacy APIs**: Asio socket constructors, `network_system::initialize/shutdown`, global `namespace network_system`, and plaintext HTTP/2 (`h2c`, excluded by security policy `REQ-SEC-02`/`ADR-028`).
 - **Behavior Hardening**: Non-blocking `send()` returns an immediate error on saturation; `use_ssl=true` never silently falls back to plaintext.
+- **Documentation & Governance Alignment**: Synchronize `docs/ECOSYSTEM.md`, `README.md`, `README.kr.md`, IEC 62304 `docs/SOUP.md`, `docs/BENCHMARKS.md`, and `CONTRIBUTING.md` with Zero-Asio v1.0.0 and the 14-repository hierarchy ([#1225](https://github.com/kcenon/network_system/pull/1225), [#1226](https://github.com/kcenon/network_system/pull/1226)).
+
+### Security
+- Enforce SHA256 verification on OpenSSL CI cache (`v2` cache key) and pin `trivy-action` revisions ([#1223](https://github.com/kcenon/network_system/pull/1223), [#1224](https://github.com/kcenon/network_system/pull/1224)).
 
 ### Added
+- **Coverage Baseline & Regression Floor**: Measured v1.0.0 `lcov` coverage on `ubuntu-24.04` is **78.1% line coverage** (`10,155 / 13,004` lines) and **82.6% function coverage** (`1,348 / 1,631` functions), enforced by a 75.0% no-backslide CI floor in `coverage.yml` ([#1165](https://github.com/kcenon/network_system/issues/1165)).
+- **Zero-Downtime TLS Certificate Rotation**: `tls_context_store`, `reload_tls` API, concurrency/restart persistence tests, and reload/restart TOCTOU closure ([#1219](https://github.com/kcenon/network_system/pull/1219), [#1221](https://github.com/kcenon/network_system/pull/1221), [#1223](https://github.com/kcenon/network_system/pull/1223)).
+- **Resilience, Fuzzing, Soak & A/B Performance Hard-Gates**: Connection storm/backpressure/timeout resilience suite (`make test-resilience`, [#1218](https://github.com/kcenon/network_system/pull/1218)), HTTP/1.1 libFuzzer + ASan/UBSan CI ([#1217](https://github.com/kcenon/network_system/pull/1217)), reusable diagnostic soak CI and 24h continuous single-process soak mode (`--soak-continuous`, [#1220](https://github.com/kcenon/network_system/pull/1220), [#1222](https://github.com/kcenon/network_system/pull/1222)), and strict v1.0.0 load test + interleaved A/B performance regression hard-gate ([#1216](https://github.com/kcenon/network_system/pull/1216), [#1223](https://github.com/kcenon/network_system/pull/1223)).
 - **53 Standalone Public Headers** (`include/kcenon/network/**`): Verified free of OS socket, OpenSSL, and Asio headers (`tools/check_standalone_headers.py`), with `KCENON_NETWORK_GENERATION == 2` guard and D5 legacy concrete-class compatibility adapters.
 - **Transport Security (OpenSSL 3.5 LTS / 4.x)**: Non-blocking BIO-pair TLS 1.2/1.3, mTLS client auth, ALPN negotiation, TLS 1.3 session resumption, CRL revocation verification (`crl_check`, `crl_check_all`), and server/client OCSP stapling (`ocsp_staple_required`).
 - **Full Protocol Suite (Zero New Third-Party Dependencies)**:
@@ -146,7 +140,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v2.0.0] - 2026-01-18
+### Pre-vcpkg v2.0.0 (2026-01-18)
 
 ### Added
 - Unified architecture with Type Erasure infrastructure for `session_manager` (#525, #526)
@@ -200,7 +194,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.5.0] - 2026-01-01
+### Pre-vcpkg v1.5.0 (2026-01-01)
 
 ### Added
 - CRTP base classes for messaging clients and servers (#386)
@@ -235,7 +229,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.4.0] - 2025-12-21
+### Pre-vcpkg v1.4.0 (2025-12-21)
 
 ### Added
 - TCP receive dispatch benchmark comparing `std::span` vs `std::vector` (#325)
@@ -258,7 +252,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.3.0] - 2025-12-09
+### Pre-vcpkg v1.3.0 (2025-12-09)
 
 ### Added
 - C++20 Concepts integration from updated common_system (#295)
@@ -282,7 +276,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.2.0] - 2025-12-04
+### Pre-vcpkg v1.2.0 (2025-12-04)
 
 ### Added
 - QUIC protocol implementation (RFC 9000, RFC 9001, RFC 9002):
@@ -306,7 +300,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.1.0] - 2025-11-30
+### Pre-vcpkg v1.1.0 (2025-11-30)
 
 ### Added
 - HTTP/2 client support with TLS 1.3 and ALPN (#109)
@@ -332,7 +326,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.0.0] - 2025-11-25
+### Pre-vcpkg v1.0.0 (2025-11-25)
 
 ### Added
 - HTTP/2 protocol foundation: frame layer and HPACK compression (#98)
@@ -356,7 +350,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.8.0] - 2025-11-14
+### Pre-vcpkg v0.8.0 (2025-11-14)
 
 ### Added
 - HTTP Cookie and Multipart/form-data support (#83)
@@ -377,7 +371,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.7.0] - 2025-11-01
+### Pre-vcpkg v0.7.0 (2025-11-01)
 
 ### Added
 - HTTP/1.1 server and client implementation (#70)
@@ -400,7 +394,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.6.0] - 2025-10-26
+### Pre-vcpkg v0.6.0 (2025-10-26)
 
 ### Added
 - WebSocket protocol implementation (RFC 6455):
@@ -425,7 +419,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.5.0] - 2025-10-24
+### Pre-vcpkg v0.5.0 (2025-10-24)
 
 ### Added
 - UDP protocol support:
@@ -445,7 +439,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.4.0] - 2025-10-17
+### Pre-vcpkg v0.4.0 (2025-10-17)
 
 ### Added
 - Session timeout mechanism for idle connection management (#44)
@@ -468,7 +462,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.3.0] - 2025-10-07
+### Pre-vcpkg v0.3.0 (2025-10-07)
 
 ### Added
 - Comprehensive performance benchmarking infrastructure (#23)
@@ -492,7 +486,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.2.0] - 2025-09-28
+### Pre-vcpkg v0.2.0 (2025-09-28)
 
 ### Added
 - common_system integration adapter (#10)
@@ -511,7 +505,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.1.0] - 2025-09-20
+### Pre-vcpkg v0.1.0 (2025-09-20)
 
 ### Added
 - **Core Infrastructure**
@@ -539,7 +533,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v0.0.1] - 2025-07-28
+### Pre-vcpkg v0.0.1 (2025-07-28)
 
 ### Added
 - Initial extraction of network_system as independent component from messaging_system
@@ -563,20 +557,5 @@ This changelog follows the [Keep a Changelog 1.1.0](https://keepachangelog.com/e
 
 For migration assistance, please refer to the migration guides in the `docs/migration/` directory.
 
-[Unreleased]: https://github.com/kcenon/network_system/compare/v2.0.0...HEAD
-[v1.0.0]: https://github.com/kcenon/network_system/releases/tag/v1.0.0
-[v2.0.0]: https://github.com/kcenon/network_system/compare/v1.5.0...v2.0.0
-[v1.5.0]: https://github.com/kcenon/network_system/compare/v1.4.0...v1.5.0
-[v1.4.0]: https://github.com/kcenon/network_system/compare/v1.3.0...v1.4.0
-[v1.3.0]: https://github.com/kcenon/network_system/compare/v1.2.0...v1.3.0
-[v1.2.0]: https://github.com/kcenon/network_system/compare/v1.1.0...v1.2.0
-[v1.1.0]: https://github.com/kcenon/network_system/compare/v1.0.0...v1.1.0
-[v0.8.0]: https://github.com/kcenon/network_system/compare/v0.7.0...v0.8.0
-[v0.7.0]: https://github.com/kcenon/network_system/compare/v0.6.0...v0.7.0
-[v0.6.0]: https://github.com/kcenon/network_system/compare/v0.5.0...v0.6.0
-[v0.5.0]: https://github.com/kcenon/network_system/compare/v0.4.0...v0.5.0
-[v0.4.0]: https://github.com/kcenon/network_system/compare/v0.3.0...v0.4.0
-[v0.3.0]: https://github.com/kcenon/network_system/compare/v0.2.0...v0.3.0
-[v0.2.0]: https://github.com/kcenon/network_system/compare/v0.1.0...v0.2.0
-[v0.1.0]: https://github.com/kcenon/network_system/compare/v0.0.1...v0.1.0
-[v0.0.1]: https://github.com/kcenon/network_system/releases/tag/v0.0.1
+[Unreleased]: https://github.com/kcenon/network_system/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/kcenon/network_system/compare/v0.1.1...v1.0.0
