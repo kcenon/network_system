@@ -51,11 +51,23 @@ jobs:
         env:
           LD_LIBRARY_PATH: /opt/openssl-3.5/lib
         run: ctest --test-dir build-cov --output-on-failure --timeout 45
-      - name: Generate Coverage Report
+      - name: Generate Coverage Report & Enforce Regression Floor
         run: |
           lcov --capture --directory build-cov --output-file coverage.info --ignore-errors mismatch,inconsistent,negative,gcov
           lcov --remove coverage.info '/usr/*' '*/tests/*' --output-file coverage.filtered.info --ignore-errors unused,mismatch,inconsistent,negative
-          lcov --summary coverage.filtered.info
+          lcov --summary coverage.filtered.info | tee coverage.summary.txt
+          python3 -c '
+          import re, sys
+          text = open("coverage.summary.txt").read()
+          m = re.search(r"lines\.+:\s*([0-9.]+)%", text)
+          if not m:
+              sys.exit("ERROR: could not parse lcov line coverage percentage")
+          pct = float(m.group(1))
+          floor = 75.0
+          print(f"Measured line coverage: {pct:.1f}% (regression floor: {floor:.1f}%)")
+          if pct < floor:
+              sys.exit(f"ERROR: line coverage {pct:.1f}% fell below {floor:.1f}% regression floor (#1165)")
+          '
       - name: Upload to Codecov
         uses: codecov/codecov-action@v7
         with:
