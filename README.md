@@ -68,6 +68,7 @@ vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 
 ## Documentation
 
+- [Ecosystem Integration](docs/ECOSYSTEM.md) and [kcenon Ecosystem Overview](https://github.com/kcenon/common_system/blob/main/docs/ECOSYSTEM_OVERVIEW.md)
 - [Migration Guide (`0.1.x` Asio → `1.0.0` Zero-Asio)](docs/MIGRATION.md)
 - [Changelog](CHANGELOG.md)
 - [Versioning Policy](VERSIONING.md)
