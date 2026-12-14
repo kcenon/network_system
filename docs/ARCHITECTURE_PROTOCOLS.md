@@ -3,12 +3,14 @@ doc_id: "NET-ARCH-002b"
 doc_title: "Network System Architecture - Protocols"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "network_system"
 category: "ARCH"
 ---
 
 # Network System Architecture - Protocols
+
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](./MIGRATION.md), [SOUP.md](./SOUP.md), and [v1.0.0 Design & Verification Suite](./design/plan/charter/scope.md).
 
 > **SSOT**: This document is part of the Network System Architecture. See also [Architecture - Overview](ARCHITECTURE_OVERVIEW.md) and the [Architecture Index](ARCHITECTURE.md).
 

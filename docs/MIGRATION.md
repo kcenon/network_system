@@ -42,7 +42,7 @@ cmake -S . -B build/no-tls -DKCENON_NETWORK_ENABLE_TLS=OFF
 
 ## 2. Header & Namespace Mapping
 
-All 50 public headers are standalone-compilable and contain **zero** OS socket,
+All 53 public headers are standalone-compilable and contain **zero** OS socket,
 OpenSSL, or Asio headers (`REQ-API-04`, `TST-BLD-02`).
 
 | Legacy v1 Component | v2 Public Header | Notes |

@@ -1,8 +1,8 @@
 ---
 doc_id: "NET-GUID-005"
 doc_title: "Network System 문서"
-doc_version: "1.0.0"
-doc_date: "2026-04-04"
+doc_version: "2.0.0"
+doc_date: "2026-12-14"
 doc_status: "Released"
 project: "network_system"
 category: "GUID"
@@ -14,9 +14,11 @@ category: "GUID"
 
 > **Language:** [English](README.md) | **한국어**
 
-**버전:** 2.0
-**최종 업데이트:** 2025-11-28
-**상태:** 포괄적
+**버전:** 1.0.0 (Zero-Asio Generation 2)
+**최종 업데이트:** 2026-12-14
+**상태:** Active
+
+> **안내 (Zero-Asio v1.0.0):** 최신 v1.0.0 문서는 [README.kr.md](../README.kr.md), [ECOSYSTEM.md](ECOSYSTEM.md), [MIGRATION.md](MIGRATION.md), [SOUP.md](SOUP.md), [CHANGELOG.md](../CHANGELOG.md), [설계·검증 문서](design/plan/charter/scope.md)를 참고하세요. 아래 레거시 v0.x Asio 문서는 `Deprecated`로 표시되어 있습니다.
 
 network_system 문서에 오신 것을 환영합니다! 이것은 분산 시스템과 메시징 애플리케이션을 위한 재사용 가능한 전송 프리미티브를 제공하는 고성능 C++20 비동기 네트워크 라이브러리입니다.
 

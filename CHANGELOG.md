@@ -1,15 +1,28 @@
 # Changelog
 
-> **Note**: [`docs/CHANGELOG.md`](docs/CHANGELOG.md) is the canonical SSOT for the changelog.
-> This root-level file is retained for tool compatibility (GitHub release notes, package managers).
-> When updating, add entries to both files. <!-- TODO: consolidate into a single source -->
+> **SSOT**: This root `CHANGELOG.md` is the single source of truth for `network_system` release history.
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-12-10
+## [Unreleased]
+
+### Added
+- Zero-downtime TLS certificate rotation (`tls_context_store`, `reload_tls` API, concurrency/restart persistence tests, and reload/restart TOCTOU closure) ([#1219](https://github.com/kcenon/network_system/pull/1219), [#1221](https://github.com/kcenon/network_system/pull/1221), [#1223](https://github.com/kcenon/network_system/pull/1223))
+- Connection storm, backpressure, and timeout resilience test suite (`make test-resilience`) ([#1218](https://github.com/kcenon/network_system/pull/1218))
+- HTTP/1.1 request fuzzer and libFuzzer + ASan/UBSan CI workflow ([#1217](https://github.com/kcenon/network_system/pull/1217))
+- Reusable diagnostic soak CI, 24h continuous single-process soak mode (`--soak-continuous`), and blocking scheduled soak enforcement ([#1220](https://github.com/kcenon/network_system/pull/1220), [#1222](https://github.com/kcenon/network_system/pull/1222))
+- Strict v1.0.0 load test workflow and interleaved A/B performance regression hard-gate ([#1216](https://github.com/kcenon/network_system/pull/1216), [#1223](https://github.com/kcenon/network_system/pull/1223))
+
+### Security
+- Enforce SHA256 verification on OpenSSL CI cache (`v2` cache key) and pin `trivy-action` revisions ([#1223](https://github.com/kcenon/network_system/pull/1223), [#1224](https://github.com/kcenon/network_system/pull/1224))
+
+### Changed
+- Synchronize ecosystem documentation (`docs/ECOSYSTEM.md`, `README.md`, `README.kr.md`), IEC 62304 `docs/SOUP.md`, and `CONTRIBUTING.md` with Zero-Asio v1.0.0 and the 14-repository hierarchy ([#1225](https://github.com/kcenon/network_system/pull/1225))
+
+## [1.0.0] - 2026-12-10 (Staged — tag pending #1165)
 
 ### Changed (Breaking — Zero-Asio Generation 2)
 - **Removed Standalone Asio & zlib dependencies**: Replaced `asio::io_context` with native OS multiplexing backends (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+), a 5-phase `event_loop`, `execution_env`, and `system_resolver`.
@@ -18,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Behavior Hardening**: Non-blocking `send()` returns an immediate error on saturation; `use_ssl=true` never silently falls back to plaintext.
 
 ### Added
-- **50 Standalone Public Headers** (`include/kcenon/network/**`): Verified free of OS socket, OpenSSL, and Asio headers (`tools/check_standalone_headers.py`), with `KCENON_NETWORK_GENERATION == 2` guard and D5 legacy concrete-class compatibility adapters.
+- **53 Standalone Public Headers** (`include/kcenon/network/**`): Verified free of OS socket, OpenSSL, and Asio headers (`tools/check_standalone_headers.py`), with `KCENON_NETWORK_GENERATION == 2` guard and D5 legacy concrete-class compatibility adapters.
 - **Transport Security (OpenSSL 3.5 LTS / 4.x)**: Non-blocking BIO-pair TLS 1.2/1.3, mTLS client auth, ALPN negotiation, TLS 1.3 session resumption, CRL revocation verification (`crl_check`, `crl_check_all`), and server/client OCSP stapling (`ocsp_staple_required`).
 - **Full Protocol Suite (Zero New Third-Party Dependencies)**:
   - TCP (`tcp_facade`, `core::messaging_server`, `core::messaging_client`, `core::secure_messaging_client`, `core::connection_pool`).
@@ -34,7 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - CMake `find_package(network_system 1.0.0 CONFIG REQUIRED)` exporting `kcenon::network_all`, modular `kcenon::network_*` targets, and compatibility aliases (`network_system::network_system`, `NetworkSystem::network-all`), plus `network_system.pc` and `vcpkg-ports/kcenon-network-system/`.
   - 10 runnable protocol examples (`examples/`), deterministic ASan+UBSan fuzz corpus runner (`tests/fuzz/`), protocol benchmark suite (`tests/bench/`), coverage preset (`KCENON_NETWORK_ENABLE_COVERAGE`), and complete design/verification documentation under `docs/design/`.
 
-## [Unreleased]
+## [0.1.1-history] - Pre-Zero-Asio Stabilization Archive
+
+### Pre-Zero-Asio Stabilization History (v0.1.x, Superseded by 1.0.0)
 
 ### Added
 
@@ -100,7 +115,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 
 ---
 
-## [v1.0.0] - Pending (candidate)
+### Pre-Zero-Asio v1.0 Candidate Freeze Notes (Superseded by 1.0.0)
 
 > **Status**: **v1.0 candidate — the v1.0.0 tag has NOT shipped.** The package
 > version is still `0.1.1` (see `CMakeLists.txt` and `vcpkg.json`). The public
@@ -120,6 +135,8 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 > v1.x patches without SemVer impact. See
 > [`docs/v1.0-api-surface.md`](docs/v1.0-api-surface.md) and the v1.0 freeze
 > policy in `CONTRIBUTING.md`.
+
+---
 
 ---
 

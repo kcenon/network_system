@@ -3,12 +3,14 @@ doc_id: "NET-GUID-012"
 doc_title: "UDP Reliability Layer Guide"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "network_system"
 category: "GUID"
 ---
 
 # UDP Reliability Layer Guide
+
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](../MIGRATION.md), [SOUP.md](../SOUP.md), and [v1.0.0 Design & Verification Suite](../design/plan/charter/scope.md).
 
 > **SSOT**: This document is the single source of truth for **UDP Reliability Layer Guide**.
 
