@@ -68,6 +68,7 @@ vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 
 ## 문서
 
+- [생태계 통합 (Ecosystem Integration)](docs/ECOSYSTEM.md) 및 [kcenon Ecosystem Overview](https://github.com/kcenon/common_system/blob/main/docs/ECOSYSTEM_OVERVIEW.md)
 - [마이그레이션 가이드 (`0.1.x` Asio → `1.0.0` Zero-Asio)](docs/MIGRATION.md)
 - [변경 이력 (CHANGELOG)](CHANGELOG.md)
 - [버전 정책 (VERSIONING)](VERSIONING.md)
