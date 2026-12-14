@@ -1,5 +1,7 @@
 # Getting Started with network_system
 
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](./MIGRATION.md), [SOUP.md](./SOUP.md), and [v1.0.0 Design & Verification Suite](./design/plan/charter/scope.md).
+
 A step-by-step guide to using `network_system` -- from installation through TCP,
 WebSocket, UDP, the facade API, TLS configuration, and connection pooling.
 

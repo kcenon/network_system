@@ -14,10 +14,10 @@ Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_s
 `network_system` v1.0.0 is an **Asio-free C++20 asynchronous networking library** built on native OS event multiplexing (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+) and OpenSSL 3.5 LTS / 4.x with **zero additional third-party dependencies**.
 
 Supported protocols:
-- **Transport**: TCP, TLS 1.2/1.3, mTLS (with CRL revocation & OCSP stapling), UDP, DTLS 1.2+ (stateless cookies + multi-peer demux), QUIC (OpenSSL 3.5+/4.x native, multi-stream, uni streams, key update, `RESET_STREAM`)
+- **Transport**: TCP, TLS 1.2/1.3, mTLS (with CRL revocation, OCSP stapling, and zero-downtime `reload_tls` certificate rotation), UDP, DTLS 1.2+ (stateless cookies + multi-peer demux), QUIC (OpenSSL 3.5+/4.x native, multi-stream, uni streams, key update, `RESET_STREAM`)
 - **Application**: HTTP/1.1 & HTTPS (chunked, keep-alive, RFC 9110 gzip), WebSocket & WSS (RFC 6455, subprotocols, RFC 7692 `permessage-deflate`), HTTP/2 over TLS (`h2`, HPACK, flow control, trailers, RFC 9218 priorities, RFC 8441 Extended CONNECT), gRPC (Unary/Streaming, gzip, interceptors, `Health`, `ServerReflection v1/v1alpha`, health-aware `round_robin`/`pick_first` LB), HTTP/3 (RFC 9114, QPACK static/dynamic, RFC 9218 `PRIORITY_UPDATE`, RFC 9220 Extended CONNECT)
 
-All **50 public headers** under `include/kcenon/network/**` are standalone-compilable and leak **zero** OS socket, OpenSSL, or Asio headers.
+All **53 public headers** under `include/kcenon/network/**` are standalone-compilable and leak **zero** OS socket, OpenSSL, or Asio headers.
 
 ## Requirements
 
@@ -79,12 +79,14 @@ vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 
 ```bash
 make check-format      # clang-format check
-make check-headers     # 50/50 standalone header purity check
+make check-headers     # 53/53 standalone header purity check
 make check-ci          # failure-swallowing & banned API check
-make check-gates       # 4-way version consistency & zero-Asio/h2c policy gate
+make check-gates       # version consistency & zero-Asio/h2c policy gate
 make check-docs        # requirements/WBS/issues/traceability verification
-make test-fuzz         # ASan+UBSan protocol fuzz corpus runner
+make test-fuzz         # ASan+UBSan protocol fuzz corpus & libFuzzer runner
+make test-resilience   # connection storm, backpressure & timeout resilience suite
 make test-install      # downstream find_package + pkg-config integration test
+# Continuous CI also enforces 24h soak & interleaved A/B perf regression gates
 ```
 
 ## License

@@ -3,12 +3,14 @@ doc_id: "NET-INTR-001"
 doc_title: "Integration Guide"
 doc_version: "1.0.0"
 doc_date: "2026-04-04"
-doc_status: "Released"
+doc_status: "Deprecated"
 project: "network_system"
 category: "INTR"
 ---
 
 # 통합 가이드
+
+> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](./MIGRATION.md), [SOUP.md](./SOUP.md), and [v1.0.0 Design & Verification Suite](./design/plan/charter/scope.md).
 
 > **SSOT**: 이 문서는 **통합 가이드** (한국어 번역)의 단일 진실 공급원입니다. 영문 SSOT는 [INTEGRATION.md](INTEGRATION.md)를 참조하십시오.
 
