@@ -80,13 +80,13 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             ITERS="2"
           fi
-          mkdir -p load_results
+          mkdir -p "${GITHUB_WORKSPACE}/load_results"
           ctest --test-dir build \
             -R "^(alloc_and_soak|test_resilience|test_transport_layer|test_facade_e2e|test_parity_1to1|test_protocols_v2)$" \
             --repeat until-fail:${ITERS} \
             --output-on-failure \
             --timeout 120 \
-            --output-junit load_results/junit-${{ matrix.profile }}.xml
+            --output-junit "${GITHUB_WORKSPACE}/load_results/junit-${{ matrix.profile }}.xml"
 
       - name: Write step summary
         if: always()
