@@ -37,7 +37,7 @@ jobs:
             archive_ext: zip
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Configure CMake (Zero-Asio Standalone Release)
         run: |
@@ -94,7 +94,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Download All Artifacts
         uses: actions/download-artifact@v8
@@ -128,7 +128,7 @@ jobs:
           } > release-notes.md
 
       - name: Create Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.inputs.version || github.ref_name }}
           name: "network_system ${{ github.event.inputs.version || github.ref_name }}"
@@ -149,7 +149,7 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Doxygen
         run: |
