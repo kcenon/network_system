@@ -18,7 +18,7 @@ Repository guidance for AI coding agents working on `kcenon_network` (`KCENON_NE
 4. **Security policy (`REQ-SEC-02`, `ADR-028`)**: Plaintext HTTP/2 (`h2c`) is intentionally excluded; HTTP/2 and gRPC require TLS with ALPN `"h2"`.
 5. **4-way version consistency (`TST-BLD-14`)**: `CMakeLists.txt`, `include/kcenon/network/version.h`, `vcpkg.json`, and `CHANGELOG.md` must match.
 6. **English documentation**: Keep `docs/`, `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `VERSIONING.md` strictly in English.
-7. **Formatting & license**: Follow `.clang-format` (Google-based, 4-space indent, 100-column limit) and include the BSD 3-Clause header on all C++ files.
+7. **Formatting & license**: Follow `.clang-format` (Google-based, 4-space indent, 100-column limit) and include the Apache-2.0 WITH LLVM-exception header on all C++ files.
 
 ## Common Commands
 

@@ -50,7 +50,7 @@ network_system/
 ├── 📄 CMakeLists.txt              # Root build configuration
 ├── 📄 .clang-format               # Code formatting rules
 ├── 📄 .gitignore                  # Git ignore rules
-├── 📄 LICENSE                     # BSD 3-Clause License
+├── 📄 LICENSE                     # Apache-2.0 WITH LLVM-exception
 ├── 📄 README.md                   # Main documentation
 ├── 📄 README.kr.md                # Korean documentation
 └── 📄 BASELINE.md                 # Performance baseline
@@ -652,7 +652,7 @@ cmake/
 
 **Example**:
 ```cpp
-// BSD 3-Clause License
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // ...
 
 #pragma once
