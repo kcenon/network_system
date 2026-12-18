@@ -4,7 +4,7 @@
   "port-version": 0,
   "description": "Zero-Asio C++20 asynchronous networking library (TCP/TLS/UDP/HTTP/WS/HTTP2/gRPC/QUIC/HTTP3/DTLS)",
   "homepage": "https://github.com/kcenon/network_system",
-  "license": "BSD-3-Clause",
+  "license": "Apache-2.0 WITH LLVM-exception",
   "supports": "!(uwp | xbox | (arm & windows))",
   "dependencies": [
     "kcenon-common-system",
