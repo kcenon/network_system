@@ -314,7 +314,7 @@ jobs:
         print("### Dependencies")
         for dependency_name in dependency_names:
             if dependency_name.startswith("kcenon-"):
-                license_name = "BSD-3-Clause"
+                license_name = "Apache-2.0 WITH LLVM-exception"
             else:
                 license_name = known_licenses.get(dependency_name, "UNKNOWN")
             print(f"- {dependency_name}: {license_name}")

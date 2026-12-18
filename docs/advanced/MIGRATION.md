@@ -1548,7 +1548,7 @@ If you encounter any problems during migration:
 - **Version**: 0.1.0.0
 - **Last Updated**: 2025-10-22
 - **Maintainer**: kcenon@naver.com
-- **License**: BSD-3-Clause
+- **License**: Apache-2.0 WITH LLVM-exception
 - **Repository**: https://github.com/kcenon/network_system
 
 ---

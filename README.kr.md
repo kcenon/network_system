@@ -91,4 +91,4 @@ make test-install      # 하위 find_package + pkg-config 통합 테스트
 
 ## 라이선스
 
-BSD 3-Clause License. [LICENSE](LICENSE) 및 [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY)를 참고하세요.
+Apache-2.0 WITH LLVM-exception. [LICENSE](LICENSE) 및 [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY)를 참고하세요.

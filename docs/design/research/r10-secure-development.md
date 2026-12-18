@@ -4,7 +4,7 @@ Document ID R10 / Claim ID `[R10-Cxx]` / Verified Date 2026-12-06 / Conventions:
 
 ## 1. Scope and Baseline
 
-- Target: Security controls and supporting evidence documentation across the entire development and release lifecycle of a C++20 asynchronous network library (written from scratch without asio, BSD-3-Clause). Downstream consumers include a medical imaging system (PACS).
+- Target: Security controls and supporting evidence documentation across the entire development and release lifecycle of a C++20 asynchronous network library (written from scratch without asio, Apache-2.0 WITH LLVM-exception). Downstream consumers include a medical imaging system (PACS).
 - Baseline date: 2026-12-06. Editions and enforcement schedules are the values verified on the web as of this date.
 - Investigated: Questions 1–10 (compiler/linker hardening, vulnerability classification and coding standards, public memory-safety guidance, supply chain security, vulnerability disclosure/response, threat modeling, medical device requirements, regulatory timelines, FIPS, and security reviews/audits).
 - Out of scope: Design decisions (`plan/requirements/` and onward), TLS/protocol-level security (covered by R7 and R8), testing strategy (covered by R9), and local code analysis (this document does not use local repositories as evidence).
