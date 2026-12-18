@@ -52,7 +52,7 @@ network_system/
 ├── 📄 CMakeLists.txt              # 루트 빌드 설정
 ├── 📄 .clang-format               # 코드 포매팅 규칙
 ├── 📄 .gitignore                  # Git ignore 규칙
-├── 📄 LICENSE                     # BSD 3-Clause 라이선스
+├── 📄 LICENSE                     # Apache-2.0 WITH LLVM-exception 라이선스
 ├── 📄 README.md                   # 메인 문서
 ├── 📄 README.kr.md                # 한국어 문서
 └── 📄 BASELINE.md                 # 성능 기준선
@@ -606,7 +606,7 @@ cmake/
 
 **예시**:
 ```cpp
-// BSD 3-Clause License
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // ...
 
 #pragma once

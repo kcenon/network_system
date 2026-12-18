@@ -91,4 +91,4 @@ make test-install      # downstream find_package + pkg-config integration test
 
 ## License
 
-BSD 3-Clause License. See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY).
+Apache-2.0 WITH LLVM-exception. See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY).

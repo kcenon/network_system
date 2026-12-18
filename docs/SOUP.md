@@ -51,8 +51,8 @@ These are first-party kcenon ecosystem components (not third-party SOUP), requir
 
 | Name | Maintainer | Manifest Package | License | Usage |
 |------|-----------|------------------|---------|-------|
-| [common_system](https://github.com/kcenon/common_system) | kcenon | `kcenon-common-system` | BSD-3-Clause | `Result<T>` error handling, shared interfaces |
-| [thread_system](https://github.com/kcenon/thread_system) | kcenon | `kcenon-thread-system` | BSD-3-Clause | Thread pool and execution backend |
+| [common_system](https://github.com/kcenon/common_system) | kcenon | `kcenon-common-system` | Apache-2.0 WITH LLVM-exception | `Result<T>` error handling, shared interfaces |
+| [thread_system](https://github.com/kcenon/thread_system) | kcenon | `kcenon-thread-system` | Apache-2.0 WITH LLVM-exception | Thread pool and execution backend |
 
 ---
 
@@ -115,7 +115,7 @@ When updating any SOUP dependency:
 | License | Count | Scope | Copyleft | Obligation |
 |---------|-------|-------|----------|------------|
 | Apache-2.0 | 1 | Optional runtime SOUP (OpenSSL) | No | Include license + NOTICE file |
-| BSD-3-Clause | 2 | Internal ecosystem dependencies (`common_system`, `thread_system`) | No | Include copyright + no-endorsement clause |
+| Apache-2.0 WITH LLVM-exception | 2 | Internal ecosystem dependencies (`common_system`, `thread_system`) | No | Include license + NOTICE + copyright notice (LLVM exception) |
 
 > **No LGPL or copyleft dependencies** in `network_system`. All runtime and optional dependencies
-> are permissive and BSD-3-Clause compatible.
+> are permissive and Apache-2.0 WITH LLVM-exception compatible.
