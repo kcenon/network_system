@@ -460,7 +460,7 @@ create_vcpkg_config() {
     "name": "network-system",
     "version-string": "2.0.0",
     "description": "High-performance modular network system separated from messaging_system",
-    "license": "BSD-3-Clause",
+    "license": "Apache-2.0 WITH LLVM-exception",
     "dependencies": [
         "asio",
         "fmt"
