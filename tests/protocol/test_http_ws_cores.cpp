@@ -189,10 +189,140 @@ static void test_websocket_rfc6455_core() {
     assert(r_rsv.is_err() && r_rsv.error().code == error_code::protocol_violation);
 }
 
+static void test_http1_cursor_and_cap_regression() {
+    // 1. Partial headers -> buffered path -> fixed body across feeds -> reset for next request
+    http_limits lim{};
+    lim.max_header_bytes = 64;
+    lim.max_body_bytes = 128;
+
+    http1_request_parser req_p(lim);
+    const std::string part1 = "POST /submit HTTP/1.1\r\nHost: a\r\n";
+    auto r1 = req_p.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(part1.data()), part1.size()));
+    assert(r1.is_ok() && !r1.value());
+
+    const std::string part2 = "Content-Length: 10\r\n\r\nhello";
+    auto r2 = req_p.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(part2.data()), part2.size()));
+    assert(r2.is_ok() && !r2.value());
+
+    const std::string part3 = "world";
+    auto r3 = req_p.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(part3.data()), part3.size()));
+    assert(r3.is_ok() && r3.value());
+    assert(req_p.request().method == "POST");
+    assert(std::string(req_p.request().body.begin(), req_p.request().body.end()) == "helloworld");
+
+    // Verify reset() + single-shot zero-copy feed succeeds
+    req_p.reset();
+    const std::string chunked_req =
+        "POST /chunk HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n";
+    auto rc = req_p.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(chunked_req.data()), chunked_req.size()));
+    assert(rc.is_ok() && rc.value());
+    assert(std::string(req_p.request().body.begin(), req_p.request().body.end()) == "hello");
+
+    // 2. Zero-copy response path with multi-chunk body coalesced in one buffer
+    http1_response_parser resp_p(lim);
+    const std::string resp_raw =
+        "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nhi\r\n4\r\npong\r\n0\r\n\r\n";
+    auto rr = resp_p.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(resp_raw.data()), resp_raw.size()));
+    assert(rr.is_ok() && rr.value());
+    assert(std::string(resp_p.response().body.begin(), resp_p.response().body.end()) == "hipong");
+
+    // 3. Unread header cap enforcement
+    http1_request_parser cap_p(lim);
+    const std::string partial_hdr = "GET /ok HTTP/1.1\r\nHost: localhost\r\n";
+    assert(cap_p
+               .feed(std::span<const std::uint8_t>(
+                   reinterpret_cast<const std::uint8_t*>(partial_hdr.data()), partial_hdr.size()))
+               .is_ok());
+    const std::string overflow_hdr(40, 'X');
+    auto cap_err = cap_p.feed(std::span<const std::uint8_t>(
+        reinterpret_cast<const std::uint8_t*>(overflow_hdr.data()), overflow_hdr.size()));
+    assert(cap_err.is_err() && cap_err.error().code == error_code::protocol_violation);
+}
+
+static void test_ws_masking_alignments_and_coalesced_frames() {
+    std::vector<std::size_t> lengths;
+    for (std::size_t n = 0; n <= 23; ++n) {
+        lengths.push_back(n);
+    }
+    lengths.push_back(125);
+    lengths.push_back(126);
+    lengths.push_back(127);
+    lengths.push_back(1029);
+
+    // Coalesce masked frames starting at unaligned wire offset (index 1)
+    std::vector<std::uint8_t> coalesced(1, 0x00);
+    std::vector<std::vector<std::uint8_t>> expected_payloads;
+    for (std::size_t len : lengths) {
+        std::vector<std::uint8_t> payload(len);
+        for (std::size_t i = 0; i < len; ++i) {
+            payload[i] = static_cast<std::uint8_t>((len + i * 7U) & 0xFFU);
+        }
+        auto wire =
+            encode_ws_frame_view(true, ws_opcode::binary, false, payload, /*mask=*/true);
+        assert(wire.is_ok());
+        coalesced.insert(coalesced.end(), wire.value().begin(), wire.value().end());
+        expected_payloads.push_back(std::move(payload));
+    }
+
+    // Decode all coalesced frames via unaligned single-span feed (zero-copy fast path)
+    ws_frame_decoder fast_dec(/*expect_masked=*/true);
+    auto fast_res = fast_dec.feed(std::span<const std::uint8_t>(coalesced.data() + 1,
+                                                                coalesced.size() - 1));
+    assert(fast_res.is_ok() && fast_res.value().size() == lengths.size());
+    for (std::size_t i = 0; i < lengths.size(); ++i) {
+        assert(fast_res.value()[i].payload == expected_payloads[i]);
+    }
+
+    // Decode split chunks (including odd splits mid-mask-key and mid-payload)
+    ws_frame_decoder split_dec(/*expect_masked=*/true);
+    std::vector<ws_frame> split_out;
+    std::size_t offset = 1;
+    std::size_t step = 3;
+    while (offset < coalesced.size()) {
+        const std::size_t n = std::min(step, coalesced.size() - offset);
+        auto r = split_dec.feed(std::span<const std::uint8_t>(coalesced.data() + offset, n));
+        assert(r.is_ok());
+        for (auto& f : r.value()) {
+            split_out.push_back(std::move(f));
+        }
+        offset += n;
+        step = (step % 19U) + 1U;
+    }
+    assert(split_out.size() == lengths.size());
+    for (std::size_t i = 0; i < lengths.size(); ++i) {
+        assert(split_out[i].payload == expected_payloads[i]);
+    }
+
+    // Unread frame cap enforcement after prior valid frames were consumed via cursor
+    ws_limits cap_lim{};
+    cap_lim.max_frame_payload = 128;
+    ws_frame_decoder capped_dec(/*expect_masked=*/false, cap_lim);
+    std::vector<std::uint8_t> small_payload(100, 0x41);
+    auto small_wire =
+        encode_ws_frame_view(true, ws_opcode::binary, false, small_payload, /*mask=*/false);
+    assert(small_wire.is_ok());
+    assert(capped_dec.feed(small_wire.value()).is_ok());
+    assert(capped_dec.feed(small_wire.value()).is_ok());  // >128 cumulative, <=128 per frame
+
+    std::vector<std::uint8_t> big_payload(200, 0x42);
+    auto big_wire =
+        encode_ws_frame_view(true, ws_opcode::binary, false, big_payload, /*mask=*/false);
+    assert(big_wire.is_ok());
+    auto cap_res = capped_dec.feed(big_wire.value());
+    assert(cap_res.is_err() && cap_res.error().code == error_code::protocol_violation);
+}
+
 int main() {
     test_http1_serializer_and_crlf_guard();
     test_http1_parser_fixed_chunked_and_smuggling();
     test_websocket_rfc6455_core();
+    test_http1_cursor_and_cap_regression();
+    test_ws_masking_alignments_and_coalesced_frames();
     std::cout << "PASS test_http_ws_cores: HTTP/1.1 (fixed, chunked, CRLF/smuggling defense) & "
                  "WebSocket RFC 6455 (SHA-1 accept, masking, UTF-8, close/RSV rules)\n";
     return 0;

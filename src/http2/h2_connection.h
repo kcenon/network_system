@@ -127,12 +127,20 @@ private:
         http::http_response resp{};
         header_list_t trailers{};
         std::int64_t send_window{65535};
+        std::uint32_t recv_consumed{0};
         std::vector<std::uint8_t> pending_data{};
         std::size_t pending_offset{0};
         header_list_t pending_trailers{};
         bool pending_end_stream{false};
         bool erase_after_send{false};
         http::http_priority priority{};
+    };
+
+    struct active_stream_ref {
+        std::uint32_t sid{0};
+        std::uint8_t urgency{3};
+        bool incremental{false};
+        stream_state* st{nullptr};
     };
 
     void write_frame(h2_frame_type type, std::uint8_t flags, std::uint32_t stream_id,
@@ -156,6 +164,7 @@ private:
     bool peer_connect_protocol_enabled_{false};
     bool peer_no_rfc7540_priorities_{false};
     std::int64_t conn_send_window_{65535};
+    std::uint32_t conn_recv_consumed_{0};
     hpack_codec hpack_;
 
     bool preface_received_{false};
@@ -164,6 +173,7 @@ private:
     std::uint32_t next_stream_id_{1};
     std::uint32_t last_peer_stream_id_{0};
     std::uint32_t rst_stream_count_{0};
+    std::size_t pending_send_streams_count_{0};
 
     // CONTINUATION reassembly state
     bool awaiting_continuation_{false};
@@ -173,9 +183,12 @@ private:
     std::vector<std::uint8_t> cont_header_block_{};
 
     std::vector<std::uint8_t> rx_buf_{};
+    std::size_t rx_offset_{0};
     std::vector<std::uint8_t> tx_buf_{};
     std::unordered_map<std::uint32_t, stream_state> streams_{};
     std::unordered_map<std::uint32_t, http::http_priority> pending_priorities_{};
+    std::vector<active_stream_ref> active_streams_scratch_{};
+    std::vector<std::uint32_t> to_erase_scratch_{};
 
     request_callback_t on_request_{};
     response_callback_t on_response_{};

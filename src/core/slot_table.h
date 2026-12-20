@@ -63,7 +63,11 @@ public:
         if (!e.alive || e.generation != token.generation) {
             return false;
         }
-        pending_reclaim_.reserve(pending_reclaim_.size() + 1);
+        if (pending_reclaim_.size() == pending_reclaim_.capacity()) {
+            pending_reclaim_.reserve(pending_reclaim_.empty()
+                                         ? 16U
+                                         : (pending_reclaim_.capacity() * 2U));
+        }
         e.alive = false;
         e.generation = (e.generation == 0xFFFFFFFFU) ? 1U : (e.generation + 1U);
         pending_reclaim_.push_back({token.slot, std::move(e.value)});
@@ -73,6 +77,9 @@ public:
 
     // Called at phase 5 of the event loop to release owned shared_ptrs & recycle slots.
     std::size_t reclaim_deferred() {
+        if (pending_reclaim_.empty()) {
+            return 0;
+        }
         const std::size_t n = pending_reclaim_.size();
         for (auto& item : pending_reclaim_) {
             free_list_.push_back(item.first);

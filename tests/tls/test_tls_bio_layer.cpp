@@ -14,6 +14,7 @@
 #include <openssl/x509.h>
 #include <openssl/x509v3.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
@@ -486,10 +487,57 @@ static void test_tls_ocsp_stapling() {
     std::cout << "PASS TLS OCSP stapling (stapled accepted & captured, missing staple rejected)\n";
 }
 
+static void test_tls_large_multi_record_bio_roundtrip() {
+    auto [cert_pem, key_pem] = generate_ephemeral_cert_and_key();
+
+    tls_policy_config cfg{};
+    cfg.profile = tls_profile::messaging_tls13;
+    cfg.server_name = "localhost";
+
+    tls_bio_engine client;
+    tls_bio_engine server;
+    assert(server
+               .init(tls_role::server, transport_security::tls_strict(cfg), nullptr, cert_pem,
+                     key_pem, {})
+               .is_ok());
+    assert(client
+               .init(tls_role::client, transport_security::tls_strict(cfg), nullptr, {}, {},
+                     cert_pem)
+               .is_ok());
+    assert(drive_bio_handshake(client, server));
+
+    // Exceeds a single 16KB TLS record and 16KB BIO read chunk to exercise multi-record drain.
+    std::vector<std::uint8_t> large_plain(65659);
+    for (std::size_t i = 0; i < large_plain.size(); ++i) {
+        large_plain[i] = static_cast<std::uint8_t>((i * 131U + 17U) & 0xFFU);
+    }
+
+    auto ct_res = client.encrypt_plaintext(large_plain);
+    assert(ct_res.is_ok() && ct_res.value().size() > large_plain.size());
+
+    auto rx_res = server.feed_ciphertext(ct_res.value());
+    assert(rx_res.is_ok() && rx_res.value().plaintext_received == large_plain);
+
+    // Reverse direction delivered in fragmented chunks
+    auto srv_ct = server.encrypt_plaintext(large_plain);
+    assert(srv_ct.is_ok());
+    std::vector<std::uint8_t> assembled;
+    const auto& wire = srv_ct.value();
+    for (std::size_t off = 0; off < wire.size(); off += 1337) {
+        const std::size_t len = std::min<std::size_t>(1337, wire.size() - off);
+        auto chunk = client.feed_ciphertext(std::span<const std::uint8_t>(wire.data() + off, len));
+        assert(chunk.is_ok());
+        assembled.insert(assembled.end(), chunk.value().plaintext_received.begin(),
+                         chunk.value().plaintext_received.end());
+    }
+    assert(assembled == large_plain);
+}
+
 int main() {
     test_tls13_handshake_transfer_and_shutdown();
     test_security_policies_and_zeroization();
     test_tls_crl_revocation_check();
     test_tls_ocsp_stapling();
+    test_tls_large_multi_record_bio_roundtrip();
     return 0;
 }

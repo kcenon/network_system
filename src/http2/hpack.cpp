@@ -14,8 +14,8 @@ namespace kcenon::network::http2_internal {
 namespace {
 
 struct static_entry {
-    const char* name;
-    const char* value;
+    std::string_view name;
+    std::string_view value;
 };
 
 // Complete RFC 7541 Appendix A static table (indices 1..61)
@@ -126,10 +126,10 @@ bool decode_int(std::span<const std::uint8_t> in, std::size_t& pos, std::uint8_t
 
 void encode_string(std::vector<std::uint8_t>& out, std::string_view s) {
     if (!s.empty()) {
-        auto huff = huffman_encode(s);
-        if (huff.size() < s.size()) {
-            encode_int(out, huff.size(), 7, 0x80);
-            out.insert(out.end(), huff.begin(), huff.end());
+        const std::size_t huff_len = huffman_encoded_size(s);
+        if (huff_len < s.size()) {
+            encode_int(out, huff_len, 7, 0x80);
+            huffman_encode_into(out, s);
             return;
         }
     }
@@ -201,7 +201,8 @@ void hpack_codec::insert_dynamic(std::string name, std::string value) {
     current_table_bytes_ += sz;
 }
 
-bool hpack_codec::lookup(std::size_t index, std::string& name, std::string& value) const {
+bool hpack_codec::lookup_view(std::size_t index, std::string_view& name,
+                              std::string_view& value) const noexcept {
     if (index == 0)
         return false;
     if (index <= k_static_table.size()) {
@@ -214,6 +215,21 @@ bool hpack_codec::lookup(std::size_t index, std::string& name, std::string& valu
         return false;
     name = dynamic_table_[dyn_idx].name;
     value = dynamic_table_[dyn_idx].value;
+    return true;
+}
+
+bool hpack_codec::lookup_name(std::size_t index, std::string& name) const {
+    if (index == 0)
+        return false;
+    if (index <= k_static_table.size()) {
+        const auto sv = k_static_table[index - 1].name;
+        name.assign(sv.data(), sv.size());
+        return true;
+    }
+    const std::size_t dyn_idx = index - k_static_table.size() - 1;
+    if (dyn_idx >= dynamic_table_.size())
+        return false;
+    name = dynamic_table_[dyn_idx].name;
     return true;
 }
 
@@ -253,6 +269,7 @@ std::vector<std::uint8_t> hpack_codec::encode(const header_list_t& headers) {
 
 result<header_list_t> hpack_codec::decode(std::span<const std::uint8_t> block) {
     header_list_t out;
+    out.reserve(16);
     std::size_t pos = 0;
     std::size_t total_size = 0;
 
@@ -265,18 +282,18 @@ result<header_list_t> hpack_codec::decode(std::span<const std::uint8_t> block) {
                 return result<header_list_t>::err(error_code::protocol_violation,
                                                   "invalid HPACK indexed header");
             }
-            std::string name;
-            std::string value;
-            if (!lookup(static_cast<std::size_t>(idx), name, value)) {
+            std::string_view name_sv;
+            std::string_view val_sv;
+            if (!lookup_view(static_cast<std::size_t>(idx), name_sv, val_sv)) {
                 return result<header_list_t>::err(error_code::protocol_violation,
                                                   "HPACK index out of bounds");
             }
-            total_size += name.size() + value.size() + 32;
+            total_size += name_sv.size() + val_sv.size() + 32;
             if (total_size > max_header_list_bytes_) {
                 return result<header_list_t>::err(error_code::message_too_large,
                                                   "HPACK header list exceeds limit");
             }
-            out.emplace_back(std::move(name), std::move(value));
+            out.emplace_back(std::string(name_sv), std::string(val_sv));
         } else if ((first & 0xC0) == 0x40) {
             // Literal Header Field with Incremental Indexing (RFC 7541 section 6.2.1)
             std::uint64_t idx = 0;
@@ -285,9 +302,8 @@ result<header_list_t> hpack_codec::decode(std::span<const std::uint8_t> block) {
                                                   "invalid HPACK literal indexed header");
             }
             std::string name;
-            std::string dummy;
             if (idx > 0) {
-                if (!lookup(static_cast<std::size_t>(idx), name, dummy)) {
+                if (!lookup_name(static_cast<std::size_t>(idx), name)) {
                     return result<header_list_t>::err(error_code::protocol_violation,
                                                       "HPACK name index out of bounds");
                 }
@@ -323,9 +339,8 @@ result<header_list_t> hpack_codec::decode(std::span<const std::uint8_t> block) {
                                                   "invalid HPACK literal header");
             }
             std::string name;
-            std::string dummy;
             if (idx > 0) {
-                if (!lookup(static_cast<std::size_t>(idx), name, dummy)) {
+                if (!lookup_name(static_cast<std::size_t>(idx), name)) {
                     return result<header_list_t>::err(error_code::protocol_violation,
                                                       "HPACK name index out of bounds");
                 }

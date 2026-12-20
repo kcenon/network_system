@@ -11,9 +11,12 @@
 #include <atomic>
 #include <cassert>
 #include <chrono>
+#include <condition_variable>
 #include <iostream>
+#include <mutex>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "core/event_loop.h"
@@ -157,11 +160,151 @@ static void test_execution_env_lifecycle() {
     assert(late.is_err() && late.error().code == error_code::env_shutting_down);
 }
 
+struct blocking_wake_backend final : io_backend {
+    std::mutex mu;
+    std::condition_variable wake_cv;
+    std::condition_variable entered_cv;
+    bool woken{false};
+    std::size_t wait_entries{0};
+    std::atomic<std::size_t> wake_calls{0};
+
+    void_result attach(native_socket_t, io_token) override {
+        return kcenon::network::ok();
+    }
+    void detach(native_socket_t, io_token) noexcept override {}
+    void_result submit(io_op*) override {
+        return kcenon::network::ok();
+    }
+    void cancel(io_op*) noexcept override {}
+
+    std::size_t wait(std::chrono::milliseconds timeout, std::vector<io_completion>&) override {
+        std::unique_lock<std::mutex> lk(mu);
+        ++wait_entries;
+        entered_cv.notify_all();
+        wake_cv.wait_for(lk, timeout, [&]() { return woken; });
+        woken = false;
+        return 0;
+    }
+
+    void wake() noexcept override {
+        wake_calls.fetch_add(1, std::memory_order_relaxed);
+        {
+            std::lock_guard<std::mutex> lk(mu);
+            woken = true;
+        }
+        wake_cv.notify_one();
+    }
+
+    void wait_until_sleeping(std::size_t target_entries) {
+        std::unique_lock<std::mutex> lk(mu);
+        entered_cv.wait(lk, [&]() { return wait_entries >= target_entries; });
+    }
+};
+
+static void test_event_loop_coalesced_wakeup() {
+    // 1. Posting on-thread or inside callbacks avoids redundant backend wakes.
+    {
+        test_support::fake_clock clk(0ms);
+        test_support::sim_backend sim(321);
+        event_loop loop(&sim, &clk);
+        int ran = 0;
+        (void)loop.schedule_timer(0ms, [&]() {
+            loop.post([&]() {
+                ++ran;
+                loop.defer([&]() { ++ran; });
+            });
+        });
+        loop.post([&]() { ++ran; });
+        assert(loop.run_once(0ms));
+        assert(ran == 3);
+        assert(sim.wake_count() == 0);
+    }
+
+    // 2. Concurrent posts while sleeping coalesce wakes without lost wakeups.
+    {
+        test_support::fake_clock clk(0ms);
+        blocking_wake_backend be;
+        event_loop loop(&be, &clk);
+
+        std::mutex task_mu;
+        std::condition_variable task_cv;
+        bool task0_started = false;
+        bool release_task0 = false;
+        std::atomic<int> count{0};
+
+        std::thread loop_thread([&]() {
+            while (!loop.stop_requested()) {
+                (void)loop.run_once(50ms);
+            }
+        });
+        be.wait_until_sleeping(1);
+
+        loop.post([&]() {
+            {
+                std::lock_guard<std::mutex> lk(task_mu);
+                task0_started = true;
+                task_cv.notify_all();
+            }
+            std::unique_lock<std::mutex> lk(task_mu);
+            task_cv.wait(lk, [&]() { return release_task0; });
+            count.fetch_add(1, std::memory_order_release);
+        });
+
+        {
+            std::unique_lock<std::mutex> lk(task_mu);
+            task_cv.wait(lk, [&]() { return task0_started; });
+        }
+        assert(be.wake_calls.load(std::memory_order_relaxed) == 1);
+
+        for (int i = 1; i < 64; ++i) {
+            loop.post([&]() { count.fetch_add(1, std::memory_order_release); });
+        }
+        {
+            std::lock_guard<std::mutex> lk(task_mu);
+            release_task0 = true;
+            task_cv.notify_all();
+        }
+
+        // Wait for all 64 tasks under stress without destroying loop state prematurely.
+        for (int iter = 0; iter < 5000 && count.load(std::memory_order_acquire) < 64; ++iter) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        assert(count.load(std::memory_order_acquire) == 64);
+        assert(be.wake_calls.load(std::memory_order_relaxed) <= 2);
+
+        // Multi-producer stress while loop cycles through wait/wake transitions.
+        constexpr int kPerThread = 250;
+        std::atomic<int> stress_count{0};
+        std::thread p1([&]() {
+            for (int i = 0; i < kPerThread; ++i) {
+                loop.post([&]() { stress_count.fetch_add(1, std::memory_order_release); });
+            }
+        });
+        std::thread p2([&]() {
+            for (int i = 0; i < kPerThread; ++i) {
+                loop.post([&]() { stress_count.fetch_add(1, std::memory_order_release); });
+            }
+        });
+        p1.join();
+        p2.join();
+
+        for (int iter = 0; iter < 5000 && stress_count.load(std::memory_order_acquire) < 500;
+             ++iter) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        assert(stress_count.load(std::memory_order_acquire) == 500);
+
+        loop.request_stop();
+        loop_thread.join();
+    }
+}
+
 int main() {
     test_event_loop_five_phases_and_exception_boundary();
     test_nonblocking_stop_inside_callback();
     test_bounded_resolver();
     test_execution_env_lifecycle();
+    test_event_loop_coalesced_wakeup();
     std::cout << "PASS test_event_loop_sim: 5-phase loop, exception boundary, in-callback stop, "
                  "bounded_resolver, execution_env lifecycle\n";
     return 0;

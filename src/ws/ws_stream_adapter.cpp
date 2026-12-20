@@ -353,11 +353,11 @@ void ws_stream_adapter::handle_frame_bytes(std::span<const std::uint8_t> bytes) 
         return;
     }
     const bool mask_out = (role_ == ws_role::client);
-    for (const auto& f : decoded.value()) {
+    for (auto& f : decoded.value()) {
         if (f.opcode == ws_opcode::ping) {
             // Auto-reply Pong over control-frame K_max budget (ADR-006)
-            ws_frame pong{true, ws_opcode::pong, mask_out, f.payload};
-            if (auto enc = encode_ws_frame(pong, mask_out); enc.is_ok()) {
+            if (auto enc = encode_ws_frame_view(true, ws_opcode::pong, false, f.payload, mask_out);
+                enc.is_ok()) {
                 (void)send_raw(std::move(enc.value()), internal::send_priority::control);
             }
             if (on_message_)
@@ -365,8 +365,9 @@ void ws_stream_adapter::handle_frame_bytes(std::span<const std::uint8_t> bytes) 
         } else if (f.opcode == ws_opcode::close) {
             if (state_ == ws_state::open) {
                 state_ = ws_state::closing;
-                ws_frame echo_close{true, ws_opcode::close, mask_out, f.payload};
-                if (auto enc = encode_ws_frame(echo_close, mask_out); enc.is_ok()) {
+                if (auto enc =
+                        encode_ws_frame_view(true, ws_opcode::close, false, f.payload, mask_out);
+                    enc.is_ok()) {
                     (void)send_raw(std::move(enc.value()), internal::send_priority::control);
                 }
             }
@@ -419,7 +420,7 @@ void ws_stream_adapter::handle_frame_bytes(std::span<const std::uint8_t> bytes) 
                 frag_active_ = true;
                 frag_compressed_ = f.rsv1;
                 frag_opcode_ = f.opcode;
-                frag_buf_ = f.payload;
+                frag_buf_ = std::move(f.payload);
             } else {
                 if (f.rsv1) {
                     auto inf = ws_inflate_payload(f.payload, limits_.max_frame_payload);
@@ -446,23 +447,19 @@ void_result ws_stream_adapter::send_text(std::string_view text) {
     if (state_ != ws_state::open) {
         return void_result::err(error_code::invalid_state, "WebSocket not open");
     }
-    ws_frame f{};
-    f.fin = true;
-    f.opcode = ws_opcode::text;
-    f.masked = (role_ == ws_role::client);
-    std::vector<std::uint8_t> raw(text.begin(), text.end());
+    const std::span<const std::uint8_t> raw(
+        reinterpret_cast<const std::uint8_t*>(text.data()), text.size());
+    const bool mask_out = (role_ == ws_role::client);
     if (deflate_negotiated_ && raw.size() >= deflate_min_bytes_) {
         auto comp = grpc::deflate_raw(raw);
         if (comp.size() < raw.size()) {
-            f.rsv1 = true;
-            f.payload = std::move(comp);
-        } else {
-            f.payload = std::move(raw);
+            auto enc = encode_ws_frame_view(true, ws_opcode::text, true, comp, mask_out);
+            if (enc.is_err())
+                return void_result::err(enc.error().code, enc.error().message);
+            return send_raw(std::move(enc.value()), internal::send_priority::data);
         }
-    } else {
-        f.payload = std::move(raw);
     }
-    auto enc = encode_ws_frame(f, role_ == ws_role::client);
+    auto enc = encode_ws_frame_view(true, ws_opcode::text, false, raw, mask_out);
     if (enc.is_err())
         return void_result::err(enc.error().code, enc.error().message);
     return send_raw(std::move(enc.value()), internal::send_priority::data);
@@ -472,22 +469,17 @@ void_result ws_stream_adapter::send_binary(std::span<const std::uint8_t> data) {
     if (state_ != ws_state::open) {
         return void_result::err(error_code::invalid_state, "WebSocket not open");
     }
-    ws_frame f{};
-    f.fin = true;
-    f.opcode = ws_opcode::binary;
-    f.masked = (role_ == ws_role::client);
+    const bool mask_out = (role_ == ws_role::client);
     if (deflate_negotiated_ && data.size() >= deflate_min_bytes_) {
         auto comp = grpc::deflate_raw(data);
         if (comp.size() < data.size()) {
-            f.rsv1 = true;
-            f.payload = std::move(comp);
-        } else {
-            f.payload.assign(data.begin(), data.end());
+            auto enc = encode_ws_frame_view(true, ws_opcode::binary, true, comp, mask_out);
+            if (enc.is_err())
+                return void_result::err(enc.error().code, enc.error().message);
+            return send_raw(std::move(enc.value()), internal::send_priority::data);
         }
-    } else {
-        f.payload.assign(data.begin(), data.end());
     }
-    auto enc = encode_ws_frame(f, role_ == ws_role::client);
+    auto enc = encode_ws_frame_view(true, ws_opcode::binary, false, data, mask_out);
     if (enc.is_err())
         return void_result::err(enc.error().code, enc.error().message);
     return send_raw(std::move(enc.value()), internal::send_priority::data);
@@ -497,9 +489,7 @@ void_result ws_stream_adapter::send_ping(std::span<const std::uint8_t> data) {
     if (state_ != ws_state::open) {
         return void_result::err(error_code::invalid_state, "WebSocket not open");
     }
-    ws_frame f{true, ws_opcode::ping, role_ == ws_role::client,
-               std::vector<std::uint8_t>(data.begin(), data.end())};
-    auto enc = encode_ws_frame(f, role_ == ws_role::client);
+    auto enc = encode_ws_frame_view(true, ws_opcode::ping, false, data, role_ == ws_role::client);
     if (enc.is_err())
         return void_result::err(enc.error().code, enc.error().message);
     return send_raw(std::move(enc.value()), internal::send_priority::control);
@@ -510,12 +500,11 @@ void_result ws_stream_adapter::send_close(std::uint16_t status_code) {
         return void_result::err(error_code::invalid_state, "WebSocket not open");
     }
     state_ = ws_state::closing;
-    std::vector<std::uint8_t> payload{
+    const std::uint8_t payload[2] = {
         static_cast<std::uint8_t>((status_code >> 8) & 0xFF),
         static_cast<std::uint8_t>(status_code & 0xFF),
     };
-    ws_frame f{true, ws_opcode::close, role_ == ws_role::client, std::move(payload)};
-    auto enc = encode_ws_frame(f, role_ == ws_role::client);
+    auto enc = encode_ws_frame_view(true, ws_opcode::close, false, payload, role_ == ws_role::client);
     if (enc.is_err())
         return void_result::err(enc.error().code, enc.error().message);
     return send_raw(std::move(enc.value()), internal::send_priority::control);
