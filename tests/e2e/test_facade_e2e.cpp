@@ -15,6 +15,11 @@
 #include <kcenon/network/grpc/grpc_gzip.h>
 #include <kcenon/network/network_system.h>
 
+#if defined(KCENON_NETWORK_HAS_THREAD_SYSTEM)
+    #include <kcenon/thread/core/callback_job.h>
+    #include <kcenon/thread/core/thread_pool.h>
+#endif
+
 #if !defined(KCENON_NETWORK_NO_TLS)
     #include <openssl/evp.h>
     #include <openssl/pem.h>
@@ -1006,6 +1011,70 @@ void test_external_executor_and_d5_ws_adapters() {
         if (t.joinable())
             t.join();
     }
+
+#if defined(KCENON_NETWORK_HAS_THREAD_SYSTEM)
+    // 1b. Real thread_system::thread_pool injection via make_callable_job() into execution_env
+    {
+        auto pool = std::make_shared<kcenon::thread::thread_pool>("net_facade_e2e_pool");
+        std::vector<std::unique_ptr<kcenon::thread::thread_worker>> workers;
+        for (int i = 0; i < 2; ++i) {
+            workers.push_back(std::make_unique<kcenon::thread::thread_worker>());
+        }
+        assert(pool->enqueue_batch(std::move(workers)).is_ok());
+        assert(pool->start().is_ok());
+
+        std::atomic<int> tp_submitted{0};
+        execution_env_options tp_opts{};
+        tp_opts.external_submit = [pool, &tp_submitted](std::function<void()> fn) {
+            tp_submitted.fetch_add(1, std::memory_order_relaxed);
+            auto job = kcenon::thread::make_callable_job(
+                [fn = std::move(fn)]() mutable -> kcenon::common::VoidResult {
+                    if (fn) {
+                        fn();
+                    }
+                    return kcenon::common::ok();
+                },
+                "network_loop");
+            assert(pool->enqueue(std::move(job)).is_ok());
+        };
+
+        {
+            execution_env tp_env(std::move(tp_opts));
+            auto srv = facade::tcp_facade::create_server_secure("tp_exec_srv", "127.0.0.1", 0,
+                                                                transport_security::plaintext(),
+                                                                nullptr, nullptr, &tp_env)
+                           .value();
+            srv->set_connection_callback([](std::shared_ptr<interfaces::i_session> sess) {
+                sess->set_receive_callback(
+                    [sess](const std::vector<std::uint8_t>& data) { (void)sess->send(data); });
+            });
+            assert(srv->start(0).is_ok());
+            const std::uint16_t port = srv->bound_port();
+            assert(port != 0);
+
+            auto cli =
+                facade::tcp_facade::create_client_secure(
+                    "tp_exec_cli", transport_security::plaintext(), nullptr, nullptr, &tp_env)
+                    .value();
+            std::atomic<bool> got_echo{false};
+            cli->set_receive_callback([&](const std::vector<std::uint8_t>& d) {
+                if (std::string(d.begin(), d.end()) == "thread-pool-ok") {
+                    got_echo.store(true, std::memory_order_release);
+                }
+            });
+            assert(cli->start("127.0.0.1", port).is_ok());
+            assert(wait_until([&]() { return cli->is_connected(); }));
+            const std::string msg = "thread-pool-ok";
+            assert(cli->send(std::vector<std::uint8_t>(msg.begin(), msg.end())).is_ok());
+            assert(wait_until([&]() { return got_echo.load(std::memory_order_acquire); }));
+            assert(cli->stop().is_ok());
+            assert(srv->stop().is_ok());
+            assert(tp_submitted.load(std::memory_order_relaxed) >= 2);
+            tp_env.shutdown();
+        }
+        assert(pool->stop(false).is_ok());
+    }
+#endif
 
     // 2. D5 messaging_ws_server & messaging_ws_client + bound_port + try_wait_for_stop
     execution_env env(execution_env_options{1, 2, 64});

@@ -10,12 +10,19 @@
 #include <kcenon/network/version.h>
 
 #include <atomic>
-#include <cassert>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <thread>
 #include <vector>
+
+static inline void consumer_require(bool ok, const char* expr) {
+    if (!ok) {
+        std::fprintf(stderr, "consumer check failed: %s\n", expr);
+        std::abort();
+    }
+}
 
 int main() {
     using namespace kcenon::network;
@@ -26,16 +33,17 @@ int main() {
     const std::string payload = "consumer-ok";
     auto gframe = grpc::encode_grpc_frame(std::span<const std::uint8_t>(
         reinterpret_cast<const std::uint8_t*>(payload.data()), payload.size()));
-    assert(gframe.is_ok());
+    consumer_require(gframe.is_ok(), "encode_grpc_frame");
     auto gdec = grpc::decode_grpc_frame(gframe.value());
-    assert(gdec.is_ok() && gdec.value().size() == payload.size());
+    consumer_require(gdec.is_ok() && gdec.value().size() == payload.size(), "decode_grpc_frame");
 
     http3::h3_message h3{};
     h3.headers = {{":method", "GET"}, {":path", "/"}, {":scheme", "https"}};
     h3.body.assign(payload.begin(), payload.end());
     auto h3wire = http3::encode_h3_message(h3);
     auto h3dec = http3::decode_h3_message(h3wire);
-    assert(h3dec.is_ok() && h3dec.value().body.size() == payload.size());
+    consumer_require(h3dec.is_ok() && h3dec.value().body.size() == payload.size(),
+                     "decode_h3_message");
 
     // 2. Verify live TCP loopback through installed kcenon::network_all libraries
     facade::tcp_facade tcp;
@@ -44,7 +52,7 @@ int main() {
     scfg.port = 0;
     scfg.security = transport_security::plaintext();
     auto srv_r = tcp.create_server(scfg);
-    assert(srv_r.is_ok());
+    consumer_require(srv_r.is_ok(), "create_server");
     auto srv = std::move(srv_r.value());
     std::shared_ptr<interfaces::i_session> active_session;
     srv->set_connection_callback(
@@ -55,16 +63,16 @@ int main() {
                 (void)active_session->send(d);
             }
         });
-    assert(srv->start(0).is_ok());
+    consumer_require(srv->start(0).is_ok(), "srv->start");
     const std::uint16_t port = srv->bound_port();
-    assert(port != 0);
+    consumer_require(port != 0, "bound_port");
 
     facade::tcp_facade::client_config ccfg{};
     ccfg.host = "127.0.0.1";
     ccfg.port = port;
     ccfg.security = transport_security::plaintext();
     auto cli_r = tcp.create_client(ccfg);
-    assert(cli_r.is_ok());
+    consumer_require(cli_r.is_ok(), "create_client");
     auto cli = std::move(cli_r.value());
 
     std::atomic<bool> connected{false};
@@ -75,20 +83,21 @@ int main() {
             got_reply.store(true);
         }
     });
-    assert(cli->start("127.0.0.1", port).is_ok());
+    consumer_require(cli->start("127.0.0.1", port).is_ok(), "cli->start");
 
     const auto conn_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
     while (!connected.load() && std::chrono::steady_clock::now() < conn_deadline) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
-    assert(connected.load());
-    assert(cli->send(std::vector<std::uint8_t>(payload.begin(), payload.end())).is_ok());
+    consumer_require(connected.load(), "connected");
+    consumer_require(cli->send(std::vector<std::uint8_t>(payload.begin(), payload.end())).is_ok(),
+                     "cli->send");
 
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
     while (!got_reply.load() && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
-    assert(got_reply.load());
+    consumer_require(got_reply.load(), "got_reply");
 
     (void)cli->stop();
     (void)srv->stop();

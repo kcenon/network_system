@@ -7,9 +7,10 @@
 #include <kcenon/network/grpc/grpc_types.h>
 #include <kcenon/network/http3/http3_types.h>
 
-#include <cassert>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -24,6 +25,13 @@ using hrc = std::chrono::steady_clock;
 
 static double seconds_since(hrc::time_point t0) {
     return std::chrono::duration<double>(hrc::now() - t0).count();
+}
+
+static inline void bench_require(bool ok, const char* expr) {
+    if (!ok) [[unlikely]] {
+        std::fprintf(stderr, "benchmark check failed: %s\n", expr);
+        std::abort();
+    }
 }
 
 int main(int argc, char** argv) {
@@ -54,7 +62,8 @@ int main(int argc, char** argv) {
         for (int i = 0; i < N; ++i) {
             auto block = enc.encode(headers);
             auto decoded = dec.decode(block);
-            assert(decoded.is_ok() && decoded.value().size() == headers.size());
+            bench_require(decoded.is_ok() && decoded.value().size() == headers.size(),
+                          "hpack decode");
         }
         const double sec = seconds_since(t0);
         hpack_kops = (static_cast<double>(N) / sec) / 1e3;
@@ -71,15 +80,15 @@ int main(int argc, char** argv) {
         srv.set_request_callback([&](const http2::h2_request& req) {
             http2::h2_response r{};
             r.resp = http::http_response::ok(req.req.body_string(), "application/octet-stream");
-            assert(srv.submit_response(req.stream_id, r).is_ok());
+            bench_require(srv.submit_response(req.stream_id, r).is_ok(), "h2 submit_response");
         });
         cli.set_response_callback([&](const http2::h2_response&) { ++resp_count; });
         cli.start();
         srv.start();
-        assert(srv.feed(cli.take_outbound()).is_ok());
-        assert(cli.feed(srv.take_outbound()).is_ok());
-        assert(srv.feed(cli.take_outbound()).is_ok());
-        assert(cli.feed(srv.take_outbound()).is_ok());
+        bench_require(srv.feed(cli.take_outbound()).is_ok(), "h2 handshake srv.feed 1");
+        bench_require(cli.feed(srv.take_outbound()).is_ok(), "h2 handshake cli.feed 1");
+        bench_require(srv.feed(cli.take_outbound()).is_ok(), "h2 handshake srv.feed 2");
+        bench_require(cli.feed(srv.take_outbound()).is_ok(), "h2 handshake cli.feed 2");
 
         http::http_request req{};
         req.method = "POST";
@@ -89,12 +98,12 @@ int main(int argc, char** argv) {
         constexpr int N = 5000;
         auto t0 = hrc::now();
         for (int i = 0; i < N; ++i) {
-            assert(cli.submit_request(req, "localhost").is_ok());
-            assert(srv.feed(cli.take_outbound()).is_ok());
-            assert(cli.feed(srv.take_outbound()).is_ok());
+            bench_require(cli.submit_request(req, "localhost").is_ok(), "h2 submit_request");
+            bench_require(srv.feed(cli.take_outbound()).is_ok(), "h2 srv.feed");
+            bench_require(cli.feed(srv.take_outbound()).is_ok(), "h2 cli.feed");
         }
         const double sec = seconds_since(t0);
-        assert(resp_count == N);
+        bench_require(resp_count == N, "h2 resp_count == N");
         h2_conn_mbps = (static_cast<double>(N) * 4096.0 * 2.0 / (1024.0 * 1024.0)) / sec;
         h2_conn_ns = (sec * 1e9) / static_cast<double>(N);
     }
@@ -119,10 +128,12 @@ int main(int argc, char** argv) {
             std::vector<std::uint8_t> enc_stream;
             auto field_section = enc.encode_field_section(headers, enc_stream);
             if (!enc_stream.empty()) {
-                assert(dec.apply_encoder_stream(enc_stream).is_ok());
+                bench_require(dec.apply_encoder_stream(enc_stream).is_ok(),
+                              "qpack apply_encoder_stream");
             }
             auto decoded = dec.decode_field_section(field_section);
-            assert(decoded.is_ok() && decoded.value().size() == headers.size());
+            bench_require(decoded.is_ok() && decoded.value().size() == headers.size(),
+                          "qpack decode_field_section");
         }
         const double sec = seconds_since(t0);
         qpack_kops = (static_cast<double>(N) / sec) / 1e3;
@@ -138,9 +149,10 @@ int main(int argc, char** argv) {
         auto t0 = hrc::now();
         for (int i = 0; i < N; ++i) {
             auto wire = grpc::encode_grpc_frame(payload);
-            assert(wire.is_ok());
+            bench_require(wire.is_ok(), "encode_grpc_frame");
             auto decoded = grpc::decode_grpc_frame(wire.value());
-            assert(decoded.is_ok() && decoded.value().size() == payload.size());
+            bench_require(decoded.is_ok() && decoded.value().size() == payload.size(),
+                          "decode_grpc_frame");
         }
         const double sec = seconds_since(t0);
         grpc_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
@@ -162,10 +174,12 @@ int main(int argc, char** argv) {
         auto t0 = hrc::now();
         for (int i = 0; i < N; ++i) {
             auto wire = grpc::encode_grpc_frame(payload, 4 * 1024 * 1024, true);
-            assert(wire.is_ok() && wire.value().size() < payload.size() / 4);
+            bench_require(wire.is_ok() && wire.value().size() < payload.size() / 4,
+                          "encode_grpc_frame gzip");
             auto decoded = grpc::decode_grpc_frame(wire.value(), 4 * 1024 * 1024,
                                                    grpc::grpc_compression::gzip);
-            assert(decoded.is_ok() && decoded.value().size() == payload.size());
+            bench_require(decoded.is_ok() && decoded.value().size() == payload.size(),
+                          "decode_grpc_frame gzip");
         }
         const double sec = seconds_since(t0);
         grpc_gzip_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
@@ -187,9 +201,9 @@ int main(int argc, char** argv) {
         auto t0 = hrc::now();
         for (int i = 0; i < N; ++i) {
             auto comp = grpc::deflate_raw(payload);
-            assert(comp.size() < payload.size() / 4);
+            bench_require(comp.size() < payload.size() / 4, "deflate_raw");
             auto dec = grpc::inflate_raw(comp, 4 * 1024 * 1024, true);
-            assert(dec.is_ok() && dec.value().size() == payload.size());
+            bench_require(dec.is_ok() && dec.value().size() == payload.size(), "inflate_raw");
         }
         const double sec = seconds_since(t0);
         raw_deflate_mbps = (static_cast<double>(N) * 4096.0 / (1024.0 * 1024.0)) / sec;
