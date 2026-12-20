@@ -211,48 +211,83 @@ result<bool> http1_response_parser::feed(std::span<const std::uint8_t> data) {
     if (state_ == parse_state::complete) {
         return result<bool>::ok(true);
     }
-    buf_.append(reinterpret_cast<const char*>(data.data()), data.size());
+    if (read_pos_ >= buf_.size()) {
+        buf_.clear();
+        read_pos_ = 0;
+    }
+
+    const bool zero_copy = buf_.empty();
+    if (!zero_copy && !data.empty()) {
+        buf_.append(reinterpret_cast<const char*>(data.data()), data.size());
+    }
+    const char* const base =
+        zero_copy ? reinterpret_cast<const char*>(data.data()) : buf_.data();
+    const std::size_t total = zero_copy ? data.size() : buf_.size();
+    std::size_t pos = zero_copy ? 0 : read_pos_;
+
+    auto sync_buf = [&]() {
+        if (zero_copy) {
+            if (pos < total) {
+                buf_.assign(base + pos, total - pos);
+            }
+        } else {
+            if (pos >= buf_.size()) {
+                buf_.clear();
+            } else if (pos > 0) {
+                buf_.erase(0, pos);
+            }
+        }
+        read_pos_ = 0;
+    };
 
     while (state_ != parse_state::complete) {
+        const std::size_t avail = total - pos;
+        const std::string_view view(avail > 0 ? base + pos : "", avail);
+
         if (state_ == parse_state::headers) {
-            std::size_t sep = buf_.find("\r\n\r\n");
-            if (sep == std::string::npos) {
-                if (buf_.size() > limits_.max_header_bytes) {
+            std::size_t sep = view.find("\r\n\r\n");
+            if (sep == std::string_view::npos) {
+                if (avail > limits_.max_header_bytes) {
                     return result<bool>::err(error_code::protocol_violation,
                                              "header block exceeds limit");
                 }
+                sync_buf();
                 return result<bool>::ok(false);
             }
             if (sep > limits_.max_header_bytes) {
                 return result<bool>::err(error_code::protocol_violation,
                                          "header block exceeds limit");
             }
-            auto st = parse_header_block(std::string_view(buf_.data(), sep));
+            auto st = parse_header_block(view.substr(0, sep));
             if (st.is_err()) {
                 return result<bool>::err(st.error());
             }
-            buf_.erase(0, sep + 4);
+            pos += sep + 4;
         } else if (state_ == parse_state::body_fixed) {
             std::size_t need = content_length_ - resp_.body.size();
-            std::size_t take = std::min(need, buf_.size());
-            resp_.body.insert(resp_.body.end(), buf_.begin(),
-                              buf_.begin() + static_cast<std::ptrdiff_t>(take));
-            buf_.erase(0, take);
+            std::size_t take = std::min(need, avail);
+            if (take > 0) {
+                const auto* ptr = reinterpret_cast<const std::uint8_t*>(base + pos);
+                resp_.body.insert(resp_.body.end(), ptr, ptr + take);
+                pos += take;
+            }
             if (resp_.body.size() == content_length_) {
                 state_ = parse_state::complete;
             } else {
+                sync_buf();
                 return result<bool>::ok(false);
             }
         } else if (state_ == parse_state::body_chunk_size) {
-            std::size_t crlf = buf_.find("\r\n");
-            if (crlf == std::string::npos) {
-                if (buf_.size() > 64) {
+            std::size_t crlf = view.find("\r\n");
+            if (crlf == std::string_view::npos) {
+                if (avail > 64) {
                     return result<bool>::err(error_code::protocol_violation,
                                              "chunk size line too long");
                 }
+                sync_buf();
                 return result<bool>::ok(false);
             }
-            std::string_view line(buf_.data(), crlf);
+            std::string_view line = view.substr(0, crlf);
             if (auto semi = line.find(';'); semi != std::string_view::npos) {
                 line = line.substr(0, semi);
             }
@@ -262,7 +297,7 @@ result<bool> http1_response_parser::feed(std::span<const std::uint8_t> data) {
             if (e != std::errc{} || p != line.data() + line.size()) {
                 return result<bool>::err(error_code::protocol_violation, "invalid hex chunk size");
             }
-            buf_.erase(0, crlf + 2);
+            pos += crlf + 2;
             if (csz == 0) {
                 state_ = parse_state::body_chunk_trailers;
             } else {
@@ -274,40 +309,50 @@ result<bool> http1_response_parser::feed(std::span<const std::uint8_t> data) {
                 state_ = parse_state::body_chunk_data;
             }
         } else if (state_ == parse_state::body_chunk_data) {
-            std::size_t take = std::min(current_chunk_remaining_, buf_.size());
-            resp_.body.insert(resp_.body.end(), buf_.begin(),
-                              buf_.begin() + static_cast<std::ptrdiff_t>(take));
-            buf_.erase(0, take);
+            std::size_t take = std::min(current_chunk_remaining_, avail);
+            if (take > 0) {
+                const auto* ptr = reinterpret_cast<const std::uint8_t*>(base + pos);
+                resp_.body.insert(resp_.body.end(), ptr, ptr + take);
+                pos += take;
+            }
             current_chunk_remaining_ -= take;
             if (current_chunk_remaining_ == 0) {
                 state_ = parse_state::body_chunk_crlf;
             } else {
+                sync_buf();
                 return result<bool>::ok(false);
             }
         } else if (state_ == parse_state::body_chunk_crlf) {
-            if (buf_.size() < 2)
+            if (avail < 2) {
+                sync_buf();
                 return result<bool>::ok(false);
-            if (buf_[0] != '\r' || buf_[1] != '\n') {
+            }
+            if (view[0] != '\r' || view[1] != '\n') {
                 return result<bool>::err(error_code::protocol_violation,
                                          "missing CRLF after chunk data");
             }
-            buf_.erase(0, 2);
+            pos += 2;
             state_ = parse_state::body_chunk_size;
         } else if (state_ == parse_state::body_chunk_trailers) {
-            if (buf_.size() < 2)
+            if (avail < 2) {
+                sync_buf();
                 return result<bool>::ok(false);
-            if (buf_[0] == '\r' && buf_[1] == '\n') {
-                buf_.erase(0, 2);
+            }
+            if (view[0] == '\r' && view[1] == '\n') {
+                pos += 2;
                 state_ = parse_state::complete;
             } else {
-                std::size_t end_t = buf_.find("\r\n\r\n");
-                if (end_t == std::string::npos)
+                std::size_t end_t = view.find("\r\n\r\n");
+                if (end_t == std::string_view::npos) {
+                    sync_buf();
                     return result<bool>::ok(false);
-                buf_.erase(0, end_t + 4);
+                }
+                pos += end_t + 4;
                 state_ = parse_state::complete;
             }
         }
     }
+    sync_buf();
     return result<bool>::ok(true);
 }
 
@@ -438,43 +483,84 @@ void_result http1_request_parser::parse_header_block(std::string_view block) {
 result<bool> http1_request_parser::feed(std::span<const std::uint8_t> data) {
     if (state_ == parse_state::complete)
         return result<bool>::ok(true);
-    buf_.append(reinterpret_cast<const char*>(data.data()), data.size());
+    if (read_pos_ >= buf_.size()) {
+        buf_.clear();
+        read_pos_ = 0;
+    }
+
+    const bool zero_copy = buf_.empty();
+    if (!zero_copy && !data.empty()) {
+        buf_.append(reinterpret_cast<const char*>(data.data()), data.size());
+    }
+    const char* const base =
+        zero_copy ? reinterpret_cast<const char*>(data.data()) : buf_.data();
+    const std::size_t total = zero_copy ? data.size() : buf_.size();
+    std::size_t pos = zero_copy ? 0 : read_pos_;
+
+    auto sync_buf = [&]() {
+        if (zero_copy) {
+            if (pos < total) {
+                buf_.assign(base + pos, total - pos);
+            }
+        } else {
+            if (pos >= buf_.size()) {
+                buf_.clear();
+            } else if (pos > 0) {
+                buf_.erase(0, pos);
+            }
+        }
+        read_pos_ = 0;
+    };
 
     while (state_ != parse_state::complete) {
+        const std::size_t avail = total - pos;
+        const std::string_view view(avail > 0 ? base + pos : "", avail);
+
         if (state_ == parse_state::headers) {
-            std::size_t hdr_end = buf_.find("\r\n\r\n");
+            std::size_t hdr_end = view.find("\r\n\r\n");
             if (hdr_end == std::string::npos) {
-                if (buf_.size() > limits_.max_header_bytes) {
+                if (avail > limits_.max_header_bytes) {
                     return result<bool>::err(error_code::protocol_violation,
                                              "HTTP request header block exceeds limit");
                 }
+                sync_buf();
                 return result<bool>::ok(false);
             }
             if (hdr_end > limits_.max_header_bytes) {
                 return result<bool>::err(error_code::protocol_violation,
                                          "HTTP request header block exceeds limit");
             }
-            auto r = parse_header_block(std::string_view(buf_.data(), hdr_end));
-            buf_.erase(0, hdr_end + 4);
-            if (r.is_err())
+            auto r = parse_header_block(view.substr(0, hdr_end));
+            pos += hdr_end + 4;
+            if (r.is_err()) {
+                sync_buf();
                 return result<bool>::err(r.error());
+            }
         } else if (state_ == parse_state::body_fixed) {
-            if (buf_.size() < content_length_)
+            std::size_t need = content_length_ - req_.body.size();
+            std::size_t take = std::min(need, avail);
+            if (take > 0) {
+                const auto* ptr = reinterpret_cast<const std::uint8_t*>(base + pos);
+                req_.body.insert(req_.body.end(), ptr, ptr + take);
+                pos += take;
+            }
+            if (req_.body.size() == content_length_) {
+                state_ = parse_state::complete;
+            } else {
+                sync_buf();
                 return result<bool>::ok(false);
-            req_.body.assign(buf_.begin(),
-                             buf_.begin() + static_cast<std::ptrdiff_t>(content_length_));
-            buf_.erase(0, content_length_);
-            state_ = parse_state::complete;
+            }
         } else if (state_ == parse_state::body_chunk_size) {
-            std::size_t line_end = buf_.find("\r\n");
+            std::size_t line_end = view.find("\r\n");
             if (line_end == std::string::npos) {
-                if (buf_.size() > 64) {
+                if (avail > 64) {
                     return result<bool>::err(error_code::protocol_violation,
                                              "chunk size line too long");
                 }
+                sync_buf();
                 return result<bool>::ok(false);
             }
-            std::string_view sz_str(buf_.data(), line_end);
+            std::string_view sz_str = view.substr(0, line_end);
             std::size_t semi = sz_str.find(';');
             if (semi != std::string_view::npos)
                 sz_str = sz_str.substr(0, semi);
@@ -483,7 +569,7 @@ result<bool> http1_request_parser::feed(std::span<const std::uint8_t> data) {
             if (!parse_hex(sz_str, chunk_sz)) {
                 return result<bool>::err(error_code::protocol_violation, "invalid chunk size");
             }
-            buf_.erase(0, line_end + 2);
+            pos += line_end + 2;
             if (chunk_sz == 0) {
                 state_ = parse_state::body_chunk_trailers;
             } else {
@@ -495,40 +581,49 @@ result<bool> http1_request_parser::feed(std::span<const std::uint8_t> data) {
                 state_ = parse_state::body_chunk_data;
             }
         } else if (state_ == parse_state::body_chunk_data) {
-            std::size_t take = std::min(current_chunk_remaining_, buf_.size());
-            if (take == 0)
+            std::size_t take = std::min(current_chunk_remaining_, avail);
+            if (take == 0) {
+                sync_buf();
                 return result<bool>::ok(false);
-            req_.body.insert(req_.body.end(), buf_.begin(),
-                             buf_.begin() + static_cast<std::ptrdiff_t>(take));
-            buf_.erase(0, take);
+            }
+            const auto* ptr = reinterpret_cast<const std::uint8_t*>(base + pos);
+            req_.body.insert(req_.body.end(), ptr, ptr + take);
+            pos += take;
             current_chunk_remaining_ -= take;
             if (current_chunk_remaining_ == 0) {
                 state_ = parse_state::body_chunk_crlf;
             }
         } else if (state_ == parse_state::body_chunk_crlf) {
-            if (buf_.size() < 2)
+            if (avail < 2) {
+                sync_buf();
                 return result<bool>::ok(false);
-            if (buf_[0] != '\r' || buf_[1] != '\n') {
+            }
+            if (view[0] != '\r' || view[1] != '\n') {
                 return result<bool>::err(error_code::protocol_violation,
                                          "missing CRLF after request chunk");
             }
-            buf_.erase(0, 2);
+            pos += 2;
             state_ = parse_state::body_chunk_size;
         } else if (state_ == parse_state::body_chunk_trailers) {
-            if (buf_.size() < 2)
+            if (avail < 2) {
+                sync_buf();
                 return result<bool>::ok(false);
-            if (buf_[0] == '\r' && buf_[1] == '\n') {
-                buf_.erase(0, 2);
+            }
+            if (view[0] == '\r' && view[1] == '\n') {
+                pos += 2;
                 state_ = parse_state::complete;
             } else {
-                std::size_t end_t = buf_.find("\r\n\r\n");
-                if (end_t == std::string::npos)
+                std::size_t end_t = view.find("\r\n\r\n");
+                if (end_t == std::string::npos) {
+                    sync_buf();
                     return result<bool>::ok(false);
-                buf_.erase(0, end_t + 4);
+                }
+                pos += end_t + 4;
                 state_ = parse_state::complete;
             }
         }
     }
+    sync_buf();
     return result<bool>::ok(true);
 }
 

@@ -18,19 +18,23 @@
 #include <windows.h>
 // clang-format on
 
+    #include <algorithm>
+    #include <limits>
     #include <memory>
 
 namespace kcenon::network::internal {
 
 namespace {
 constexpr ULONG_PTR k_wake_key = 0x57414B45ULL;
+constexpr std::size_t k_max_immediate_streak = 4;
 
 // Heap-owned OVERLAPPED packet (REQ-IO-13, REQ-IO-14).
 // Always freed ONLY when dequeued from GetQueuedCompletionStatusEx (or if
 // WSARecv/WSASend fails synchronously with error != WSA_IO_PENDING).
 struct iocp_overlapped {
     OVERLAPPED ov{};
-    WSABUF wsabuf{};
+    WSABUF wsabufs[io_op::max_iov]{};
+    DWORD wsabuf_count{1};
     io_op* op{nullptr};
     SOCKET accept_sock{INVALID_SOCKET};
     INT peer_len{0};
@@ -100,8 +104,23 @@ void_result iocp_backend::submit(io_op* op) {
 
     auto pkt = std::make_unique<iocp_overlapped>();
     pkt->op = op;
-    pkt->wsabuf.buf = static_cast<CHAR*>(op->buf);
-    pkt->wsabuf.len = static_cast<ULONG>(op->len);
+    if ((op->kind == io_op_kind::send || op->kind == io_op_kind::dgram_send) && op->iov &&
+        op->iov_count > 0) {
+        const std::size_t cnt = (std::min)(op->iov_count, io_op::max_iov);
+        pkt->wsabuf_count = static_cast<DWORD>(cnt);
+        for (std::size_t i = 0; i < cnt; ++i) {
+            const std::size_t clamped =
+                (std::min)(op->iov[i].len, static_cast<std::size_t>((std::numeric_limits<ULONG>::max)()));
+            pkt->wsabufs[i].buf = const_cast<CHAR*>(static_cast<const CHAR*>(op->iov[i].buf));
+            pkt->wsabufs[i].len = static_cast<ULONG>(clamped);
+        }
+    } else {
+        const std::size_t clamped =
+            (std::min)(op->len, static_cast<std::size_t>((std::numeric_limits<ULONG>::max)()));
+        pkt->wsabuf_count = 1;
+        pkt->wsabufs[0].buf = static_cast<CHAR*>(op->buf);
+        pkt->wsabufs[0].len = static_cast<ULONG>(clamped);
+    }
 
     SOCKET sock = static_cast<SOCKET>(op->fd);
     DWORD flags = 0;
@@ -110,13 +129,13 @@ void_result iocp_backend::submit(io_op* op) {
 
     if (op->kind == io_op_kind::dgram_recv && op->peer_addr && op->peer_addr_len) {
         pkt->peer_len = static_cast<INT>(*op->peer_addr_len);
-        rc = ::WSARecvFrom(sock, &pkt->wsabuf, 1, &transferred, &flags,
+        rc = ::WSARecvFrom(sock, pkt->wsabufs, 1, &transferred, &flags,
                            reinterpret_cast<sockaddr*>(op->peer_addr), &pkt->peer_len, &pkt->ov,
                            nullptr);
     } else if (op->kind == io_op_kind::recv || op->kind == io_op_kind::dgram_recv) {
-        rc = ::WSARecv(sock, &pkt->wsabuf, 1, &transferred, &flags, &pkt->ov, nullptr);
+        rc = ::WSARecv(sock, pkt->wsabufs, 1, &transferred, &flags, &pkt->ov, nullptr);
     } else if (op->kind == io_op_kind::send || op->kind == io_op_kind::dgram_send) {
-        rc = ::WSASend(sock, &pkt->wsabuf, 1, &transferred, 0, &pkt->ov, nullptr);
+        rc = ::WSASend(sock, pkt->wsabufs, pkt->wsabuf_count, &transferred, 0, &pkt->ov, nullptr);
     } else if (op->kind == io_op_kind::accept) {
         LPFN_ACCEPTEX accept_ex = nullptr;
         GUID guid = WSAID_ACCEPTEX;
@@ -192,7 +211,13 @@ std::size_t iocp_backend::wait(std::chrono::milliseconds timeout, std::vector<io
     if (!immediate_ready_.empty()) {
         out.insert(out.end(), immediate_ready_.begin(), immediate_ready_.end());
         immediate_ready_.clear();
-        return out.size() - before;
+        if (++immediate_streak_ < k_max_immediate_streak) {
+            return out.size() - before;
+        }
+        immediate_streak_ = 0;
+        timeout = std::chrono::milliseconds(0);
+    } else {
+        immediate_streak_ = 0;
     }
 
     if (!pending_connects_.empty()) {
@@ -242,7 +267,7 @@ std::size_t iocp_backend::wait(std::chrono::milliseconds timeout, std::vector<io
     BOOL ok = ::GetQueuedCompletionStatusEx(static_cast<HANDLE>(iocp_), entries, 64, &count,
                                             static_cast<DWORD>(timeout.count()), FALSE);
     if (!ok || count == 0) {
-        return 0;
+        return out.size() - before;
     }
 
     for (ULONG i = 0; i < count; ++i) {

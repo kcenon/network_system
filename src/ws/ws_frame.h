@@ -52,6 +52,10 @@ struct ws_limits {
 [[nodiscard]] KCENON_NETWORK_API result<std::vector<std::uint8_t>> encode_ws_frame(
     const ws_frame& frame, bool mask);
 
+// Encode a single RFC 6455 frame directly from a payload span without copying into ws_frame.
+[[nodiscard]] KCENON_NETWORK_API result<std::vector<std::uint8_t>> encode_ws_frame_view(
+    bool fin, ws_opcode opcode, bool rsv1, std::span<const std::uint8_t> payload, bool mask);
+
 // Incremental RFC 6455 frame decoder enforcing masking direction, RSV==0, control frame rules, and
 // UTF-8.
 class KCENON_NETWORK_API ws_frame_decoder {
@@ -69,6 +73,7 @@ private:
     bool expect_masked_;
     ws_limits limits_;
     std::vector<std::uint8_t> buf_;
+    std::size_t read_pos_{0};
 };
 
 }  // namespace kcenon::network::ws_internal

@@ -156,17 +156,36 @@ gh workflow run network-load-tests.yml --field update_baseline=true
 
 Results are collected per platform (Ubuntu/macOS/Windows) and can be reviewed before merging into BASELINE.md.
 
-### Expected Metrics (Placeholder)
+### Measured Loopback Metrics (64-byte ping-pong, 1000 iterations)
 
-Once the first baseline run completes, this section will contain a table like:
+Measured via `tcp_facade` (with `set_span_receive_callback`), `udp_facade`, and `websocket_facade` over `127.0.0.1` loopback in Release (`-O2`, 100 warmup messages followed by 1000 timed echo roundtrips; median of 3 runs on `darwin-arm64`):
 
 | Protocol   | Throughput   | Latency P50  | Latency P95  | Latency P99  | Memory (RSS) | Platform     |
 |------------|--------------|--------------|--------------|--------------|--------------|--------------|
-| TCP        | TBD msg/s    | TBD ms       | TBD ms       | TBD ms       | TBD MB       | ubuntu-22.04 |
-| UDP        | TBD msg/s    | TBD ms       | TBD ms       | TBD ms       | TBD MB       | ubuntu-22.04 |
-| WebSocket  | TBD msg/s    | TBD ms       | TBD ms       | TBD ms       | TBD MB       | ubuntu-22.04 |
+| TCP        | 25,349 msg/s | 0.037 ms     | 0.064 ms     | 0.083 ms     | 2.00 MB      | darwin-arm64 |
+| UDP        | 35,707 msg/s | 0.028 ms     | 0.034 ms     | 0.038 ms     | 2.28 MB      | darwin-arm64 |
+| WebSocket  | 32,694 msg/s | 0.030 ms     | 0.039 ms     | 0.046 ms     | 2.52 MB      | darwin-arm64 |
 
-These metrics will be updated automatically by the CI pipeline using `scripts/update_baseline.py`.
+### Standalone Runtime and Protocol Benchmarks (Before vs After)
+
+Measured using the CI A/B harness (`tests/bench/bench_runtime.cpp` and `tests/bench/bench_protocols.cpp`, compiled with `g++ -std=c++20 -O2`, 5 rounds via `compare_benchmarks.py` comparing `origin/main` `5b442c85` vs optimized `HEAD` on Apple Silicon `darwin-arm64`, `kqueue` backend):
+
+| Benchmark | Pre-Optimization (Median) | Optimized (Median) | Delta |
+|-----------|---------------------------|--------------------|-------|
+| `BM_TimerHeapScheduleFire` | 31.40 us | 167.07 ns | -99.5% |
+| `BM_WebSocketMaskedCodec1KB` | 1.67 us | 255.98 ns | -84.6% |
+| `BM_H2HpackRoundtrip` | 2.55 us | 1.06 us | -58.5% |
+| `BM_H2Conn4KDuplex` | 4.51 us | 1.91 us | -57.6% |
+| `BM_OsLoopOneWayP99` | 3.79 us | 1.79 us | -52.7% |
+| `BM_Http1Parse1KB` | 340.82 ns | 282.62 ns | -17.1% |
+| `BM_OsLoopOneWayP50` | 1.88 us | 1.58 us | -15.5% |
+| `BM_GrpcFrame4KCodec` | 193.63 ns | 191.54 ns | -1.1% |
+| `BM_WsDeflate4KCodec` | 10.16 us | 10.07 us | -0.9% |
+| `BM_GrpcGzip4KCodec` | 30.78 us | 30.63 us | -0.5% |
+| `BM_H3QpackRoundtrip` | 1.53 us | 1.53 us | -0.1% |
+| `BM_SlotTableAllocLookupRelease` | 24.08 ns | 24.07 ns | -0.0% |
+
+Note: Linux/Windows CI runners update per-platform numbers using `scripts/update_baseline.py`.
 
 ---
 

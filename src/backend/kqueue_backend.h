@@ -34,17 +34,28 @@ public:
     void wake() noexcept override;
 
 private:
-    static constexpr std::uintptr_t wake_ident = 0x57414B45ULL;
+    struct fd_slots {
+        io_op* read_op{nullptr};
+        io_op* write_op{nullptr};
+    };
 
-    void try_drive_recv(io_op* op, std::vector<io_completion>& out);
-    void try_drive_send(io_op* op, std::vector<io_completion>& out);
-    void try_drive_accept(io_op* op, std::vector<io_completion>& out);
-    void try_drive_connect(io_op* op, std::vector<io_completion>& out);
+    static constexpr std::uintptr_t wake_ident = 0x57414B45ULL;
+    static constexpr native_socket_t k_dense_fd_limit = 65536;
+
+    fd_slots* find_slots(native_socket_t fd) noexcept;
+    fd_slots& ensure_slots(native_socket_t fd);
+    void set_read_op(fd_slots& s, io_op* op) noexcept;
+    void set_write_op(fd_slots& s, io_op* op) noexcept;
+
+    void try_drive_recv(io_op* op, fd_slots& slots, std::vector<io_completion>& out);
+    void try_drive_send(io_op* op, fd_slots& slots, std::vector<io_completion>& out);
+    void try_drive_accept(io_op* op, fd_slots& slots, std::vector<io_completion>& out);
+    void try_drive_connect(io_op* op, fd_slots& slots, std::vector<io_completion>& out);
 
     int kq_{-1};
-    std::unordered_map<native_socket_t, io_token> attached_;
-    std::unordered_map<native_socket_t, io_op*> pending_recv_;
-    std::unordered_map<native_socket_t, io_op*> pending_send_;
+    std::vector<fd_slots> dense_slots_;
+    std::unordered_map<native_socket_t, fd_slots> overflow_slots_;
+    std::size_t pending_op_count_{0};
     std::vector<io_completion> immediate_ready_;
 };
 

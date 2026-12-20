@@ -11,6 +11,7 @@
 #include <kcenon/network/observability.h>
 #include <kcenon/network/result.h>
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -89,10 +90,11 @@ private:
 
     void arm_read_locked();
     void flush_send_queue();
-    void arm_write_stall_timer();
+    void arm_write_stall_timer(clock_source::duration delay);
     void cancel_write_stall_timer();
-    void arm_read_idle_timer();
+    void arm_read_idle_timer(clock_source::duration delay);
     void cancel_read_idle_timer();
+    [[nodiscard]] clock_source::time_point current_time() const noexcept;
 
     io_backend* backend_;
     event_loop* loop_;
@@ -103,14 +105,16 @@ private:
 
     send_queue queue_;
     std::vector<std::uint8_t> recv_buf_;
-    std::vector<std::uint8_t> active_send_buf_;
+    std::array<io_iovec, io_op::max_iov> send_iov_{};
 
-    std::unique_ptr<io_op> recv_op_;
-    std::unique_ptr<io_op> send_op_;
+    io_op recv_op_{};
+    io_op send_op_{};
     bool recv_in_flight_{false};
     bool send_in_flight_{false};
     bool closed_{false};
 
+    clock_source::time_point last_read_ts_{};
+    clock_source::time_point last_write_ts_{};
     timer_id write_stall_tid_{};
     timer_id read_idle_tid_{};
 
