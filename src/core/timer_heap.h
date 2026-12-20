@@ -36,23 +36,30 @@ public:
     using callback_t = std::function<void()>;
 
     [[nodiscard]] timer_id schedule(time_point deadline, callback_t cb) {
-        heap_.reserve(heap_.size() + 1);
         const std::uint64_t id = ++next_id_;
         const std::uint32_t gen = 1;
-        records_[id] = record{gen, true, std::move(cb)};
-        heap_push(heap_node{deadline, id, gen});
+        auto [it, inserted] = records_.emplace(id, record{gen, std::move(cb)});
+        (void)inserted;
+        try {
+            heap_push(heap_node{deadline, id, gen});
+        } catch (...) {
+            records_.erase(it);
+            throw;
+        }
         return timer_id{id, gen};
     }
 
     [[nodiscard]] bool cancel(timer_id tid) noexcept {
         auto it = records_.find(tid.id);
-        if (it == records_.end() || !it->second.active || it->second.generation != tid.generation) {
+        if (it == records_.end() || it->second.generation != tid.generation) {
             return false;
         }
-        it->second.active = false;
-        it->second.cb = nullptr;
-        ++it->second.generation;
-        ++cancelled_since_gc_;
+        records_.erase(it);
+        if (records_.empty()) {
+            heap_.clear();
+        } else if (heap_.size() > 64 && heap_.size() > records_.size() * 2) {
+            compact_heap();
+        }
         return true;
     }
 
@@ -78,6 +85,8 @@ public:
     std::size_t fire_due(time_point now) {
         std::size_t fired = 0;
         std::vector<callback_t> ready;
+        ready.swap(ready_scratch_);
+        ready.clear();
 
         while (!heap_.empty()) {
             prune_top();
@@ -86,8 +95,7 @@ public:
             }
             heap_node top = heap_pop();
             auto it = records_.find(top.id);
-            if (it == records_.end() || !it->second.active ||
-                it->second.generation != top.generation) {
+            if (it == records_.end() || it->second.generation != top.generation) {
                 continue;
             }
             callback_t cb = std::move(it->second.cb);
@@ -101,17 +109,13 @@ public:
             cb();
             ++fired;
         }
-        maybe_gc();
+        ready.clear();
+        ready_scratch_.swap(ready);
         return fired;
     }
 
     [[nodiscard]] std::size_t active_count() const noexcept {
-        std::size_t count = 0;
-        for (const auto& kv : records_) {
-            if (kv.second.active)
-                ++count;
-        }
-        return count;
+        return records_.size();
     }
 
 private:
@@ -129,7 +133,6 @@ private:
 
     struct record {
         std::uint32_t generation{0};
-        bool active{false};
         callback_t cb{};
     };
 
@@ -145,33 +148,38 @@ private:
         }
     }
 
-    heap_node heap_pop() {
-        heap_node top = heap_.front();
-        heap_.front() = heap_.back();
-        heap_.pop_back();
-        std::size_t i = 0;
+    void sift_down(std::size_t i) noexcept {
+        const std::size_t n = heap_.size();
         while (true) {
             std::size_t l = 2 * i + 1;
             std::size_t r = 2 * i + 2;
             std::size_t smallest = i;
-            if (l < heap_.size() && heap_[l] < heap_[smallest])
+            if (l < n && heap_[l] < heap_[smallest])
                 smallest = l;
-            if (r < heap_.size() && heap_[r] < heap_[smallest])
+            if (r < n && heap_[r] < heap_[smallest])
                 smallest = r;
             if (smallest == i)
                 break;
             std::swap(heap_[i], heap_[smallest]);
             i = smallest;
         }
+    }
+
+    heap_node heap_pop() noexcept {
+        heap_node top = heap_.front();
+        heap_.front() = heap_.back();
+        heap_.pop_back();
+        if (!heap_.empty()) {
+            sift_down(0);
+        }
         return top;
     }
 
-    void prune_top() {
+    void prune_top() noexcept {
         while (!heap_.empty()) {
             const auto& top = heap_.front();
             auto it = records_.find(top.id);
-            if (it == records_.end() || !it->second.active ||
-                it->second.generation != top.generation) {
+            if (it == records_.end() || it->second.generation != top.generation) {
                 (void)heap_pop();
             } else {
                 break;
@@ -179,22 +187,23 @@ private:
         }
     }
 
-    void maybe_gc() {
-        if (cancelled_since_gc_ < 256)
-            return;
-        for (auto it = records_.begin(); it != records_.end();) {
-            if (!it->second.active) {
-                it = records_.erase(it);
-            } else {
-                ++it;
+    void compact_heap() noexcept {
+        auto w = heap_.begin();
+        for (const auto& node : heap_) {
+            auto it = records_.find(node.id);
+            if (it != records_.end() && it->second.generation == node.generation) {
+                *w++ = node;
             }
         }
-        cancelled_since_gc_ = 0;
+        heap_.erase(w, heap_.end());
+        for (std::size_t i = heap_.size() / 2; i-- > 0;) {
+            sift_down(i);
+        }
     }
 
     std::uint64_t next_id_{0};
-    std::size_t cancelled_since_gc_{0};
     std::vector<heap_node> heap_;
+    std::vector<callback_t> ready_scratch_;
     std::unordered_map<std::uint64_t, record> records_;
 };
 

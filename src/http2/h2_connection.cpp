@@ -5,6 +5,7 @@
 #include "http2/h2_connection.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstring>
 
@@ -35,6 +36,13 @@ void write_u32_be(std::vector<std::uint8_t>& out, std::uint32_t v) {
     out.push_back(static_cast<std::uint8_t>(v & 0xFF));
 }
 
+void store_u32_be(std::uint8_t* dst, std::uint32_t v) noexcept {
+    dst[0] = static_cast<std::uint8_t>((v >> 24) & 0xFF);
+    dst[1] = static_cast<std::uint8_t>((v >> 16) & 0xFF);
+    dst[2] = static_cast<std::uint8_t>((v >> 8) & 0xFF);
+    dst[3] = static_cast<std::uint8_t>(v & 0xFF);
+}
+
 std::uint32_t read_u32_be(const std::uint8_t* p) {
     return (static_cast<std::uint32_t>(p[0]) << 24) | (static_cast<std::uint32_t>(p[1]) << 16) |
            (static_cast<std::uint32_t>(p[2]) << 8) | static_cast<std::uint32_t>(p[3]);
@@ -59,6 +67,7 @@ void h2_connection::start() {
 
 void h2_connection::emit_settings() {
     std::vector<std::uint8_t> payload;
+    payload.reserve(36);
     // SETTINGS_MAX_CONCURRENT_STREAMS (0x3)
     write_u16_be(payload, 0x0003);
     write_u32_be(payload, limits_.max_concurrent_streams);
@@ -87,13 +96,18 @@ void h2_connection::emit_settings() {
 void h2_connection::write_frame(h2_frame_type type, std::uint8_t flags, std::uint32_t stream_id,
                                 std::span<const std::uint8_t> payload) {
     const std::uint32_t len = static_cast<std::uint32_t>(payload.size());
-    tx_buf_.push_back(static_cast<std::uint8_t>((len >> 16) & 0xFF));
-    tx_buf_.push_back(static_cast<std::uint8_t>((len >> 8) & 0xFF));
-    tx_buf_.push_back(static_cast<std::uint8_t>(len & 0xFF));
-    tx_buf_.push_back(static_cast<std::uint8_t>(type));
-    tx_buf_.push_back(flags);
-    write_u32_be(tx_buf_, stream_id & 0x7FFFFFFFU);
-    tx_buf_.insert(tx_buf_.end(), payload.begin(), payload.end());
+    const std::size_t old_sz = tx_buf_.size();
+    tx_buf_.resize(old_sz + 9 + payload.size());
+    std::uint8_t* dst = tx_buf_.data() + old_sz;
+    dst[0] = static_cast<std::uint8_t>((len >> 16) & 0xFF);
+    dst[1] = static_cast<std::uint8_t>((len >> 8) & 0xFF);
+    dst[2] = static_cast<std::uint8_t>(len & 0xFF);
+    dst[3] = static_cast<std::uint8_t>(type);
+    dst[4] = flags;
+    store_u32_be(dst + 5, stream_id & 0x7FFFFFFFU);
+    if (!payload.empty()) {
+        std::memcpy(dst + 9, payload.data(), payload.size());
+    }
 }
 
 std::vector<std::uint8_t> h2_connection::take_outbound() {
@@ -103,7 +117,7 @@ std::vector<std::uint8_t> h2_connection::take_outbound() {
 }
 
 void h2_connection::send_ping(std::uint64_t opaque_data) {
-    std::vector<std::uint8_t> payload(8);
+    std::array<std::uint8_t, 8> payload{};
     for (int i = 0; i < 8; ++i) {
         payload[static_cast<std::size_t>(i)] =
             static_cast<std::uint8_t>((opaque_data >> ((7 - i) * 8)) & 0xFF);
@@ -115,9 +129,9 @@ void h2_connection::send_goaway(http2::h2_error_code err) {
     if (goaway_sent_)
         return;
     goaway_sent_ = true;
-    std::vector<std::uint8_t> payload;
-    write_u32_be(payload, last_peer_stream_id_ & 0x7FFFFFFFU);
-    write_u32_be(payload, static_cast<std::uint32_t>(err));
+    std::array<std::uint8_t, 8> payload{};
+    store_u32_be(payload.data(), last_peer_stream_id_ & 0x7FFFFFFFU);
+    store_u32_be(payload.data() + 4, static_cast<std::uint32_t>(err));
     write_frame(h2_frame_type::goaway, 0x00, 0, payload);
 }
 
@@ -184,37 +198,30 @@ void h2_connection::queue_outbound_body(
     for (const auto& [k, v] : trailers) {
         st.pending_trailers.emplace_back(to_lower_copy(k), v);
     }
-    st.pending_end_stream = true;
+    if (!st.pending_end_stream) {
+        st.pending_end_stream = true;
+        ++pending_send_streams_count_;
+    }
     st.erase_after_send = erase_after_send;
     flush_flow_controlled_data();
 }
 
 void h2_connection::flush_flow_controlled_data() {
+    if (pending_send_streams_count_ == 0) {
+        return;
+    }
     const std::size_t max_df = std::max<std::size_t>(16384, peer_max_frame_size_);
-    std::vector<std::uint32_t> to_erase;
-
-    // RFC 9218 Extensible Priority Scheduler:
-    // Order streams by urgency (0 = highest .. 7 = lowest), non-incremental before incremental,
-    // then stream_id ascending. Incremental streams at the same urgency share bandwidth
-    // round-robin.
-    std::vector<std::uint32_t> active_sids;
-    active_sids.reserve(streams_.size());
-    for (const auto& [sid, st] : streams_) {
+    to_erase_scratch_.clear();
+    active_streams_scratch_.clear();
+    for (auto& [sid, st] : streams_) {
         if (st.pending_end_stream) {
-            active_sids.push_back(sid);
+            active_streams_scratch_.push_back(
+                active_stream_ref{sid, st.priority.urgency, st.priority.incremental, &st});
         }
     }
-    std::sort(active_sids.begin(), active_sids.end(), [&](std::uint32_t a, std::uint32_t b) {
-        const auto& sa = streams_.at(a);
-        const auto& sb = streams_.at(b);
-        if (sa.priority.urgency != sb.priority.urgency) {
-            return sa.priority.urgency < sb.priority.urgency;
-        }
-        if (sa.priority.incremental != sb.priority.incremental) {
-            return !sa.priority.incremental;
-        }
-        return a < b;
-    });
+    if (active_streams_scratch_.empty()) {
+        return;
+    }
 
     auto finish_if_done = [&](std::uint32_t sid, stream_state& st) {
         if (st.pending_offset == st.pending_data.size()) {
@@ -226,73 +233,107 @@ void h2_connection::flush_flow_controlled_data() {
             st.pending_data.clear();
             st.pending_offset = 0;
             st.pending_end_stream = false;
+            if (pending_send_streams_count_ > 0) {
+                --pending_send_streams_count_;
+            }
             if (st.erase_after_send) {
-                to_erase.push_back(sid);
+                to_erase_scratch_.push_back(sid);
             }
         }
     };
 
-    for (std::uint8_t u = 0; u <= 7; ++u) {
-        // 1. Non-incremental streams at urgency u: drain sequentially until blocked or done.
-        for (std::uint32_t sid : active_sids) {
-            auto& st = streams_.at(sid);
-            if (!st.pending_end_stream || st.priority.urgency != u || st.priority.incremental) {
-                continue;
+    auto drain_stream_greedy = [&](std::uint32_t sid, stream_state& st) {
+        while (st.pending_offset < st.pending_data.size()) {
+            const std::int64_t avail = std::min(conn_send_window_, st.send_window);
+            if (avail <= 0)
+                break;
+            const std::size_t remaining = st.pending_data.size() - st.pending_offset;
+            const std::size_t chunk = std::min<std::size_t>(
+                max_df, std::min<std::size_t>(remaining, static_cast<std::size_t>(avail)));
+            const bool last_data = (st.pending_offset + chunk == st.pending_data.size());
+            const bool send_end_stream = last_data && st.pending_trailers.empty();
+            write_frame(h2_frame_type::data,
+                        send_end_stream ? h2_flags::end_stream : std::uint8_t{0}, sid,
+                        std::span<const std::uint8_t>(st.pending_data.data() + st.pending_offset,
+                                                      chunk));
+            st.pending_offset += chunk;
+            conn_send_window_ -= static_cast<std::int64_t>(chunk);
+            st.send_window -= static_cast<std::int64_t>(chunk);
+        }
+        finish_if_done(sid, st);
+    };
+
+    if (active_streams_scratch_.size() == 1) {
+        auto& entry = active_streams_scratch_[0];
+        drain_stream_greedy(entry.sid, *entry.st);
+    } else {
+        // RFC 9218 Extensible Priority Scheduler:
+        // Order streams by urgency (0 = highest .. 7 = lowest), non-incremental before incremental,
+        // then stream_id ascending. Incremental streams at the same urgency share bandwidth
+        // round-robin.
+        std::sort(active_streams_scratch_.begin(), active_streams_scratch_.end(),
+                  [](const active_stream_ref& a, const active_stream_ref& b) {
+                      if (a.urgency != b.urgency) {
+                          return a.urgency < b.urgency;
+                      }
+                      if (a.incremental != b.incremental) {
+                          return !a.incremental;
+                      }
+                      return a.sid < b.sid;
+                  });
+
+        std::size_t idx = 0;
+        const std::size_t total = active_streams_scratch_.size();
+        while (idx < total) {
+            const std::uint8_t u = active_streams_scratch_[idx].urgency;
+            while (idx < total && active_streams_scratch_[idx].urgency == u &&
+                   !active_streams_scratch_[idx].incremental) {
+                drain_stream_greedy(active_streams_scratch_[idx].sid,
+                                    *active_streams_scratch_[idx].st);
+                ++idx;
             }
-            while (st.pending_offset < st.pending_data.size()) {
-                const std::int64_t avail = std::min(conn_send_window_, st.send_window);
-                if (avail <= 0)
-                    break;
-                const std::size_t remaining = st.pending_data.size() - st.pending_offset;
-                const std::size_t chunk = std::min<std::size_t>(
-                    max_df, std::min<std::size_t>(remaining, static_cast<std::size_t>(avail)));
-                const bool last_data = (st.pending_offset + chunk == st.pending_data.size());
-                const bool send_end_stream = last_data && st.pending_trailers.empty();
-                write_frame(h2_frame_type::data,
-                            send_end_stream ? h2_flags::end_stream : std::uint8_t{0}, sid,
+            const std::size_t inc_begin = idx;
+            while (idx < total && active_streams_scratch_[idx].urgency == u) {
+                ++idx;
+            }
+            const std::size_t inc_end = idx;
+            bool progress = (inc_begin < inc_end);
+            while (progress) {
+                progress = false;
+                for (std::size_t k = inc_begin; k < inc_end; ++k) {
+                    auto& entry = active_streams_scratch_[k];
+                    auto& st = *entry.st;
+                    if (!st.pending_end_stream) {
+                        continue;
+                    }
+                    if (st.pending_offset < st.pending_data.size()) {
+                        const std::int64_t avail = std::min(conn_send_window_, st.send_window);
+                        if (avail <= 0)
+                            continue;
+                        const std::size_t remaining = st.pending_data.size() - st.pending_offset;
+                        const std::size_t chunk = std::min<std::size_t>(
+                            max_df,
+                            std::min<std::size_t>(remaining, static_cast<std::size_t>(avail)));
+                        const bool last_data =
+                            (st.pending_offset + chunk == st.pending_data.size());
+                        const bool send_end_stream = last_data && st.pending_trailers.empty();
+                        write_frame(
+                            h2_frame_type::data,
+                            send_end_stream ? h2_flags::end_stream : std::uint8_t{0}, entry.sid,
                             std::span<const std::uint8_t>(
                                 st.pending_data.data() + st.pending_offset, chunk));
-                st.pending_offset += chunk;
-                conn_send_window_ -= static_cast<std::int64_t>(chunk);
-                st.send_window -= static_cast<std::int64_t>(chunk);
-            }
-            finish_if_done(sid, st);
-        }
-
-        // 2. Incremental streams at urgency u: round-robin one DATA frame per stream.
-        bool progress = true;
-        while (progress) {
-            progress = false;
-            for (std::uint32_t sid : active_sids) {
-                auto& st = streams_.at(sid);
-                if (!st.pending_end_stream || st.priority.urgency != u ||
-                    !st.priority.incremental) {
-                    continue;
+                        st.pending_offset += chunk;
+                        conn_send_window_ -= static_cast<std::int64_t>(chunk);
+                        st.send_window -= static_cast<std::int64_t>(chunk);
+                        progress = true;
+                    }
+                    finish_if_done(entry.sid, st);
                 }
-                if (st.pending_offset < st.pending_data.size()) {
-                    const std::int64_t avail = std::min(conn_send_window_, st.send_window);
-                    if (avail <= 0)
-                        continue;
-                    const std::size_t remaining = st.pending_data.size() - st.pending_offset;
-                    const std::size_t chunk = std::min<std::size_t>(
-                        max_df, std::min<std::size_t>(remaining, static_cast<std::size_t>(avail)));
-                    const bool last_data = (st.pending_offset + chunk == st.pending_data.size());
-                    const bool send_end_stream = last_data && st.pending_trailers.empty();
-                    write_frame(h2_frame_type::data,
-                                send_end_stream ? h2_flags::end_stream : std::uint8_t{0}, sid,
-                                std::span<const std::uint8_t>(
-                                    st.pending_data.data() + st.pending_offset, chunk));
-                    st.pending_offset += chunk;
-                    conn_send_window_ -= static_cast<std::int64_t>(chunk);
-                    st.send_window -= static_cast<std::int64_t>(chunk);
-                    progress = true;
-                }
-                finish_if_done(sid, st);
             }
         }
     }
 
-    for (std::uint32_t sid : to_erase) {
+    for (std::uint32_t sid : to_erase_scratch_) {
         streams_.erase(sid);
     }
 }
@@ -312,6 +353,7 @@ result<std::uint32_t> h2_connection::submit_request(
     next_stream_id_ += 2;
 
     header_list_t hdrs;
+    hdrs.reserve(4 + req.headers.size());
     hdrs.emplace_back(":method", req.method.empty() ? "GET" : req.method);
     if (!req.protocol.empty()) {
         // RFC 8441 Extended CONNECT (:protocol pseudo-header)
@@ -344,10 +386,40 @@ result<std::uint32_t> h2_connection::submit_request(
         st.priority = pit->second;
         pending_priorities_.erase(pit);
     }
-    streams_[sid] = std::move(st);
 
     if (has_body || has_trailers) {
-        queue_outbound_body(sid, req.body, trailers, false);
+        const std::int64_t avail = std::min(conn_send_window_, st.send_window);
+        if (pending_send_streams_count_ == 0 &&
+            static_cast<std::int64_t>(req.body.size()) <= avail) {
+            const std::size_t max_df = std::max<std::size_t>(16384, peer_max_frame_size_);
+            std::size_t off = 0;
+            while (off < req.body.size()) {
+                const std::size_t chunk = std::min(max_df, req.body.size() - off);
+                const bool last_data = (off + chunk == req.body.size());
+                const bool send_end_stream = last_data && !has_trailers;
+                write_frame(h2_frame_type::data,
+                            send_end_stream ? h2_flags::end_stream : std::uint8_t{0}, sid,
+                            std::span<const std::uint8_t>(req.body.data() + off, chunk));
+                off += chunk;
+            }
+            conn_send_window_ -= static_cast<std::int64_t>(req.body.size());
+            st.send_window -= static_cast<std::int64_t>(req.body.size());
+            if (has_trailers) {
+                header_list_t norm_trailers;
+                norm_trailers.reserve(trailers.size());
+                for (const auto& [k, v] : trailers) {
+                    norm_trailers.emplace_back(to_lower_copy(k), v);
+                }
+                auto tblock = hpack_.encode(norm_trailers);
+                write_header_block(sid, tblock, true);
+            }
+            streams_.emplace(sid, std::move(st));
+        } else {
+            streams_.emplace(sid, std::move(st));
+            queue_outbound_body(sid, req.body, trailers, false);
+        }
+    } else {
+        streams_.emplace(sid, std::move(st));
     }
     return result<std::uint32_t>::ok(sid);
 }
@@ -359,6 +431,7 @@ void_result h2_connection::submit_response(std::uint32_t stream_id,
                                 "submit_response only valid on HTTP/2 server with non-zero stream");
     }
     header_list_t hdrs;
+    hdrs.reserve(1 + resp.resp.headers.size());
     hdrs.emplace_back(":status", std::to_string(resp.resp.status_code));
     for (const auto& [k, v] : resp.resp.headers) {
         const std::string lk = to_lower_copy(k);
@@ -372,16 +445,51 @@ void_result h2_connection::submit_response(std::uint32_t stream_id,
     auto hblock = hpack_.encode(hdrs);
     write_header_block(stream_id, hblock, !has_body && !has_trailers);
 
-    if (streams_.find(stream_id) == streams_.end()) {
-        stream_state st{};
-        st.send_window = static_cast<std::int64_t>(peer_initial_window_size_);
-        streams_[stream_id] = std::move(st);
+    auto sit = streams_.find(stream_id);
+    std::int64_t st_window = static_cast<std::int64_t>(peer_initial_window_size_);
+    if (sit != streams_.end()) {
+        st_window = sit->second.send_window;
     }
 
     if (has_body || has_trailers) {
-        queue_outbound_body(stream_id, resp.resp.body, resp.trailers, true);
-    } else {
-        streams_.erase(stream_id);
+        const std::int64_t avail = std::min(conn_send_window_, st_window);
+        if (pending_send_streams_count_ == 0 &&
+            static_cast<std::int64_t>(resp.resp.body.size()) <= avail) {
+            const std::size_t max_df = std::max<std::size_t>(16384, peer_max_frame_size_);
+            std::size_t off = 0;
+            const auto& body = resp.resp.body;
+            while (off < body.size()) {
+                const std::size_t chunk = std::min(max_df, body.size() - off);
+                const bool last_data = (off + chunk == body.size());
+                const bool send_end_stream = last_data && !has_trailers;
+                write_frame(h2_frame_type::data,
+                            send_end_stream ? h2_flags::end_stream : std::uint8_t{0}, stream_id,
+                            std::span<const std::uint8_t>(body.data() + off, chunk));
+                off += chunk;
+            }
+            conn_send_window_ -= static_cast<std::int64_t>(body.size());
+            if (has_trailers) {
+                header_list_t norm_trailers;
+                norm_trailers.reserve(resp.trailers.size());
+                for (const auto& [k, v] : resp.trailers) {
+                    norm_trailers.emplace_back(to_lower_copy(k), v);
+                }
+                auto tblock = hpack_.encode(norm_trailers);
+                write_header_block(stream_id, tblock, true);
+            }
+            if (sit != streams_.end()) {
+                streams_.erase(sit);
+            }
+        } else {
+            if (sit == streams_.end()) {
+                stream_state st{};
+                st.send_window = st_window;
+                streams_.emplace(stream_id, std::move(st));
+            }
+            queue_outbound_body(stream_id, resp.resp.body, resp.trailers, true);
+        }
+    } else if (sit != streams_.end()) {
+        streams_.erase(sit);
     }
     return kcenon::network::ok();
 }
@@ -389,44 +497,77 @@ void_result h2_connection::submit_response(std::uint32_t stream_id,
 void_result h2_connection::feed(std::span<const std::uint8_t> data) {
     if (data.empty())
         return kcenon::network::ok();
-    rx_buf_.insert(rx_buf_.end(), data.begin(), data.end());
+
+    const bool using_buf = (rx_offset_ < rx_buf_.size());
+    std::span<const std::uint8_t> src = data;
+    if (using_buf) {
+        rx_buf_.insert(rx_buf_.end(), data.begin(), data.end());
+        src = std::span<const std::uint8_t>(rx_buf_.data() + rx_offset_,
+                                            rx_buf_.size() - rx_offset_);
+    } else {
+        rx_buf_.clear();
+        rx_offset_ = 0;
+    }
+
+    std::size_t off = 0;
 
     if (!preface_received_) {
-        if (rx_buf_.size() < k_client_preface_len)
+        if (src.size() - off < k_client_preface_len) {
+            if (!using_buf) {
+                rx_buf_.assign(data.begin(), data.end());
+                rx_offset_ = 0;
+            }
             return kcenon::network::ok();
-        if (std::memcmp(rx_buf_.data(), k_client_preface, k_client_preface_len) != 0) {
+        }
+        if (std::memcmp(src.data() + off, k_client_preface, k_client_preface_len) != 0) {
             send_goaway(http2::h2_error_code::protocol_error);
             return void_result::err(error_code::protocol_violation,
                                     "invalid HTTP/2 client connection preface");
         }
-        rx_buf_.erase(rx_buf_.begin(),
-                      rx_buf_.begin() + static_cast<std::ptrdiff_t>(k_client_preface_len));
+        off += k_client_preface_len;
         preface_received_ = true;
     }
 
-    while (rx_buf_.size() >= 9) {
-        const std::uint32_t len = (static_cast<std::uint32_t>(rx_buf_[0]) << 16) |
-                                  (static_cast<std::uint32_t>(rx_buf_[1]) << 8) |
-                                  static_cast<std::uint32_t>(rx_buf_[2]);
+    while (src.size() - off >= 9) {
+        const std::uint8_t* hdr = src.data() + off;
+        const std::uint32_t len = (static_cast<std::uint32_t>(hdr[0]) << 16) |
+                                  (static_cast<std::uint32_t>(hdr[1]) << 8) |
+                                  static_cast<std::uint32_t>(hdr[2]);
         if (len > limits_.max_frame_size) {
             send_goaway(http2::h2_error_code::frame_size_error);
             return void_result::err(error_code::protocol_violation,
                                     "HTTP/2 frame exceeds max_frame_size");
         }
-        if (rx_buf_.size() < 9 + len)
-            return kcenon::network::ok();
+        if (src.size() - off < 9 + len) {
+            break;
+        }
 
-        const auto type = static_cast<h2_frame_type>(rx_buf_[3]);
-        const std::uint8_t flags = rx_buf_[4];
-        const std::uint32_t stream_id = read_u32_be(rx_buf_.data() + 5) & 0x7FFFFFFFU;
-        std::vector<std::uint8_t> payload(rx_buf_.begin() + 9,
-                                          rx_buf_.begin() + static_cast<std::ptrdiff_t>(9 + len));
-        rx_buf_.erase(rx_buf_.begin(), rx_buf_.begin() + static_cast<std::ptrdiff_t>(9 + len));
+        const auto type = static_cast<h2_frame_type>(hdr[3]);
+        const std::uint8_t flags = hdr[4];
+        const std::uint32_t stream_id = read_u32_be(hdr + 5) & 0x7FFFFFFFU;
+        const auto payload = src.subspan(off + 9, len);
+        off += 9 + len;
 
         if (auto r = process_frame(type, flags, stream_id, payload); r.is_err()) {
             return r;
         }
     }
+
+    if (using_buf) {
+        rx_offset_ += off;
+        if (rx_offset_ >= rx_buf_.size()) {
+            rx_buf_.clear();
+            rx_offset_ = 0;
+        } else if (rx_offset_ > 0) {
+            rx_buf_.erase(rx_buf_.begin(),
+                          rx_buf_.begin() + static_cast<std::ptrdiff_t>(rx_offset_));
+            rx_offset_ = 0;
+        }
+    } else if (off < src.size()) {
+        rx_buf_.assign(src.begin() + static_cast<std::ptrdiff_t>(off), src.end());
+        rx_offset_ = 0;
+    }
+
     return kcenon::network::ok();
 }
 
@@ -555,10 +696,14 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 auto it = streams_.find(stream_id);
                 if (it != streams_.end()) {
                     if (it->second.send_window + static_cast<std::int64_t>(inc) > 0x7FFFFFFFLL) {
-                        std::vector<std::uint8_t> rst;
-                        write_u32_be(rst, static_cast<std::uint32_t>(
-                                              http2::h2_error_code::flow_control_error));
+                        std::array<std::uint8_t, 4> rst{};
+                        store_u32_be(
+                            rst.data(),
+                            static_cast<std::uint32_t>(http2::h2_error_code::flow_control_error));
                         write_frame(h2_frame_type::rst_stream, 0, stream_id, rst);
+                        if (it->second.pending_end_stream && pending_send_streams_count_ > 0) {
+                            --pending_send_streams_count_;
+                        }
                         streams_.erase(it);
                         return kcenon::network::ok();
                     }
@@ -574,7 +719,12 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 return void_result::err(error_code::protocol_violation, "invalid RST_STREAM");
             }
             const auto reset_err = static_cast<http2::h2_error_code>(read_u32_be(payload.data()));
-            streams_.erase(stream_id);
+            if (auto it = streams_.find(stream_id); it != streams_.end()) {
+                if (it->second.pending_end_stream && pending_send_streams_count_ > 0) {
+                    --pending_send_streams_count_;
+                }
+                streams_.erase(it);
+            }
             if (on_stream_reset_) {
                 on_stream_reset_(stream_id, reset_err);
             }
@@ -595,8 +745,8 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
             }
             if (role_ == h2_role::server && streams_.find(stream_id) == streams_.end()) {
                 if (streams_.size() >= limits_.max_concurrent_streams) {
-                    std::vector<std::uint8_t> rst;
-                    write_u32_be(rst,
+                    std::array<std::uint8_t, 4> rst{};
+                    store_u32_be(rst.data(),
                                  static_cast<std::uint32_t>(http2::h2_error_code::refused_stream));
                     write_frame(h2_frame_type::rst_stream, 0, stream_id, rst);
                     return kcenon::network::ok();
@@ -682,6 +832,7 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                                         "DATA padding exceeds payload");
             }
             const auto body_chunk = payload.subspan(off, payload.size() - off - pad_len);
+            const bool is_end_stream = (flags & h2_flags::end_stream) != 0;
             auto it = streams_.find(stream_id);
             if (it != streams_.end()) {
                 auto& dst = (role_ == h2_role::server) ? it->second.req.body : it->second.resp.body;
@@ -692,12 +843,27 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                 }
                 dst.insert(dst.end(), body_chunk.begin(), body_chunk.end());
                 if (!body_chunk.empty()) {
-                    std::vector<std::uint8_t> wu;
-                    write_u32_be(wu, static_cast<std::uint32_t>(body_chunk.size()));
-                    write_frame(h2_frame_type::window_update, 0, 0, wu);
-                    write_frame(h2_frame_type::window_update, 0, stream_id, wu);
+                    constexpr std::uint32_t k_conn_wu_threshold = 32767U;
+                    conn_recv_consumed_ += static_cast<std::uint32_t>(body_chunk.size());
+                    if (conn_recv_consumed_ >= k_conn_wu_threshold) {
+                        std::array<std::uint8_t, 4> wu{};
+                        store_u32_be(wu.data(), conn_recv_consumed_);
+                        write_frame(h2_frame_type::window_update, 0, 0, wu);
+                        conn_recv_consumed_ = 0;
+                    }
+                    if (!is_end_stream) {
+                        it->second.recv_consumed += static_cast<std::uint32_t>(body_chunk.size());
+                        const std::uint32_t stream_thresh =
+                            std::max<std::uint32_t>(1U, limits_.initial_window_size / 2U);
+                        if (it->second.recv_consumed >= stream_thresh) {
+                            std::array<std::uint8_t, 4> wu{};
+                            store_u32_be(wu.data(), it->second.recv_consumed);
+                            write_frame(h2_frame_type::window_update, 0, stream_id, wu);
+                            it->second.recv_consumed = 0;
+                        }
+                    }
                 }
-                if ((flags & h2_flags::end_stream) != 0) {
+                if (is_end_stream) {
                     if (role_ == h2_role::server) {
                         http2::h2_request req{stream_id, std::move(it->second.req),
                                               std::move(it->second.trailers)};
@@ -706,6 +872,9 @@ void_result h2_connection::process_frame(h2_frame_type type, std::uint8_t flags,
                     } else {
                         http2::h2_response resp{stream_id, std::move(it->second.resp),
                                                 std::move(it->second.trailers)};
+                        if (it->second.pending_end_stream && pending_send_streams_count_ > 0) {
+                            --pending_send_streams_count_;
+                        }
                         streams_.erase(it);
                         if (on_response_)
                             on_response_(resp);
@@ -803,6 +972,9 @@ void_result h2_connection::finish_header_block(std::uint32_t stream_id, bool end
                 on_request_(req);
         } else {
             http2::h2_response resp{stream_id, std::move(st.resp), std::move(st.trailers)};
+            if (st.pending_end_stream && pending_send_streams_count_ > 0) {
+                --pending_send_streams_count_;
+            }
             streams_.erase(stream_id);
             if (on_response_)
                 on_response_(resp);

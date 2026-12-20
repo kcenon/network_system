@@ -195,6 +195,128 @@ void test_http2_sans_io_and_dos_defenses() {
     assert(flood.is_err());
     assert(srv.goaway_sent());
 
+    // 2b. Coalesced multi-frame H2 transfer, flow-control flush, and WINDOW_UPDATE batching
+    {
+        http2_internal::h2_connection h2c(http2_internal::h2_role::client);
+        http2_internal::h2_connection h2s(http2_internal::h2_role::server);
+        std::vector<http2::h2_request> rx_reqs;
+        h2s.set_request_callback([&](const http2::h2_request& r) { rx_reqs.push_back(r); });
+
+        h2c.start();
+        h2s.start();
+        assert(h2s.feed(h2c.take_outbound()).is_ok());
+        assert(h2c.feed(h2s.take_outbound()).is_ok());
+        assert(h2s.feed(h2c.take_outbound()).is_ok());
+
+        http::http_request r_small{};
+        r_small.method = "POST";
+        r_small.target = "/small";
+        r_small.body.assign(4096, 0x5A);
+
+        http::http_request r_large{};
+        r_large.method = "POST";
+        r_large.target = "/large";
+        r_large.body.resize(80 * 1024);
+        for (std::size_t i = 0; i < r_large.body.size(); ++i) {
+            r_large.body[i] = static_cast<std::uint8_t>(i & 0xFFU);
+        }
+
+        auto s1 = h2c.submit_request(r_small, "example.internal");
+        auto s3 = h2c.submit_request(r_large, "example.internal");
+        assert(s1.is_ok() && s3.is_ok());
+
+        for (int round = 0; round < 8 && rx_reqs.size() < 2; ++round) {
+            auto c_out = h2c.take_outbound();
+            if (!c_out.empty()) {
+                assert(h2s.feed(c_out).is_ok());
+            }
+            auto s_out = h2s.take_outbound();
+            if (!s_out.empty()) {
+                assert(h2c.feed(s_out).is_ok());
+            }
+        }
+        assert(rx_reqs.size() == 2);
+        assert(rx_reqs[0].req.body == r_small.body);
+        assert(rx_reqs[1].req.body == r_large.body);
+
+        // Verify batched WINDOW_UPDATE threshold & END_STREAM suppression of stream WINDOW_UPDATE
+        http2::h2_limits wide_lim{};
+        wide_lim.max_frame_size = 65536;
+        http2_internal::h2_connection wc(http2_internal::h2_role::client, wide_lim);
+        http2_internal::h2_connection ws(http2_internal::h2_role::server, wide_lim);
+        std::size_t ws_reqs = 0;
+        ws.set_request_callback([&](const http2::h2_request&) { ++ws_reqs; });
+        wc.start();
+        ws.start();
+        assert(ws.feed(wc.take_outbound()).is_ok());
+        assert(wc.feed(ws.take_outbound()).is_ok());
+        assert(ws.feed(wc.take_outbound()).is_ok());
+        (void)ws.take_outbound();
+
+        // Single tiny END_STREAM request stays below k_conn_wu_threshold -> 0 WINDOW_UPDATEs.
+        http::http_request tiny{};
+        tiny.method = "POST";
+        tiny.target = "/tiny";
+        tiny.body.assign(128, 0x11);
+        assert(wc.submit_request(tiny, "example.internal").is_ok());
+        assert(ws.feed(wc.take_outbound()).is_ok());
+        auto tiny_out = ws.take_outbound();
+        std::size_t wu_conn_tiny = 0;
+        std::size_t wu_stream_tiny = 0;
+        for (std::size_t off = 0; off + 9 <= tiny_out.size();) {
+            const std::uint32_t flen = (static_cast<std::uint32_t>(tiny_out[off]) << 16) |
+                                       (static_cast<std::uint32_t>(tiny_out[off + 1]) << 8) |
+                                       static_cast<std::uint32_t>(tiny_out[off + 2]);
+            const std::uint8_t ftype = tiny_out[off + 3];
+            const std::uint32_t fsid = ((static_cast<std::uint32_t>(tiny_out[off + 5]) & 0x7FU)
+                                        << 24) |
+                                       (static_cast<std::uint32_t>(tiny_out[off + 6]) << 16) |
+                                       (static_cast<std::uint32_t>(tiny_out[off + 7]) << 8) |
+                                       static_cast<std::uint32_t>(tiny_out[off + 8]);
+            if (ftype == 0x08) {
+                if (fsid == 0) {
+                    ++wu_conn_tiny;
+                } else {
+                    ++wu_stream_tiny;
+                }
+            }
+            off += 9U + flen;
+        }
+        assert(ws_reqs == 1 && wu_conn_tiny == 0 && wu_stream_tiny == 0);
+
+        // Single large 40KB END_STREAM DATA frame crosses k_conn_wu_threshold -> connection
+        // WINDOW_UPDATE emitted, stream WINDOW_UPDATE suppressed because stream ended.
+        http::http_request bulk{};
+        bulk.method = "POST";
+        bulk.target = "/bulk";
+        bulk.body.assign(40960, 0x22);
+        assert(wc.submit_request(bulk, "example.internal").is_ok());
+        assert(ws.feed(wc.take_outbound()).is_ok());
+        auto bulk_out = ws.take_outbound();
+        std::size_t wu_conn_bulk = 0;
+        std::size_t wu_stream_bulk = 0;
+        for (std::size_t off = 0; off + 9 <= bulk_out.size();) {
+            const std::uint32_t flen = (static_cast<std::uint32_t>(bulk_out[off]) << 16) |
+                                       (static_cast<std::uint32_t>(bulk_out[off + 1]) << 8) |
+                                       static_cast<std::uint32_t>(bulk_out[off + 2]);
+            const std::uint8_t ftype = bulk_out[off + 3];
+            const std::uint32_t fsid = ((static_cast<std::uint32_t>(bulk_out[off + 5]) & 0x7FU)
+                                        << 24) |
+                                       (static_cast<std::uint32_t>(bulk_out[off + 6]) << 16) |
+                                       (static_cast<std::uint32_t>(bulk_out[off + 7]) << 8) |
+                                       static_cast<std::uint32_t>(bulk_out[off + 8]);
+            if (ftype == 0x08) {
+                if (fsid == 0) {
+                    ++wu_conn_bulk;
+                } else {
+                    ++wu_stream_bulk;
+                }
+            }
+            off += 9U + flen;
+        }
+        assert(ws_reqs == 2 && wu_conn_bulk == 1 && wu_stream_bulk == 0);
+    }
+
     // 3. HTTP/3 varint + QPACK sans-I/O round-trip
     std::vector<std::uint8_t> vb;
     http3::encode_varint(vb, 0);

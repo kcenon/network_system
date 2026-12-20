@@ -45,7 +45,9 @@ private:
     };
 
     void insert_dynamic(std::string name, std::string value);
-    [[nodiscard]] bool lookup(std::size_t index, std::string& name, std::string& value) const;
+    [[nodiscard]] bool lookup_view(std::size_t index, std::string_view& name,
+                                   std::string_view& value) const noexcept;
+    [[nodiscard]] bool lookup_name(std::size_t index, std::string& name) const;
 
     std::size_t max_table_bytes_{4096};
     std::size_t max_header_list_bytes_{65536};

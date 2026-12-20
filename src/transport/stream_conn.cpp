@@ -55,6 +55,10 @@ stream_conn::~stream_conn() {
     }
 }
 
+clock_source::time_point stream_conn::current_time() const noexcept {
+    return (loop_ && loop_->clock()) ? loop_->clock()->now() : clock_source::time_point{};
+}
+
 void_result stream_conn::start_read() {
     if (closed_) {
         return void_result::err(error_code::connection_closed, "connection is closed");
@@ -66,15 +70,15 @@ void_result stream_conn::start_read() {
 void stream_conn::arm_read_locked() {
     if (closed_ || recv_in_flight_)
         return;
-    recv_op_ = std::make_unique<io_op>();
-    recv_op_->token = token_;
-    recv_op_->kind = io_op_kind::recv;
-    recv_op_->fd = fd_;
-    recv_op_->buf = recv_buf_.data();
-    recv_op_->len = recv_buf_.size();
+    recv_op_.reset(token_, io_op_kind::recv, fd_);
+    recv_op_.buf = recv_buf_.data();
+    recv_op_.len = recv_buf_.size();
     recv_in_flight_ = true;
-    arm_read_idle_timer();
-    if (auto r = backend_->submit(recv_op_.get()); r.is_err()) {
+    last_read_ts_ = current_time();
+    if (!read_idle_tid_.valid()) {
+        arm_read_idle_timer(cfg_.read_idle_timeout);
+    }
+    if (auto r = backend_->submit(&recv_op_); r.is_err()) {
         recv_in_flight_ = false;
         close(r.error().code);
     }
@@ -99,22 +103,25 @@ void_result stream_conn::send(std::vector<std::uint8_t> data, send_priority prio
 }
 
 void stream_conn::flush_send_queue() {
-    if (closed_ || send_in_flight_ || !queue_.has_pending())
+    if (closed_ || send_in_flight_)
         return;
-    active_send_buf_ = queue_.peek_front();
-    if (active_send_buf_.empty())
+    const std::size_t cnt = queue_.prepare_write(send_iov_.data(), send_iov_.size());
+    if (cnt == 0)
         return;
 
-    send_op_ = std::make_unique<io_op>();
-    send_op_->token = token_;
-    send_op_->kind = io_op_kind::send;
-    send_op_->fd = fd_;
-    send_op_->buf = active_send_buf_.data();
-    send_op_->len = active_send_buf_.size();
+    send_op_.reset(token_, io_op_kind::send, fd_);
+    send_op_.buf = const_cast<void*>(send_iov_[0].buf);
+    send_op_.len = send_iov_[0].len;
+    send_op_.iov = send_iov_.data();
+    send_op_.iov_count = cnt;
     send_in_flight_ = true;
-    arm_write_stall_timer();
-    if (auto r = backend_->submit(send_op_.get()); r.is_err()) {
+    last_write_ts_ = current_time();
+    if (!write_stall_tid_.valid()) {
+        arm_write_stall_timer(cfg_.write_stall_timeout);
+    }
+    if (auto r = backend_->submit(&send_op_); r.is_err()) {
         send_in_flight_ = false;
+        queue_.abort_write();
         close(r.error().code);
     }
 }
@@ -125,8 +132,8 @@ void stream_conn::on_completion(const io_completion& c) {
 
     if (c.kind == io_op_kind::recv) {
         recv_in_flight_ = false;
-        cancel_read_idle_timer();
         if (c.err != 0) {
+            cancel_read_idle_timer();
             close(c.err);
             return;
         }
@@ -141,13 +148,16 @@ void stream_conn::on_completion(const io_completion& c) {
         }
     } else if (c.kind == io_op_kind::send) {
         send_in_flight_ = false;
-        cancel_write_stall_timer();
         if (c.err != 0) {
+            cancel_write_stall_timer();
             close(c.err);
             return;
         }
-        if (metrics_) {
-            metrics_->bytes_sent.fetch_add(c.bytes, std::memory_order_relaxed);
+        if (c.bytes > 0) {
+            last_write_ts_ = current_time();
+            if (metrics_) {
+                metrics_->bytes_sent.fetch_add(c.bytes, std::memory_order_relaxed);
+            }
         }
         auto tr = queue_.consume(c.bytes);
         if (tr.crossed_low && on_watermark_) {
@@ -157,16 +167,23 @@ void stream_conn::on_completion(const io_completion& c) {
     }
 }
 
-void stream_conn::arm_write_stall_timer() {
-    cancel_write_stall_timer();
-    if (cfg_.disable_write_stall_timeout || !loop_)
+void stream_conn::arm_write_stall_timer(clock_source::duration delay) {
+    if (cfg_.disable_write_stall_timeout || !loop_ || !loop_->clock() || closed_)
         return;
-    write_stall_tid_ = loop_->schedule_timer(cfg_.write_stall_timeout, [this]() {
-        if (!closed_ && send_in_flight_) {
+    write_stall_tid_ = loop_->schedule_timer(delay, [this]() {
+        write_stall_tid_ = timer_id{};
+        if (closed_ || !send_in_flight_)
+            return;
+        const auto elapsed = current_time() - last_write_ts_;
+        if (elapsed >= cfg_.write_stall_timeout) {
             if (metrics_) {
                 metrics_->timeouts_fired.fetch_add(1, std::memory_order_relaxed);
             }
             close(error_code::timed_out);
+        } else {
+            const auto rem = std::chrono::duration_cast<clock_source::duration>(
+                cfg_.write_stall_timeout - elapsed);
+            arm_write_stall_timer(rem);
         }
     });
 }
@@ -178,16 +195,23 @@ void stream_conn::cancel_write_stall_timer() {
     }
 }
 
-void stream_conn::arm_read_idle_timer() {
-    cancel_read_idle_timer();
-    if (cfg_.disable_read_idle_timeout || !loop_)
+void stream_conn::arm_read_idle_timer(clock_source::duration delay) {
+    if (cfg_.disable_read_idle_timeout || !loop_ || !loop_->clock() || closed_)
         return;
-    read_idle_tid_ = loop_->schedule_timer(cfg_.read_idle_timeout, [this]() {
-        if (!closed_ && recv_in_flight_) {
+    read_idle_tid_ = loop_->schedule_timer(delay, [this]() {
+        read_idle_tid_ = timer_id{};
+        if (closed_ || !recv_in_flight_)
+            return;
+        const auto elapsed = current_time() - last_read_ts_;
+        if (elapsed >= cfg_.read_idle_timeout) {
             if (metrics_) {
                 metrics_->timeouts_fired.fetch_add(1, std::memory_order_relaxed);
             }
             close(error_code::timed_out);
+        } else {
+            const auto rem = std::chrono::duration_cast<clock_source::duration>(
+                cfg_.read_idle_timeout - elapsed);
+            arm_read_idle_timer(rem);
         }
     });
 }
@@ -205,12 +229,12 @@ void stream_conn::close(int reason) {
     closed_ = true;
     cancel_write_stall_timer();
     cancel_read_idle_timer();
-    if (recv_in_flight_ && recv_op_) {
-        backend_->cancel(recv_op_.get());
+    if (recv_in_flight_) {
+        backend_->cancel(&recv_op_);
         recv_in_flight_ = false;
     }
-    if (send_in_flight_ && send_op_) {
-        backend_->cancel(send_op_.get());
+    if (send_in_flight_) {
+        backend_->cancel(&send_op_);
         send_in_flight_ = false;
     }
     backend_->detach(fd_, token_);

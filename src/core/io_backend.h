@@ -62,8 +62,15 @@ struct io_completion {
     void* op_ptr{nullptr};
 };
 
+struct io_iovec {
+    const void* buf{nullptr};
+    std::size_t len{0};
+};
+
 // Every submitted op transitions atomically via CAS exactly once (REQ-RT-11, ADR-003 section 8).
 struct io_op {
+    static constexpr std::size_t max_iov = 16;
+
     io_token token{};
     io_op_kind kind{io_op_kind::recv};
     native_socket_t fd{invalid_socket};
@@ -72,6 +79,21 @@ struct io_op {
     void* peer_addr{nullptr};  // Optional sockaddr_storage* for dgram_recv
     std::uint32_t* peer_addr_len{nullptr};
     std::atomic<op_state> state{op_state::pending};
+    const io_iovec* iov{nullptr};
+    std::size_t iov_count{0};
+
+    void reset(io_token tok, io_op_kind k, native_socket_t f) noexcept {
+        token = tok;
+        kind = k;
+        fd = f;
+        buf = nullptr;
+        len = 0;
+        peer_addr = nullptr;
+        peer_addr_len = nullptr;
+        state.store(op_state::pending, std::memory_order_relaxed);
+        iov = nullptr;
+        iov_count = 0;
+    }
 
     [[nodiscard]] bool try_finish(op_state target) noexcept {
         op_state expected = op_state::pending;

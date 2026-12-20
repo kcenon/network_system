@@ -8,7 +8,9 @@
 // Strict RFC 7541 section 5.2 validation: rejects >7 padding bits, non-1 padding, and explicit EOS.
 // Zero external dependencies.
 
+#include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -79,9 +81,16 @@ inline constexpr std::array<huffman_sym, 256> k_huffman_table = {{
     {0x3ffffee, 26},
 }};
 
-inline std::vector<std::uint8_t> huffman_encode(std::string_view input) {
-    std::vector<std::uint8_t> out;
-    out.reserve(input.size());
+[[nodiscard]] inline std::size_t huffman_encoded_size(std::string_view input) noexcept {
+    std::size_t bit_len = 0;
+    for (unsigned char ch : input) {
+        bit_len += k_huffman_table[ch].bits;
+    }
+    return (bit_len + 7U) >> 3U;
+}
+
+inline void huffman_encode_into(std::vector<std::uint8_t>& out, std::string_view input) {
+    out.reserve(out.size() + input.size());
     std::uint64_t acc = 0;
     int bits = 0;
     for (unsigned char ch : input) {
@@ -98,6 +107,11 @@ inline std::vector<std::uint8_t> huffman_encode(std::string_view input) {
         const std::uint8_t pad = static_cast<std::uint8_t>((1U << (8 - bits)) - 1U);
         out.push_back(static_cast<std::uint8_t>(((acc << (8 - bits)) | pad) & 0xFF));
     }
+}
+
+inline std::vector<std::uint8_t> huffman_encode(std::string_view input) {
+    std::vector<std::uint8_t> out;
+    huffman_encode_into(out, input);
     return out;
 }
 
@@ -106,66 +120,125 @@ public:
     struct node {
         std::int32_t child[2]{-1, -1};
         std::int16_t sym{-1};  // 0..255 for leaf, -1 for internal
+        std::uint8_t depth{0};
+        bool all_ones{true};
+    };
+
+    struct nibble_transition {
+        std::int16_t next_state{-1};
+        std::int16_t sym{-1};
     };
 
     huffman_trie() {
-        nodes_.reserve(520);
-        nodes_.push_back(node{});
+        std::vector<node> nodes;
+        nodes.reserve(520);
+        nodes.push_back(node{{-1, -1}, -1, 0, true});
         for (int s = 0; s < 256; ++s) {
             const auto& entry = k_huffman_table[static_cast<std::size_t>(s)];
             std::int32_t cur = 0;
             for (int b = entry.bits - 1; b >= 0; --b) {
                 const int bit = static_cast<int>((entry.code >> b) & 1U);
-                if (nodes_[static_cast<std::size_t>(cur)].child[bit] == -1) {
-                    const auto next_idx = static_cast<std::int32_t>(nodes_.size());
-                    nodes_[static_cast<std::size_t>(cur)].child[bit] = next_idx;
-                    nodes_.push_back(node{});
+                if (nodes[static_cast<std::size_t>(cur)].child[bit] == -1) {
+                    const auto next_idx = static_cast<std::int32_t>(nodes.size());
+                    const std::uint8_t next_depth =
+                        static_cast<std::uint8_t>(nodes[static_cast<std::size_t>(cur)].depth + 1U);
+                    const bool next_ones =
+                        nodes[static_cast<std::size_t>(cur)].all_ones && (bit == 1);
+                    nodes[static_cast<std::size_t>(cur)].child[bit] = next_idx;
+                    nodes.push_back(node{{-1, -1}, -1, next_depth, next_ones});
                 }
-                cur = nodes_[static_cast<std::size_t>(cur)].child[bit];
+                cur = nodes[static_cast<std::size_t>(cur)].child[bit];
             }
-            nodes_[static_cast<std::size_t>(cur)].sym = static_cast<std::int16_t>(s);
+            nodes[static_cast<std::size_t>(cur)].sym = static_cast<std::int16_t>(s);
+        }
+
+        // Build 4-bit nibble DFA over internal nodes (min RFC 7541 code is 5 bits,
+        // so at most one symbol can terminate within any 4-bit nibble).
+        std::vector<std::int16_t> state_id(nodes.size(), -1);
+        std::vector<std::size_t> internal_nodes;
+        internal_nodes.reserve(260);
+        for (std::size_t i = 0; i < nodes.size(); ++i) {
+            if (nodes[i].sym < 0) {
+                state_id[i] = static_cast<std::int16_t>(internal_nodes.size());
+                internal_nodes.push_back(i);
+            }
+        }
+
+        table_.resize(internal_nodes.size() * 16U);
+        valid_end_.resize(internal_nodes.size(), 0);
+        for (std::size_t u = 0; u < internal_nodes.size(); ++u) {
+            const std::size_t s = internal_nodes[u];
+            valid_end_[u] =
+                (s == 0 || (nodes[s].all_ones && nodes[s].depth <= 7)) ? std::uint8_t{1}
+                                                                       : std::uint8_t{0};
+            for (std::uint32_t nib = 0; nib < 16U; ++nib) {
+                std::int32_t cur = static_cast<std::int32_t>(s);
+                std::int16_t emitted = -1;
+                bool ok = true;
+                for (int b = 3; b >= 0; --b) {
+                    const int bit = static_cast<int>((nib >> b) & 1U);
+                    const std::int32_t nxt = nodes[static_cast<std::size_t>(cur)].child[bit];
+                    if (nxt == -1) {
+                        ok = false;
+                        break;
+                    }
+                    if (nodes[static_cast<std::size_t>(nxt)].sym >= 0) {
+                        assert(emitted == -1);
+                        emitted = nodes[static_cast<std::size_t>(nxt)].sym;
+                        cur = 0;
+                    } else {
+                        cur = nxt;
+                    }
+                }
+                if (ok) {
+                    table_[u * 16U + nib] =
+                        nibble_transition{state_id[static_cast<std::size_t>(cur)], emitted};
+                } else {
+                    table_[u * 16U + nib] = nibble_transition{-1, -1};
+                }
+            }
         }
     }
 
     [[nodiscard]] bool decode(std::span<const std::uint8_t> encoded, std::size_t max_out_len,
                               std::string& out) const {
         out.clear();
-        std::int32_t cur = 0;
-        int depth = 0;
-        bool all_ones_since_root = true;
+        if (!encoded.empty() && max_out_len > 0) {
+            out.reserve(std::min<std::size_t>(encoded.size() * 2U, max_out_len));
+        }
+        std::int32_t state = 0;
 
         for (std::uint8_t byte : encoded) {
-            for (int i = 7; i >= 0; --i) {
-                const int bit = (byte >> i) & 1;
-                if (bit == 0)
-                    all_ones_since_root = false;
-                const std::int32_t next = nodes_[static_cast<std::size_t>(cur)].child[bit];
-                if (next == -1) {
-                    // Hit EOS or invalid prefix
+            const auto& t0 = table_[static_cast<std::size_t>(state) * 16U + (byte >> 4U)];
+            if (t0.next_state < 0) {
+                return false;
+            }
+            if (t0.sym >= 0) {
+                if (out.size() >= max_out_len) {
                     return false;
                 }
-                cur = next;
-                ++depth;
-                const std::int16_t sym = nodes_[static_cast<std::size_t>(cur)].sym;
-                if (sym >= 0) {
-                    if (out.size() >= max_out_len)
-                        return false;
-                    out.push_back(static_cast<char>(static_cast<unsigned char>(sym)));
-                    cur = 0;
-                    depth = 0;
-                    all_ones_since_root = true;
-                }
+                out.push_back(static_cast<char>(static_cast<unsigned char>(t0.sym)));
             }
+            state = t0.next_state;
+
+            const auto& t1 = table_[static_cast<std::size_t>(state) * 16U + (byte & 0x0FU)];
+            if (t1.next_state < 0) {
+                return false;
+            }
+            if (t1.sym >= 0) {
+                if (out.size() >= max_out_len) {
+                    return false;
+                }
+                out.push_back(static_cast<char>(static_cast<unsigned char>(t1.sym)));
+            }
+            state = t1.next_state;
         }
-        // RFC 7541 section 5.2: trailing padding must be <= 7 bits and all 1s (MSB of EOS)
-        if (depth > 7 || (depth > 0 && !all_ones_since_root)) {
-            return false;
-        }
-        return true;
+        return valid_end_[static_cast<std::size_t>(state)] != 0;
     }
 
 private:
-    std::vector<node> nodes_;
+    std::vector<nibble_transition> table_;
+    std::vector<std::uint8_t> valid_end_;
 };
 
 inline const huffman_trie& global_huffman_trie() {

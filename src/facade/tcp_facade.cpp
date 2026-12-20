@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -51,16 +52,33 @@ void safe_invoke(const Fn& fn, Args&&... args) noexcept {
     }
 }
 
+class tcp_server_event_sink {
+public:
+    virtual ~tcp_server_event_sink() = default;
+    virtual void on_session_recv(const std::string& sid,
+                                 std::span<const std::uint8_t> data) = 0;
+    virtual void on_session_error(const std::string& sid, const error_info& err) = 0;
+    virtual void on_session_closed(internal::io_token tok, const std::string& sid,
+                                   const std::string& peer_ip, bool suppress_disconnect) = 0;
+};
+
+class tcp_span_client_target {
+public:
+    virtual ~tcp_span_client_target() = default;
+    virtual void set_span_receive_callback(tcp_facade::span_receive_callback_t cb) = 0;
+};
+
+class tcp_span_server_target {
+public:
+    virtual ~tcp_span_server_target() = default;
+    virtual void set_span_receive_callback(tcp_facade::server_span_receive_callback_t cb) = 0;
+};
+
 class tcp_session_ops {
 public:
-    using closed_notify_t =
-        std::function<void(internal::io_token, const std::string&, const std::string&, bool)>;
-    using server_recv_t = std::function<void(const std::string&, const std::vector<std::uint8_t>&)>;
-    using server_err_t = std::function<void(const std::string&, const error_info&)>;
-
     virtual ~tcp_session_ops() = default;
-    virtual void set_server_hooks(server_recv_t srv_recv, server_err_t srv_err,
-                                  closed_notify_t on_closed) = 0;
+    virtual void set_server_sink(tcp_server_event_sink* sink) noexcept = 0;
+    virtual void set_span_receive_callback(tcp_facade::span_receive_callback_t cb) = 0;
     virtual void mark_connected() noexcept = 0;
     virtual void set_token(internal::io_token tok) noexcept = 0;
     virtual void attach_plain(std::unique_ptr<internal::stream_conn> conn) = 0;
@@ -133,12 +151,8 @@ public:
     }
 #endif
 
-    void set_server_hooks(server_recv_t srv_recv, server_err_t srv_err,
-                          closed_notify_t on_closed) override {
-        std::lock_guard<std::mutex> lk(mu_);
-        srv_recv_ = std::move(srv_recv);
-        srv_err_ = std::move(srv_err);
-        on_closed_ = std::move(on_closed);
+    void set_server_sink(tcp_server_event_sink* sink) noexcept override {
+        srv_sink_ = sink;
     }
 
     void mark_connected() noexcept override {
@@ -242,6 +256,15 @@ public:
     void set_receive_callback(receive_callback_t cb) override {
         std::lock_guard<std::mutex> lk(mu_);
         on_recv_ = std::move(cb);
+        on_span_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
+    }
+
+    void set_span_receive_callback(tcp_facade::span_receive_callback_t cb) override {
+        std::lock_guard<std::mutex> lk(mu_);
+        on_span_recv_ = std::move(cb);
+        on_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
     }
 
     void set_disconnect_callback(disconnect_callback_t cb) override {
@@ -271,19 +294,25 @@ private:
     }
 
     void handle_recv(const std::uint8_t* data, std::size_t n) {
-        std::vector<std::uint8_t> bytes(data, data + n);
-        receive_callback_t sess_cb;
-        server_recv_t srv_cb;
-        {
+        if (recv_dirty_.load(std::memory_order_acquire)) {
             std::lock_guard<std::mutex> lk(mu_);
-            sess_cb = on_recv_;
-            srv_cb = srv_recv_;
+            loop_recv_ = on_recv_;
+            loop_span_recv_ = on_span_recv_;
+            recv_dirty_.store(false, std::memory_order_release);
         }
+        const std::span<const std::uint8_t> view(data, n);
         // API-Compat section 7.9 (C-16): per-session callback suppresses server callback.
-        if (sess_cb) {
-            safe_invoke(sess_cb, bytes);
-        } else {
-            safe_invoke(srv_cb, id_, bytes);
+        if (loop_span_recv_) {
+            safe_invoke(loop_span_recv_, view);
+            return;
+        }
+        if (loop_recv_) {
+            rx_scratch_.assign(data, data + n);
+            safe_invoke(loop_recv_, rx_scratch_);
+            return;
+        }
+        if (srv_sink_) {
+            srv_sink_->on_session_recv(id_, view);
         }
     }
 
@@ -296,30 +325,34 @@ private:
 
         disconnect_callback_t sess_disc;
         error_callback_t sess_err;
-        server_err_t srv_err;
-        closed_notify_t closed_cb;
+        tcp_server_event_sink* sink = srv_sink_;
+        srv_sink_ = nullptr;
         {
             std::lock_guard<std::mutex> lk(mu_);
             sess_disc = std::move(on_disconn_);
             sess_err = std::move(on_err_);
-            srv_err = std::move(srv_err_);
-            closed_cb = std::move(on_closed_);
             on_recv_ = {};
-            srv_recv_ = {};
+            on_span_recv_ = {};
+            recv_dirty_.store(false, std::memory_order_relaxed);
         }
+        loop_recv_ = {};
+        loop_span_recv_ = {};
+
         if (!suppress_disconnect && reason != 0 && reason != error_code::connection_closed &&
             reason != error_code::cancelled) {
             error_info ei{reason, "session transport error", "network_system"};
             if (sess_err) {
                 safe_invoke(sess_err, ei);
-            } else {
-                safe_invoke(srv_err, id_, ei);
+            } else if (sink) {
+                sink->on_session_error(id_, ei);
             }
         }
         if (!suppress_disconnect) {
             safe_invoke(sess_disc);
         }
-        safe_invoke(closed_cb, token_, id_, peer_ip_, suppress_disconnect);
+        if (sink) {
+            sink->on_session_closed(token_, id_, peer_ip_, suppress_disconnect);
+        }
     }
 
     void close_fd_now() noexcept {
@@ -342,15 +375,20 @@ private:
     bool closed_notified_{false};
 
     std::mutex mu_;
+    std::atomic<bool> recv_dirty_{false};
     receive_callback_t on_recv_;
+    tcp_facade::span_receive_callback_t on_span_recv_;
+    receive_callback_t loop_recv_;
+    tcp_facade::span_receive_callback_t loop_span_recv_;
+    std::vector<std::uint8_t> rx_scratch_;
     disconnect_callback_t on_disconn_;
     error_callback_t on_err_;
-    server_recv_t srv_recv_;
-    server_err_t srv_err_;
-    closed_notify_t on_closed_;
+    tcp_server_event_sink* srv_sink_{nullptr};
 };
 
-class facade_tcp_server final : public interfaces::i_protocol_server {
+class facade_tcp_server final : public interfaces::i_protocol_server,
+                                public tcp_span_server_target,
+                                public tcp_server_event_sink {
 public:
     struct runtime_options {
         std::size_t max_connections{1024};
@@ -603,10 +641,63 @@ public:
     void set_receive_callback(receive_callback_t cb) override {
         std::lock_guard<std::mutex> lk(cb_mu_);
         on_recv_ = std::move(cb);
+        on_span_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
+    }
+    void set_span_receive_callback(tcp_facade::server_span_receive_callback_t cb) override {
+        std::lock_guard<std::mutex> lk(cb_mu_);
+        on_span_recv_ = std::move(cb);
+        on_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
     }
     void set_error_callback(error_callback_t cb) override {
         std::lock_guard<std::mutex> lk(cb_mu_);
         on_err_ = std::move(cb);
+    }
+
+    void on_session_recv(const std::string& sid, std::span<const std::uint8_t> data) override {
+        if (recv_dirty_.load(std::memory_order_acquire)) {
+            std::lock_guard<std::mutex> lk(cb_mu_);
+            loop_on_recv_ = on_recv_;
+            loop_on_span_recv_ = on_span_recv_;
+            recv_dirty_.store(false, std::memory_order_release);
+        }
+        if (loop_on_span_recv_) {
+            safe_invoke(loop_on_span_recv_, sid, data);
+            return;
+        }
+        if (loop_on_recv_) {
+            rx_scratch_.assign(data.begin(), data.end());
+            safe_invoke(loop_on_recv_, sid, rx_scratch_);
+        }
+    }
+
+    void on_session_error(const std::string& sid, const error_info& err) override {
+        error_callback_t cb;
+        {
+            std::lock_guard<std::mutex> lk(cb_mu_);
+            cb = on_err_;
+        }
+        safe_invoke(cb, sid, err);
+    }
+
+    void on_session_closed(internal::io_token closed_tok, const std::string& sid,
+                           const std::string& peer_ip, bool suppress_disconnect) override {
+        if (active_tokens_.erase(closed_tok.pack()) > 0) {
+            active_count_.fetch_sub(1, std::memory_order_acq_rel);
+            decrement_ip_count(peer_ip);
+        }
+        (void)sessions_.remove(closed_tok);
+        if (listener_)
+            listener_->notify_connection_closed();
+        if (!suppress_disconnect) {
+            disconnection_callback_t cb;
+            {
+                std::lock_guard<std::mutex> lk(cb_mu_);
+                cb = on_disconn_;
+            }
+            safe_invoke(cb, sid);
+        }
     }
 
 private:
@@ -640,6 +731,9 @@ private:
         }
 
         running_.store(false, std::memory_order_release);
+        loop_on_recv_ = {};
+        loop_on_span_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
         {
             std::lock_guard<std::mutex> lk(state_mu_);
             loop_finished_ = true;
@@ -699,41 +793,7 @@ private:
             return;
         }
 
-        sess->set_server_hooks(
-            [this](const std::string& s_id, const std::vector<std::uint8_t>& data) {
-                receive_callback_t cb;
-                {
-                    std::lock_guard<std::mutex> lk(cb_mu_);
-                    cb = on_recv_;
-                }
-                safe_invoke(cb, s_id, data);
-            },
-            [this](const std::string& s_id, const error_info& err) {
-                error_callback_t cb;
-                {
-                    std::lock_guard<std::mutex> lk(cb_mu_);
-                    cb = on_err_;
-                }
-                safe_invoke(cb, s_id, err);
-            },
-            [this](internal::io_token closed_tok, const std::string& s_id, const std::string& p_ip,
-                   bool suppress_disconnect) {
-                if (active_tokens_.erase(closed_tok.pack()) > 0) {
-                    active_count_.fetch_sub(1, std::memory_order_acq_rel);
-                    decrement_ip_count(p_ip);
-                }
-                (void)sessions_.remove(closed_tok);
-                if (listener_)
-                    listener_->notify_connection_closed();
-                if (!suppress_disconnect) {
-                    disconnection_callback_t cb;
-                    {
-                        std::lock_guard<std::mutex> lk(cb_mu_);
-                        cb = on_disconn_;
-                    }
-                    safe_invoke(cb, s_id);
-                }
-            });
+        sess->set_server_sink(this);
 
         active_tokens_[tok.pack()] = tok;
         active_count_.fetch_add(1, std::memory_order_acq_rel);
@@ -842,13 +902,19 @@ private:
     bool loop_finished_{true};
 
     std::mutex cb_mu_;
+    std::atomic<bool> recv_dirty_{false};
     connection_callback_t on_conn_;
     disconnection_callback_t on_disconn_;
     receive_callback_t on_recv_;
+    tcp_facade::server_span_receive_callback_t on_span_recv_;
+    receive_callback_t loop_on_recv_;
+    tcp_facade::server_span_receive_callback_t loop_on_span_recv_;
+    std::vector<std::uint8_t> rx_scratch_;
     error_callback_t on_err_;
 };
 
-class facade_tcp_client final : public interfaces::i_protocol_client {
+class facade_tcp_client final : public interfaces::i_protocol_client,
+                                public tcp_span_client_target {
 public:
     struct runtime_options {
         std::chrono::milliseconds connect_timeout{30000};
@@ -1084,6 +1150,29 @@ public:
     void set_receive_callback(receive_callback_t cb) override {
         std::lock_guard<std::mutex> lk(cb_mu_);
         on_recv_ = std::move(cb);
+        on_span_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
+    }
+    void set_span_receive_callback(tcp_facade::span_receive_callback_t cb) override {
+        std::lock_guard<std::mutex> lk(cb_mu_);
+        on_span_recv_ = std::move(cb);
+        on_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
+    }
+    void set_observer(std::shared_ptr<interfaces::connection_observer> observer) override {
+        if (!observer) {
+            set_span_receive_callback({});
+            set_connected_callback({});
+            set_disconnected_callback({});
+            set_error_callback(error_callback_t{});
+            return;
+        }
+        set_span_receive_callback(
+            [observer](std::span<const std::uint8_t> data) { observer->on_receive(data); });
+        set_connected_callback([observer]() { observer->on_connected(); });
+        set_disconnected_callback([observer]() { observer->on_disconnected(); });
+        set_error_callback(error_callback_t{
+            [observer](const error_info& info) { observer->on_error(to_std_error_code(info)); }});
     }
     void set_connected_callback(connected_callback_t cb) override {
         std::lock_guard<std::mutex> lk(cb_mu_);
@@ -1099,6 +1188,23 @@ public:
     }
 
 private:
+    void handle_transport_recv(const std::uint8_t* data, std::size_t n) {
+        if (recv_dirty_.load(std::memory_order_acquire)) {
+            std::lock_guard<std::mutex> lk(cb_mu_);
+            loop_on_recv_ = on_recv_;
+            loop_on_span_recv_ = on_span_recv_;
+            recv_dirty_.store(false, std::memory_order_release);
+        }
+        if (loop_on_span_recv_) {
+            safe_invoke(loop_on_span_recv_, std::span<const std::uint8_t>(data, n));
+            return;
+        }
+        if (loop_on_recv_) {
+            rx_scratch_.assign(data, data + n);
+            safe_invoke(loop_on_recv_, rx_scratch_);
+        }
+    }
+
     void_result setup_connected_transport() {
         internal::stream_conn_config sccfg{};
         sccfg.read_idle_timeout = opts_.read_idle_timeout;
@@ -1112,13 +1218,7 @@ private:
         if (sec_.mode == transport_mode::plaintext) {
             plain_conn_ = std::move(sc_res.value());
             plain_conn_->set_recv_callback([this](const std::uint8_t* data, std::size_t n) {
-                std::vector<std::uint8_t> bytes(data, data + n);
-                receive_callback_t cb;
-                {
-                    std::lock_guard<std::mutex> lk(cb_mu_);
-                    cb = on_recv_;
-                }
-                safe_invoke(cb, bytes);
+                handle_transport_recv(data, n);
             });
             plain_conn_->set_close_callback(
                 [this](int reason) { handle_transport_closed(reason); });
@@ -1158,15 +1258,8 @@ private:
             }
             safe_invoke(cb);
         });
-        tls_conn_->set_recv_callback([this](const std::uint8_t* data, std::size_t n) {
-            std::vector<std::uint8_t> bytes(data, data + n);
-            receive_callback_t cb;
-            {
-                std::lock_guard<std::mutex> lk(cb_mu_);
-                cb = on_recv_;
-            }
-            safe_invoke(cb, bytes);
-        });
+        tls_conn_->set_recv_callback(
+            [this](const std::uint8_t* data, std::size_t n) { handle_transport_recv(data, n); });
         tls_conn_->set_close_callback([this](int reason) { handle_transport_closed(reason); });
         return tls_conn_->start();
 #else
@@ -1246,6 +1339,9 @@ private:
         const bool was_connected = connected_.exchange(false, std::memory_order_acq_rel);
         const bool suppress = explicit_stop_.load(std::memory_order_acquire);
         cleanup_on_loop();
+        loop_on_recv_ = {};
+        loop_on_span_recv_ = {};
+        recv_dirty_.store(true, std::memory_order_release);
         if (!suppress && was_connected) {
             disconnected_callback_t cb;
             {
@@ -1293,7 +1389,12 @@ private:
     bool loop_finished_{true};
 
     std::mutex cb_mu_;
+    std::atomic<bool> recv_dirty_{false};
     receive_callback_t on_recv_;
+    tcp_facade::span_receive_callback_t on_span_recv_;
+    receive_callback_t loop_on_recv_;
+    tcp_facade::span_receive_callback_t loop_on_span_recv_;
+    std::vector<std::uint8_t> rx_scratch_;
     connected_callback_t on_conn_;
     disconnected_callback_t on_disconn_;
     error_callback_t on_err_;
@@ -1461,6 +1562,49 @@ result<std::shared_ptr<interfaces::i_protocol_client>> tcp_facade::create_client
     return result<std::shared_ptr<interfaces::i_protocol_client>>::ok(
         std::make_shared<facade_tcp_client>(std::move(client_id), std::move(security), opts,
                                             metrics, env));
+}
+
+void_result tcp_facade::set_span_receive_callback(
+    const std::shared_ptr<interfaces::i_session>& session, span_receive_callback_t cb) {
+    if (!session) {
+        return void_result::err(error_code::invalid_argument, "null session");
+    }
+    auto* target = dynamic_cast<tcp_session_ops*>(session.get());
+    if (!target) {
+        return void_result::err(error_code::operation_not_supported,
+                                "session does not support zero-copy span receive callbacks");
+    }
+    target->set_span_receive_callback(std::move(cb));
+    return kcenon::network::ok();
+}
+
+void_result tcp_facade::set_span_receive_callback(
+    const std::shared_ptr<interfaces::i_protocol_client>& client, span_receive_callback_t cb) {
+    if (!client) {
+        return void_result::err(error_code::invalid_argument, "null client");
+    }
+    auto* target = dynamic_cast<tcp_span_client_target*>(client.get());
+    if (!target) {
+        return void_result::err(error_code::operation_not_supported,
+                                "client does not support zero-copy span receive callbacks");
+    }
+    target->set_span_receive_callback(std::move(cb));
+    return kcenon::network::ok();
+}
+
+void_result tcp_facade::set_span_receive_callback(
+    const std::shared_ptr<interfaces::i_protocol_server>& server,
+    server_span_receive_callback_t cb) {
+    if (!server) {
+        return void_result::err(error_code::invalid_argument, "null server");
+    }
+    auto* target = dynamic_cast<tcp_span_server_target*>(server.get());
+    if (!target) {
+        return void_result::err(error_code::operation_not_supported,
+                                "server does not support zero-copy span receive callbacks");
+    }
+    target->set_span_receive_callback(std::move(cb));
+    return kcenon::network::ok();
 }
 
 }  // namespace facade

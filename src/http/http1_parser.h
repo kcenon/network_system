@@ -65,6 +65,12 @@ public:
         req_ = http_request{};
         content_length_ = 0;
         current_chunk_remaining_ = 0;
+        if (read_pos_ >= buf_.size()) {
+            buf_.clear();
+        } else if (read_pos_ > 0) {
+            buf_.erase(0, read_pos_);
+        }
+        read_pos_ = 0;
     }
 
 private:
@@ -83,10 +89,10 @@ private:
     http_limits limits_;
     parse_state state_{parse_state::headers};
     std::string buf_;
+    std::size_t read_pos_{0};
     http_request req_{};
     std::size_t content_length_{0};
     std::size_t current_chunk_remaining_{0};
-    bool expect_no_body_{false};
 };
 
 class KCENON_NETWORK_API http1_response_parser {
@@ -124,6 +130,7 @@ private:
     http_limits limits_;
     parse_state state_{parse_state::headers};
     std::string buf_;
+    std::size_t read_pos_{0};
     http_response resp_{};
     std::size_t content_length_{0};
     std::size_t current_chunk_remaining_{0};

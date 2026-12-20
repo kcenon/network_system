@@ -125,6 +125,30 @@ bool is_valid_close_code(std::uint16_t code) noexcept {
     return true;
 }
 
+void xor_mask_copy(std::uint8_t* dst, const std::uint8_t* src, std::size_t len,
+                   const std::uint8_t key[4]) noexcept {
+    if (len == 0) {
+        return;
+    }
+    const std::uint8_t key8_bytes[8] = {key[0], key[1], key[2], key[3],
+                                        key[0], key[1], key[2], key[3]};
+    std::uint64_t mask64 = 0;
+    std::memcpy(&mask64, key8_bytes, 8);
+
+    std::size_t i = 0;
+    while (i + 8 <= len) {
+        std::uint64_t word = 0;
+        std::memcpy(&word, src + i, 8);
+        word ^= mask64;
+        std::memcpy(dst + i, &word, 8);
+        i += 8;
+    }
+    while (i < len) {
+        dst[i] = src[i] ^ key[i & 3U];
+        ++i;
+    }
+}
+
 }  // namespace
 
 std::string compute_ws_accept_key(std::string_view client_key) {
@@ -176,21 +200,23 @@ bool is_valid_utf8(std::span<const std::uint8_t> bytes) noexcept {
     return true;
 }
 
-result<std::vector<std::uint8_t>> encode_ws_frame(const ws_frame& frame, bool mask) {
-    if (is_control_opcode(frame.opcode)) {
-        if (!frame.fin || frame.payload.size() > 125 || frame.rsv1) {
+result<std::vector<std::uint8_t>> encode_ws_frame_view(bool fin, ws_opcode opcode, bool rsv1,
+                                                       std::span<const std::uint8_t> payload,
+                                                       bool mask) {
+    if (is_control_opcode(opcode)) {
+        if (!fin || payload.size() > 125 || rsv1) {
             return result<std::vector<std::uint8_t>>::err(error_code::protocol_violation,
                                                           "invalid WebSocket control frame");
         }
     }
+    const std::size_t len = payload.size();
     std::vector<std::uint8_t> out;
-    out.reserve(14 + frame.payload.size());
+    out.reserve(14 + len);
     std::uint8_t b0 =
-        static_cast<std::uint8_t>((frame.fin ? 0x80U : 0x00U) | (frame.rsv1 ? 0x40U : 0x00U) |
-                                  (static_cast<std::uint8_t>(frame.opcode) & 0x0FU));
+        static_cast<std::uint8_t>((fin ? 0x80U : 0x00U) | (rsv1 ? 0x40U : 0x00U) |
+                                  (static_cast<std::uint8_t>(opcode) & 0x0FU));
     out.push_back(b0);
 
-    const std::size_t len = frame.payload.size();
     std::uint8_t mask_bit = mask ? 0x80U : 0x00U;
     if (len <= 125) {
         out.push_back(static_cast<std::uint8_t>(mask_bit | len));
@@ -213,22 +239,40 @@ result<std::vector<std::uint8_t>> encode_ws_frame(const ws_frame& frame, bool ma
             return result<std::vector<std::uint8_t>>::err(rng.error());
         }
         out.insert(out.end(), key.begin(), key.end());
-        for (std::size_t i = 0; i < len; ++i) {
-            out.push_back(frame.payload[i] ^ key[i % 4]);
+        if (len > 0) {
+            const std::size_t payload_off = out.size();
+            out.resize(payload_off + len);
+            xor_mask_copy(out.data() + payload_off, payload.data(), len, key.data());
         }
-    } else {
-        out.insert(out.end(), frame.payload.begin(), frame.payload.end());
+    } else if (len > 0) {
+        out.insert(out.end(), payload.begin(), payload.end());
     }
     return result<std::vector<std::uint8_t>>::ok(std::move(out));
 }
 
-result<std::vector<ws_frame>> ws_frame_decoder::feed(std::span<const std::uint8_t> data) {
-    buf_.insert(buf_.end(), data.begin(), data.end());
-    std::vector<ws_frame> frames;
+result<std::vector<std::uint8_t>> encode_ws_frame(const ws_frame& frame, bool mask) {
+    return encode_ws_frame_view(frame.fin, frame.opcode, frame.rsv1, frame.payload, mask);
+}
 
-    while (buf_.size() >= 2) {
-        std::uint8_t b0 = buf_[0];
-        std::uint8_t b1 = buf_[1];
+result<std::vector<ws_frame>> ws_frame_decoder::feed(std::span<const std::uint8_t> data) {
+    const bool using_buf = (read_pos_ < buf_.size());
+    std::span<const std::uint8_t> src = data;
+    if (using_buf) {
+        buf_.insert(buf_.end(), data.begin(), data.end());
+        src = std::span<const std::uint8_t>(buf_.data() + read_pos_, buf_.size() - read_pos_);
+    } else {
+        buf_.clear();
+        read_pos_ = 0;
+    }
+
+    std::vector<ws_frame> frames;
+    std::size_t off = 0;
+
+    while (src.size() - off >= 2) {
+        const std::uint8_t* p = src.data() + off;
+        const std::size_t avail = src.size() - off;
+        std::uint8_t b0 = p[0];
+        std::uint8_t b1 = p[1];
 
         if ((b0 & 0x30U) != 0) {
             return result<std::vector<ws_frame>>::err(
@@ -258,24 +302,24 @@ result<std::vector<ws_frame>> ws_frame_decoder::feed(std::span<const std::uint8_
         std::size_t pos = 2;
         std::uint64_t payload_len = b1 & 0x7FU;
         if (payload_len == 126) {
-            if (buf_.size() < pos + 2)
+            if (avail < pos + 2)
                 break;
-            payload_len = (static_cast<std::uint64_t>(buf_[pos]) << 8) | buf_[pos + 1];
+            payload_len = (static_cast<std::uint64_t>(p[pos]) << 8) | p[pos + 1];
             if (payload_len < 126) {
                 return result<std::vector<ws_frame>>::err(error_code::protocol_violation,
                                                           "non-canonical 16-bit WebSocket length");
             }
             pos += 2;
         } else if (payload_len == 127) {
-            if (buf_.size() < pos + 8)
+            if (avail < pos + 8)
                 break;
-            if ((buf_[pos] & 0x80U) != 0) {
+            if ((p[pos] & 0x80U) != 0) {
                 return result<std::vector<ws_frame>>::err(error_code::protocol_violation,
                                                           "MSB set on 64-bit WebSocket length");
             }
             payload_len = 0;
             for (int i = 0; i < 8; ++i) {
-                payload_len = (payload_len << 8) | buf_[pos + i];
+                payload_len = (payload_len << 8) | p[pos + i];
             }
             if (payload_len <= 0xFFFF) {
                 return result<std::vector<ws_frame>>::err(error_code::protocol_violation,
@@ -298,13 +342,13 @@ result<std::vector<ws_frame>> ws_frame_decoder::feed(std::span<const std::uint8_
 
         std::array<std::uint8_t, 4> mask_key{};
         if (masked) {
-            if (buf_.size() < pos + 4)
+            if (avail < pos + 4)
                 break;
-            std::memcpy(mask_key.data(), buf_.data() + pos, 4);
+            std::memcpy(mask_key.data(), p + pos, 4);
             pos += 4;
         }
 
-        if (buf_.size() < pos + payload_len)
+        if (avail < pos + payload_len)
             break;
 
         ws_frame f{};
@@ -312,9 +356,14 @@ result<std::vector<ws_frame>> ws_frame_decoder::feed(std::span<const std::uint8_
         f.opcode = op;
         f.masked = masked;
         f.rsv1 = rsv1;
-        f.payload.resize(static_cast<std::size_t>(payload_len));
-        for (std::size_t i = 0; i < payload_len; ++i) {
-            f.payload[i] = masked ? (buf_[pos + i] ^ mask_key[i % 4]) : buf_[pos + i];
+        const std::size_t plen = static_cast<std::size_t>(payload_len);
+        if (plen > 0) {
+            f.payload.resize(plen);
+            if (masked) {
+                xor_mask_copy(f.payload.data(), p + pos, plen, mask_key.data());
+            } else {
+                std::memcpy(f.payload.data(), p + pos, plen);
+            }
         }
 
         if (op == ws_opcode::text && fin && !rsv1 && !is_valid_utf8(f.payload)) {
@@ -339,8 +388,22 @@ result<std::vector<ws_frame>> ws_frame_decoder::feed(std::span<const std::uint8_
             }
         }
 
-        buf_.erase(buf_.begin(), buf_.begin() + static_cast<std::ptrdiff_t>(pos + payload_len));
+        off += pos + plen;
         frames.push_back(std::move(f));
+    }
+
+    if (using_buf) {
+        read_pos_ += off;
+        if (read_pos_ >= buf_.size()) {
+            buf_.clear();
+            read_pos_ = 0;
+        } else if (read_pos_ > 0) {
+            buf_.erase(buf_.begin(), buf_.begin() + static_cast<std::ptrdiff_t>(read_pos_));
+            read_pos_ = 0;
+        }
+    } else if (off < src.size()) {
+        buf_.assign(src.begin() + static_cast<std::ptrdiff_t>(off), src.end());
+        read_pos_ = 0;
     }
 
     return result<std::vector<ws_frame>>::ok(std::move(frames));

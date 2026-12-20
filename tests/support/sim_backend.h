@@ -91,12 +91,25 @@ public:
                             0);
                 return kcenon::network::ok();
             }
-            const std::size_t to_send =
-                (max_chunk_ > 0 && op->len > max_chunk_) ? max_chunk_ : op->len;
-            const auto* src = static_cast<const std::uint8_t*>(op->buf);
             auto& peer_q = rx_buffers_[peer_it->second];
-            peer_q.insert(peer_q.end(), src, src + to_send);
-            complete_op(op, op_state::completed, 0, to_send);
+            std::size_t sent = 0;
+            if (op->iov && op->iov_count > 0) {
+                std::size_t budget = (max_chunk_ > 0) ? max_chunk_ : static_cast<std::size_t>(-1);
+                for (std::size_t i = 0; i < op->iov_count && budget > 0; ++i) {
+                    const std::size_t take = std::min(op->iov[i].len, budget);
+                    const auto* src = static_cast<const std::uint8_t*>(op->iov[i].buf);
+                    peer_q.insert(peer_q.end(), src, src + take);
+                    sent += take;
+                    if (max_chunk_ > 0) {
+                        budget -= take;
+                    }
+                }
+            } else {
+                sent = (max_chunk_ > 0 && op->len > max_chunk_) ? max_chunk_ : op->len;
+                const auto* src = static_cast<const std::uint8_t*>(op->buf);
+                peer_q.insert(peer_q.end(), src, src + sent);
+            }
+            complete_op(op, op_state::completed, 0, sent);
             try_satisfy_recvs(peer_it->second);
             return kcenon::network::ok();
         }

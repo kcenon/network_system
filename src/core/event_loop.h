@@ -17,12 +17,13 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <exception>
 #include <functional>
 #include <mutex>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 #include "core/io_backend.h"
@@ -99,6 +100,10 @@ public:
     event_loop(io_backend* backend, const clock_source* clock) noexcept
         : backend_(backend), clock_(clock) {}
 
+    [[nodiscard]] const clock_source* clock() const noexcept {
+        return clock_;
+    }
+
     [[nodiscard]] bool is_on_loop_thread() const noexcept {
         return loop_thread_context::current_loop == this;
     }
@@ -115,14 +120,20 @@ public:
         exception_handler_ = std::move(h);
     }
 
-    // Thread-safe post from any thread; wakes backend if called off-loop.
+    // Thread-safe post from any thread; coalesces wakeups via sleeping handshake.
     void post(task_t fn) {
         {
             std::lock_guard<std::mutex> lk(post_mu_);
             posted_.push_back(std::move(fn));
+            post_pending_.store(true, std::memory_order_seq_cst);
         }
         if (backend_ && !is_on_loop_thread()) {
-            backend_->wake();
+            wait_state expected = wait_state::sleeping;
+            if (wait_state_.compare_exchange_strong(expected, wait_state::woken,
+                                                    std::memory_order_seq_cst,
+                                                    std::memory_order_seq_cst)) {
+                backend_->wake();
+            }
         }
     }
 
@@ -141,8 +152,16 @@ public:
     }
 
     // Dispatch user callback guarded by callback_gate + exception boundary (REQ-API-32, REQ-RT-10)
-    bool dispatch_callback(const task_t& cb) noexcept {
-        if (!cb || !gate_.try_enter()) {
+    template <typename Fn>
+    bool dispatch_callback(Fn&& cb) noexcept {
+        if constexpr (std::is_same_v<std::decay_t<Fn>, task_t> ||
+                      std::is_pointer_v<std::decay_t<Fn>> ||
+                      std::is_same_v<std::decay_t<Fn>, std::nullptr_t>) {
+            if (!cb) {
+                return false;
+            }
+        }
+        if (!gate_.try_enter()) {
             return false;
         }
         ++loop_thread_context::callback_depth;
@@ -162,7 +181,7 @@ public:
     // - Never blocks if called on loop thread or inside callback!
     // - Blocks until active callbacks finish if called from external thread.
     void request_stop() {
-        stop_requested_.store(true, std::memory_order_release);
+        stop_requested_.store(true, std::memory_order_seq_cst);
         if (backend_) {
             backend_->wake();
         }
@@ -194,7 +213,7 @@ public:
         }
 
         // Phase 2: backend wait
-        std::vector<io_completion> completions;
+        completions_scratch_.clear();
         if (backend_) {
             auto wait_ms = max_wait;
             if (clock_) {
@@ -205,37 +224,50 @@ public:
             }
             if (has_posted() || !deferred_.empty() || stop_requested()) {
                 wait_ms = std::chrono::milliseconds(0);
+            } else if (wait_ms.count() > 0) {
+                wait_state_.store(wait_state::sleeping, std::memory_order_seq_cst);
+                if (has_posted() || !deferred_.empty() || stop_requested()) {
+                    wait_state_.store(wait_state::awake, std::memory_order_relaxed);
+                    wait_ms = std::chrono::milliseconds(0);
+                }
             }
-            backend_->wait(wait_ms, completions);
+            backend_->wait(wait_ms, completions_scratch_);
+            wait_state_.store(wait_state::awake, std::memory_order_release);
         }
 
         // Phase 3: drain posted tasks
-        std::deque<task_t> batch;
-        {
+        posted_scratch_.clear();
+        if (post_pending_.load(std::memory_order_acquire)) {
             std::lock_guard<std::mutex> lk(post_mu_);
-            batch.swap(posted_);
+            posted_scratch_.swap(posted_);
+            post_pending_.store(false, std::memory_order_release);
         }
-        for (auto& t : batch) {
+        for (auto& t : posted_scratch_) {
             if (t)
                 t();
         }
+        posted_scratch_.clear();
 
         // Phase 4: dispatch completions
         if (completion_handler_) {
-            for (const auto& c : completions) {
-                if (!gate_.is_closed()) {
-                    dispatch_callback([&]() { completion_handler_(c); });
+            for (const auto& c : completions_scratch_) {
+                if (gate_.is_closed()) {
+                    break;
                 }
+                dispatch_callback([&]() { completion_handler_(c); });
             }
         }
 
         // Phase 5: deferred notifications (REQ-RT-06)
-        std::vector<task_t> def_batch;
-        def_batch.swap(deferred_);
-        for (auto& d : def_batch) {
-            if (d && !gate_.is_closed()) {
-                dispatch_callback(d);
+        if (!deferred_.empty()) {
+            deferred_scratch_.clear();
+            deferred_scratch_.swap(deferred_);
+            for (auto& d : deferred_scratch_) {
+                if (d && !gate_.is_closed()) {
+                    dispatch_callback(d);
+                }
             }
+            deferred_scratch_.clear();
         }
 
         loop_thread_context::current_loop = prev_loop;
@@ -244,9 +276,14 @@ public:
     }
 
 private:
+    enum class wait_state : std::uint8_t {
+        awake = 0,
+        sleeping = 1,
+        woken = 2,
+    };
+
     [[nodiscard]] bool has_posted() const noexcept {
-        std::lock_guard<std::mutex> lk(post_mu_);
-        return !posted_.empty();
+        return post_pending_.load(std::memory_order_seq_cst);
     }
 
     io_backend* backend_;
@@ -257,9 +294,14 @@ private:
     exception_handler_t exception_handler_{};
 
     mutable std::mutex post_mu_;
-    std::deque<task_t> posted_;
+    std::vector<task_t> posted_;
+    std::vector<task_t> posted_scratch_;
     std::vector<task_t> deferred_;
+    std::vector<task_t> deferred_scratch_;
+    std::vector<io_completion> completions_scratch_;
 
+    std::atomic<wait_state> wait_state_{wait_state::awake};
+    std::atomic<bool> post_pending_{false};
     std::atomic<bool> driving_{false};
     std::atomic<bool> stop_requested_{false};
 };

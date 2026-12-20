@@ -6,6 +6,7 @@
 
 #include <openssl/x509v3.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -104,16 +105,24 @@ struct tls_bio_engine::impl {
         shared_snap.reset();
     }
 
-    std::vector<std::uint8_t> drain_network_bio() {
-        std::vector<std::uint8_t> out;
-        std::uint8_t buf[16384];
+    void drain_network_bio_into(std::vector<std::uint8_t>& out) {
         while (true) {
-            int n = ::BIO_read(network_bio, buf, static_cast<int>(sizeof(buf)));
-            if (n <= 0)
+            const std::size_t pending = ::BIO_ctrl_pending(network_bio);
+            if (pending == 0) {
                 break;
-            out.insert(out.end(), buf, buf + n);
+            }
+            const std::size_t chunk = std::min<std::size_t>(pending, 1024U * 1024U);
+            const std::size_t old_sz = out.size();
+            out.resize(old_sz + chunk);
+            int n = ::BIO_read(network_bio, out.data() + old_sz, static_cast<int>(chunk));
+            if (n <= 0) {
+                out.resize(old_sz);
+                break;
+            }
+            if (static_cast<std::size_t>(n) < chunk) {
+                out.resize(old_sz + static_cast<std::size_t>(n));
+            }
         }
-        return out;
     }
 };
 
@@ -429,7 +438,7 @@ result<tls_step_output> tls_bio_engine::drive_handshake() {
             }
         }
     }
-    out.ciphertext_to_send = impl_->drain_network_bio();
+    impl_->drain_network_bio_into(out.ciphertext_to_send);
     out.handshake_complete = impl_->handshake_done;
     return result<tls_step_output>::ok(std::move(out));
 }
@@ -447,20 +456,40 @@ result<tls_step_output> tls_bio_engine::feed_ciphertext(std::span<const std::uin
         offset += static_cast<std::size_t>(w);
 
         if (!impl_->handshake_done) {
-            auto hs = drive_handshake();
-            if (hs.is_err())
-                return hs;
-            auto& ct = hs.value().ciphertext_to_send;
-            out.ciphertext_to_send.insert(out.ciphertext_to_send.end(), ct.begin(), ct.end());
+            int rc = ::SSL_do_handshake(impl_->ssl);
+            if (rc == 1) {
+                impl_->handshake_done = true;
+            } else {
+                int err = ::SSL_get_error(impl_->ssl, rc);
+                if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
+                    return result<tls_step_output>::err(error_code::tls_handshake_failed,
+                                                        "TLS handshake failed");
+                }
+            }
+            impl_->drain_network_bio_into(out.ciphertext_to_send);
         }
 
         if (impl_->handshake_done) {
-            std::uint8_t pbuf[16384];
+            if (out.plaintext_received.capacity() == 0) {
+                out.plaintext_received.reserve(in.size() - offset + static_cast<std::size_t>(w));
+            }
             while (true) {
-                int r = ::SSL_read(impl_->ssl, pbuf, static_cast<int>(sizeof(pbuf)));
-                if (r > 0) {
-                    out.plaintext_received.insert(out.plaintext_received.end(), pbuf, pbuf + r);
+                const int ssl_avail = ::SSL_pending(impl_->ssl);
+                std::size_t read_chunk = 0;
+                if (ssl_avail > 0) {
+                    read_chunk = static_cast<std::size_t>(ssl_avail);
                 } else {
+                    const std::size_t bio_pend = ::BIO_ctrl_pending(impl_->internal_bio);
+                    read_chunk = std::clamp<std::size_t>(bio_pend, 256U, 16384U);
+                }
+                const std::size_t old_sz = out.plaintext_received.size();
+                out.plaintext_received.resize(old_sz + read_chunk);
+                int r = ::SSL_read(impl_->ssl, out.plaintext_received.data() + old_sz,
+                                   static_cast<int>(read_chunk));
+                if (r > 0) {
+                    out.plaintext_received.resize(old_sz + static_cast<std::size_t>(r));
+                } else {
+                    out.plaintext_received.resize(old_sz);
                     int err = ::SSL_get_error(impl_->ssl, r);
                     if (err == SSL_ERROR_ZERO_RETURN) {
                         out.peer_shutdown_received = true;
@@ -476,8 +505,7 @@ result<tls_step_output> tls_bio_engine::feed_ciphertext(std::span<const std::uin
         }
     }
 
-    auto extra_ct = impl_->drain_network_bio();
-    out.ciphertext_to_send.insert(out.ciphertext_to_send.end(), extra_ct.begin(), extra_ct.end());
+    impl_->drain_network_bio_into(out.ciphertext_to_send);
     out.handshake_complete = impl_->handshake_done;
     if ((::SSL_get_shutdown(impl_->ssl) & SSL_RECEIVED_SHUTDOWN) != 0) {
         out.peer_shutdown_received = true;
@@ -492,19 +520,18 @@ result<std::vector<std::uint8_t>> tls_bio_engine::encrypt_plaintext(
                                                       "handshake not complete");
     }
     std::vector<std::uint8_t> out;
+    out.reserve(plain.size() + 64U);
     std::size_t offset = 0;
     while (offset < plain.size()) {
         int w =
             ::SSL_write(impl_->ssl, plain.data() + offset, static_cast<int>(plain.size() - offset));
         if (w > 0) {
             offset += static_cast<std::size_t>(w);
-            auto ct = impl_->drain_network_bio();
-            out.insert(out.end(), ct.begin(), ct.end());
+            impl_->drain_network_bio_into(out);
         } else {
             int err = ::SSL_get_error(impl_->ssl, w);
             if (err == SSL_ERROR_WANT_WRITE) {
-                auto ct = impl_->drain_network_bio();
-                out.insert(out.end(), ct.begin(), ct.end());
+                impl_->drain_network_bio_into(out);
                 continue;
             }
             return result<std::vector<std::uint8_t>>::err(error_code::io_error, "SSL_write failed");
@@ -515,7 +542,9 @@ result<std::vector<std::uint8_t>> tls_bio_engine::encrypt_plaintext(
 
 result<std::vector<std::uint8_t>> tls_bio_engine::initiate_shutdown() {
     (void)::SSL_shutdown(impl_->ssl);
-    return result<std::vector<std::uint8_t>>::ok(impl_->drain_network_bio());
+    std::vector<std::uint8_t> out;
+    impl_->drain_network_bio_into(out);
+    return result<std::vector<std::uint8_t>>::ok(std::move(out));
 }
 
 bool tls_bio_engine::is_handshake_complete() const noexcept {
