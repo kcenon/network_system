@@ -1,8 +1,8 @@
 ---
 doc_id: "NET-PERF-008"
 doc_title: "Network System - Performance Baseline Metrics"
-doc_version: "1.0.0"
-doc_date: "2026-04-04"
+doc_version: "1.1.0"
+doc_date: "2026-12-20"
 doc_status: "Released"
 project: "network_system"
 category: "PERF"
@@ -189,6 +189,60 @@ Note: Linux/Windows CI runners update per-platform numbers using `scripts/update
 
 ---
 
+## Post-`thread_system` P0-P3 (`1e025c97`) / Tier 3 Refresh
+
+Revalidated `network_system` (`2a42834d`) out-of-tree against updated Tier 0-3 `main` checkouts (`common_system` `31978e9`, `thread_system` `1e025c97`, `logger_system` `aa67751`, `database_system` `720ddf5`, `monitoring_system` `d6a8a073`) on an 8-core Apple M1 (`darwin-arm64`, macOS 27.2.1, Apple Clang 21.0.0, `kqueue` backend, OpenSSL 3.5.9).
+
+### Integration Summary
+
+- With `KCENON_NETWORK_STRICT_DEPS=ON`, `kcenon_network_core` links `common_system::common_system` (`31978e9`) and `kcenon_network_integration` links `thread_system::thread_system` (`1e025c97`); `include/kcenon/network/result.h` delegates `Result<T>`, `VoidResult`, and `error_info` directly to `<kcenon/common/patterns/result.h>`.
+- `execution_env` owns dedicated event-loop threads (`kqueue`/`epoll`/`IOCP`), a bounded blocking worker pool, and a reaper thread, while exposing `execution_env_options::external_submit` for optional `kcenon::thread::thread_pool` injection (verified end-to-end with `kcenon::thread::make_callable_job()` over live TCP loopback in `test_facade_e2e`).
+- Core runtime and protocol hot paths (`slot_table`, `timer_heap`, `event_loop`, `stream_conn`, `http1_parser`, `ws_frame`, `hpack`, `h2_connection`, `qpack`, `grpc`) do not dispatch per-message through `thread_system::thread_pool`, preserving all PR #1239 optimizations with zero regressions.
+- Fixed side-effecting `assert(...)` calls in `tests/bench/bench_runtime.cpp`, `tests/bench/bench_protocols.cpp`, and `tests/install/consumer.cpp` so `-O3 -DNDEBUG` Release builds execute cleanly without warnings or stripped setup calls.
+
+### Runtime and Protocol Benchmarks (Post-Tier-3 Refresh, 5-Round Medians)
+
+Measured using the CI harness (`tests/bench/bench_runtime.cpp` and `tests/bench/bench_protocols.cpp`, 1 discarded warmup + 5 rounds, `compare_benchmarks.py` against `2a42834d` same-machine medians):
+
+| Benchmark | Prior `2a42834d` (`-O2`) | Tier 0-3 (`-O2` Median) | Delta (`-O2`) | Tier 0-3 (`-O3 -DNDEBUG` Median) |
+|-----------|-------------------------:|--------------------------:|--------------:|---------------------------------:|
+| `BM_TimerHeapScheduleFire` | 169.84 ns | 166.69 ns | -1.85% | 165.93 ns |
+| `BM_WebSocketMaskedCodec1KB` | 256.52 ns | 264.34 ns | +3.05% | 262.76 ns |
+| `BM_H2HpackRoundtrip` | 1.06 us | 1.07 us | +0.86% | 1.15 us |
+| `BM_H2Conn4KDuplex` | 1.93 us | 1.90 us | -1.54% | 1.91 us |
+| `BM_OsLoopOneWayP99` | 1.79 us | 1.75 us | -2.34% | 1.75 us |
+| `BM_Http1Parse1KB` | 282.62 ns | 283.99 ns | +0.49% | 271.90 ns |
+| `BM_OsLoopOneWayP50` | 1.58 us | 1.58 us | +0.00% | 1.58 us |
+| `BM_GrpcFrame4KCodec` | 191.54 ns | 199.23 ns | +4.01% | 196.39 ns |
+| `BM_WsDeflate4KCodec` | 10.13 us | 10.25 us | +1.20% | 10.23 us |
+| `BM_GrpcGzip4KCodec` | 30.64 us | 30.92 us | +0.91% | 30.86 us |
+| `BM_H3QpackRoundtrip` | 1.54 us | 1.51 us | -1.81% | 1.50 us |
+| `BM_SlotTableAllocLookupRelease` | 23.97 ns | 24.44 ns | +1.94% | 24.21 ns |
+
+Summary from `compare_benchmarks.py`: `0 regressions`, `12 neutral` (`-2.34%` to `+4.01%`, CV `0.3%` to `3.6%`).
+
+### Loopback Facade Revalidation (`STRICT_DEPS=ON`)
+
+Measured over `127.0.0.1` loopback in Release (`-O2 -DNDEBUG`, 100 warmup messages + 1000 timed echo roundtrips, 3-run median on `darwin-arm64`) linked against `common_system` (`31978e9`) and `thread_system` (`1e025c97`):
+
+| Protocol | Throughput | Latency P50 | Latency P95 | Latency P99 | Memory (RSS) | Platform |
+|----------|------------|-------------|-------------|-------------|--------------|----------|
+| TCP | 36,063 msg/s | 0.028 ms | 0.033 ms | 0.041 ms | 2.44 MB | darwin-arm64 |
+| UDP | 37,895 msg/s | 0.026 ms | 0.032 ms | 0.039 ms | 2.73 MB | darwin-arm64 |
+| WebSocket | 34,132 msg/s | 0.029 ms | 0.036 ms | 0.042 ms | 3.00 MB | darwin-arm64 |
+
+### Verification Status
+
+- Release Static+TLS+Examples (`-O3 -DNDEBUG`, `KCENON_NETWORK_STRICT_DEPS=ON`): `16/16` CTest suites passed (including `test_facade_e2e` with `kcenon::thread::thread_pool` + `make_callable_job()`).
+- Release Install + Consumer (`-DCMAKE_BUILD_TYPE=Release`, `kcenon::network_all` and `network_system::network_system`): `2/2` consumer binaries passed.
+- Release No-TLS (`-O3 -DNDEBUG`, `KCENON_NETWORK_STRICT_DEPS=ON`, `KCENON_NETWORK_ENABLE_TLS=OFF`): `13/13` `NO_TLS` CTest suites passed.
+- Release Shared+TLS (`-O3 -DNDEBUG`, `BUILD_SHARED_LIBS=ON`, `KCENON_NETWORK_STRICT_DEPS=ON`): `16/16` CTest suites passed.
+- Release Standalone (`-O3 -DNDEBUG`, `KCENON_NETWORK_STRICT_DEPS=OFF`): `16/16` CTest suites passed.
+- Debug ASan+UBSan (`KCENON_NETWORK_STRICT_DEPS=ON`, `KCENON_NETWORK_ENABLE_TLS=ON`): `16/16` CTest suites passed and `4/4` PV suites passed with 0 sanitizer findings.
+- Debug TSan (`KCENON_NETWORK_STRICT_DEPS=ON`, `KCENON_NETWORK_ENABLE_TLS=ON`, `tsan.supp`): `16/16` CTest suites passed with 0 data races.
+
+---
+
 ## 🔬 Reproducing These Measurements
 
 All baseline metrics can be independently verified:
@@ -238,6 +292,16 @@ MessageThroughput/8KB           48000 ns  47998 ns        14583   # ~21K msg/s
 - **OS optimization**: Kernel/network tuning is irrelevant until real network runs are captured
 - **Loopback testing**: Future network baselines should use consistent loopback or LAN setups
 - **Reproducibility**: The synthetic measurements are deterministic on the same hardware
+
+---
+
+## Historical Changes
+
+| Date | Version | Change |
+|------|---------|--------|
+| 2025-10-26 | 1.0.0 | Initial Phase 0 CPU microbenchmark baseline document created |
+| 2026-12-20 | 1.0.1 | Recorded PR #1239 transport, event-loop, protocol codec, and loopback baselines |
+| 2026-12-20 | 1.1.0 | Revalidated Release/ASan+UBSan/TSan/No-TLS/Shared/Install suites against `common_system` (`31978e9`) and `thread_system` P0-P3 (`1e025c97`), added `thread_pool` `external_submit` E2E test, fixed `-DNDEBUG` checks in bench/install targets, and refreshed benchmark baselines |
 
 ---
 
