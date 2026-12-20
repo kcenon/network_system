@@ -22,8 +22,10 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 
 namespace kcenon::network {
@@ -78,6 +80,17 @@ public:
     using client_config = tcp_client_config;
     using pool_config = core::connection_pool::config;
 
+    /**
+     * @brief Zero-copy span receive callback for a TCP session or client.
+     */
+    using span_receive_callback_t = std::function<void(std::span<const std::uint8_t>)>;
+
+    /**
+     * @brief Zero-copy span receive callback for a TCP server (session id + payload view).
+     */
+    using server_span_receive_callback_t =
+        std::function<void(const std::string&, std::span<const std::uint8_t>)>;
+
     // Compat factory (D10)
     [[nodiscard]] static result<std::shared_ptr<interfaces::i_protocol_server>> create_server(
         const tcp_server_config& cfg, runtime_metrics* metrics = nullptr,
@@ -102,6 +115,34 @@ public:
     create_client_secure(std::string client_id, transport_security security,
                          runtime_metrics* metrics = nullptr, rate_limited_logger* logger = nullptr,
                          const execution_env* env = nullptr);
+
+    /**
+     * @brief Registers a zero-copy span receive callback on a TCP session.
+     * @param session Target session created by tcp_facade.
+     * @param cb Span callback invoked on the I/O loop thread without copying the receive buffer.
+     * @return ok() on success, or invalid_argument / operation_not_supported on failure.
+     */
+    [[nodiscard]] static void_result set_span_receive_callback(
+        const std::shared_ptr<interfaces::i_session>& session, span_receive_callback_t cb);
+
+    /**
+     * @brief Registers a zero-copy span receive callback on a TCP client.
+     * @param client Target client created by tcp_facade.
+     * @param cb Span callback invoked on the I/O loop thread without copying the receive buffer.
+     * @return ok() on success, or invalid_argument / operation_not_supported on failure.
+     */
+    [[nodiscard]] static void_result set_span_receive_callback(
+        const std::shared_ptr<interfaces::i_protocol_client>& client, span_receive_callback_t cb);
+
+    /**
+     * @brief Registers a zero-copy span receive callback on a TCP server.
+     * @param server Target server created by tcp_facade.
+     * @param cb Span callback invoked on the I/O loop thread without copying the receive buffer.
+     * @return ok() on success, or invalid_argument / operation_not_supported on failure.
+     */
+    [[nodiscard]] static void_result set_span_receive_callback(
+        const std::shared_ptr<interfaces::i_protocol_server>& server,
+        server_span_receive_callback_t cb);
 };
 
 }  // namespace facade

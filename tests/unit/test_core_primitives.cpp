@@ -114,6 +114,107 @@ static void test_send_queue() {
     assert(tr2.crossed_low && !q.is_above_high_watermark());
 }
 
+static void test_send_queue_scatter_and_inflight_isolation() {
+    send_queue_limits lim{};
+    lim.max_data_bytes = 512;
+    lim.high_watermark = 100;
+    lim.low_watermark = 40;
+    lim.max_control_bytes = 64;
+
+    send_queue q(lim);
+    assert(q.enqueue(std::vector<std::uint8_t>(64, 0xAA)).is_ok());
+    auto enq2 = q.enqueue(std::vector<std::uint8_t>(64, 0xBB));
+    assert(enq2.is_ok() && enq2.value().crossed_high);
+
+    std::array<io_iovec, 8> iov{};
+    const std::size_t n_slices = q.prepare_write(iov.data(), iov.size());
+    assert(n_slices == 2);
+    assert(iov[0].len == 64 && static_cast<const std::uint8_t*>(iov[0].buf)[0] == 0xAA);
+    assert(iov[1].len == 64 && static_cast<const std::uint8_t*>(iov[1].buf)[0] == 0xBB);
+
+    // Calling prepare_write while a write is already in flight must be rejected.
+    assert(q.prepare_write(iov.data(), iov.size()) == 0);
+
+    // Control frame arriving mid-transfer must NOT redirect consume() to control_q_.
+    assert(q.enqueue(std::vector<std::uint8_t>{0x88, 0x00}, send_priority::control).is_ok());
+    auto tr = q.consume(96);
+    assert(tr.crossed_low);
+    assert(q.control_bytes() == 2);
+    assert(q.data_bytes() == 32);
+
+    // Next write prioritizes the pending control chunk.
+    const std::size_t ctrl_slices = q.prepare_write(iov.data(), iov.size());
+    assert(ctrl_slices == 1 && iov[0].len == 2);
+    assert(static_cast<const std::uint8_t*>(iov[0].buf)[0] == 0x88);
+
+    // abort_write() releases ownership without consuming bytes.
+    q.abort_write();
+    assert(q.control_bytes() == 2);
+    assert(q.prepare_write(iov.data(), iov.size()) == 1);
+    (void)q.consume(2);
+    assert(q.control_bytes() == 0);
+
+    // Remaining tail of the second data chunk is delivered cleanly.
+    assert(q.prepare_write(iov.data(), iov.size()) == 1);
+    assert(iov[0].len == 32);
+    assert(static_cast<const std::uint8_t*>(iov[0].buf)[0] == 0xBB);
+    (void)q.consume(32);
+    assert(q.data_bytes() == 0 && !q.has_pending());
+}
+
+static void test_timer_heap_cancel_churn() {
+    test_support::fake_clock clk(0ms);
+    timer_heap heap;
+    std::vector<timer_id> ids;
+    std::size_t fired = 0;
+
+    for (int i = 0; i < 200; ++i) {
+        ids.push_back(heap.schedule(clk.now() + std::chrono::milliseconds(50 + i),
+                                    [&]() { ++fired; }));
+    }
+    assert(heap.active_count() == 200);
+
+    // Cancel all but indices 5 and 150 to trigger heap compaction.
+    for (int i = 0; i < 200; ++i) {
+        if (i != 5 && i != 150) {
+            assert(heap.cancel(ids[static_cast<std::size_t>(i)]));
+            assert(!heap.cancel(ids[static_cast<std::size_t>(i)]));
+        }
+    }
+    assert(heap.active_count() == 2);
+
+    auto nxt = heap.next_timeout(clk.now());
+    assert(nxt.has_value() && nxt->count() == 55);
+
+    clk.advance(300ms);
+    assert(heap.fire_due(clk.now()) == 2);
+    assert(fired == 2 && heap.active_count() == 0);
+}
+
+static void test_slot_table_batch_reclaim() {
+    slot_table<int> tbl;
+    std::vector<io_token> old_tokens;
+    for (int i = 0; i < 64; ++i) {
+        old_tokens.push_back(tbl.insert(std::make_shared<int>(i)));
+    }
+    assert(tbl.size() == 64);
+
+    for (const auto& t : old_tokens) {
+        assert(tbl.remove(t));
+        assert(tbl.lookup(t) == nullptr);
+    }
+    assert(tbl.size() == 0);
+    assert(tbl.reclaim_deferred() == 64);
+    assert(tbl.reclaim_deferred() == 0);
+
+    for (int i = 0; i < 64; ++i) {
+        auto fresh = tbl.insert(std::make_shared<int>(1000 + i));
+        assert(tbl.lookup(fresh) != nullptr && *tbl.lookup(fresh) == 1000 + i);
+        assert(tbl.lookup(old_tokens[static_cast<std::size_t>(i)]) == nullptr);
+    }
+    assert(tbl.size() == 64);
+}
+
 struct capturing_sink final : log_sink {
     std::vector<std::string> messages;
     void write(log_level, std::string_view, std::string_view msg) override {
@@ -147,6 +248,9 @@ int main() {
     test_slot_table();
     test_timer_heap();
     test_send_queue();
+    test_send_queue_scatter_and_inflight_isolation();
+    test_timer_heap_cancel_churn();
+    test_slot_table_batch_reclaim();
     test_observability_and_rng();
     std::cout << "PASS test_core_primitives: slot_table, timer_heap, send_queue, observability, "
                  "crypto_random\n";

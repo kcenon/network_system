@@ -17,6 +17,8 @@
 #include <span>
 #include <vector>
 
+#include "core/io_backend.h"
+
 namespace kcenon::network::internal {
 
 struct send_queue_limits {
@@ -93,7 +95,54 @@ public:
         return !control_q_.empty() || !data_q_.empty();
     }
 
-    // Copy up to max_bytes from the front chunk for socket write; loop thread only.
+    // Prepare up to max_slices pinned iovec slices for the next write (loop thread only).
+    // Tracks active queue ownership until consume() or abort_write() completes.
+    [[nodiscard]] std::size_t prepare_write(io_iovec* out, std::size_t max_slices) {
+        if (!out || max_slices == 0) {
+            return 0;
+        }
+        std::lock_guard<std::mutex> lk(mu_);
+        if (in_flight_ != active_queue::none) {
+            return 0;
+        }
+        auto fill_from = [&](const std::deque<send_chunk>& q) -> std::size_t {
+            std::size_t count = 0;
+            for (const auto& chunk : q) {
+                const std::size_t rem = chunk.remaining();
+                if (rem == 0) {
+                    continue;
+                }
+                out[count++] = io_iovec{chunk.data(), rem};
+                if (count == max_slices) {
+                    break;
+                }
+            }
+            return count;
+        };
+        if (!control_q_.empty()) {
+            const std::size_t count = fill_from(control_q_);
+            if (count > 0) {
+                in_flight_ = active_queue::control;
+            }
+            return count;
+        }
+        if (!data_q_.empty()) {
+            const std::size_t count = fill_from(data_q_);
+            if (count > 0) {
+                in_flight_ = active_queue::data;
+            }
+            return count;
+        }
+        return 0;
+    }
+
+    // Release active write ownership if a prepared write was not submitted.
+    void abort_write() noexcept {
+        std::lock_guard<std::mutex> lk(mu_);
+        in_flight_ = active_queue::none;
+    }
+
+    // Copy the front chunk for socket write; loop thread only.
     [[nodiscard]] std::vector<std::uint8_t> peek_front() const {
         std::lock_guard<std::mutex> lk(mu_);
         if (!control_q_.empty()) {
@@ -107,32 +156,51 @@ public:
         return {};
     }
 
-    // Advance front chunk after n bytes written; returns watermark transition.
+    // Advance the in-flight queue after n bytes written; returns watermark transition.
     watermark_transition consume(std::size_t n) {
         std::lock_guard<std::mutex> lk(mu_);
         watermark_transition tr{};
-        if (!control_q_.empty()) {
-            auto& c = control_q_.front();
-            const std::size_t step = (n > c.remaining()) ? c.remaining() : n;
-            c.offset += step;
-            control_bytes_ -= step;
-            if (c.remaining() == 0) {
-                control_q_.pop_front();
+        active_queue target = in_flight_;
+        in_flight_ = active_queue::none;
+        if (target == active_queue::none) {
+            if (!control_q_.empty()) {
+                target = active_queue::control;
+            } else if (!data_q_.empty()) {
+                target = active_queue::data;
+            } else {
+                return tr;
+            }
+        }
+        if (target == active_queue::control) {
+            std::size_t rem = n;
+            while (rem > 0 && !control_q_.empty()) {
+                auto& c = control_q_.front();
+                const std::size_t avail = c.remaining();
+                const std::size_t step = (rem > avail) ? avail : rem;
+                c.offset += step;
+                control_bytes_ -= step;
+                rem -= step;
+                if (c.remaining() == 0) {
+                    control_q_.pop_front();
+                }
             }
             return tr;
         }
-        if (!data_q_.empty()) {
+        std::size_t rem = n;
+        while (rem > 0 && !data_q_.empty()) {
             auto& c = data_q_.front();
-            const std::size_t step = (n > c.remaining()) ? c.remaining() : n;
+            const std::size_t avail = c.remaining();
+            const std::size_t step = (rem > avail) ? avail : rem;
             c.offset += step;
             data_bytes_ -= step;
+            rem -= step;
             if (c.remaining() == 0) {
                 data_q_.pop_front();
             }
-            if (above_high_ && data_bytes_ <= limits_.low_watermark) {
-                above_high_ = false;
-                tr.crossed_low = true;
-            }
+        }
+        if (above_high_ && data_bytes_ <= limits_.low_watermark) {
+            above_high_ = false;
+            tr.crossed_low = true;
         }
         return tr;
     }
@@ -159,9 +227,16 @@ public:
         control_bytes_ = 0;
         data_bytes_ = 0;
         above_high_ = false;
+        in_flight_ = active_queue::none;
     }
 
 private:
+    enum class active_queue : std::uint8_t {
+        none = 0,
+        control = 1,
+        data = 2,
+    };
+
     send_queue_limits limits_;
     mutable std::mutex mu_;
     std::deque<send_chunk> control_q_;
@@ -169,6 +244,7 @@ private:
     std::size_t control_bytes_{0};
     std::size_t data_bytes_{0};
     bool above_high_{false};
+    active_queue in_flight_{active_queue::none};
 };
 
 }  // namespace kcenon::network::internal
