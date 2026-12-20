@@ -11,9 +11,10 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <cassert>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -38,6 +39,13 @@ static double seconds_since(hrc::time_point t0) {
     return std::chrono::duration<double>(hrc::now() - t0).count();
 }
 
+static inline void bench_require(bool ok, const char* expr) {
+    if (!ok) [[unlikely]] {
+        std::fprintf(stderr, "benchmark check failed: %s\n", expr);
+        std::abort();
+    }
+}
+
 int main(int argc, char** argv) {
     bool json_mode = false;
     for (int i = 1; i < argc; ++i) {
@@ -57,8 +65,8 @@ int main(int argc, char** argv) {
         for (int i = 0; i < N; ++i) {
             auto tok = tbl.insert(val);
             auto p = tbl.lookup(tok);
-            assert(p != nullptr && *p == 42);
-            assert(tbl.remove(tok));
+            bench_require(p != nullptr && *p == 42, "slot_table lookup");
+            bench_require(tbl.remove(tok), "slot_table remove");
             (void)tbl.reclaim_deferred();
         }
         double sec = seconds_since(t0);
@@ -80,7 +88,7 @@ int main(int argc, char** argv) {
         }
         (void)heap.fire_due(base + std::chrono::seconds(10));
         double sec = seconds_since(t0);
-        assert(fired == N);
+        bench_require(fired == N, "timer_heap fired == N");
         timer_mops = (static_cast<double>(N) / sec) / 1e6;
         timer_ns_per_op = (sec * 1e9) / static_cast<double>(N);
     }
@@ -102,7 +110,7 @@ int main(int argc, char** argv) {
         for (int i = 0; i < N; ++i) {
             http1_response_parser p;
             auto r = p.feed(sp);
-            assert(r.is_ok() && r.value());
+            bench_require(r.is_ok() && r.value(), "http1_response_parser::feed");
         }
         double sec = seconds_since(t0);
         http_mbps =
@@ -119,10 +127,10 @@ int main(int argc, char** argv) {
         auto t0 = hrc::now();
         for (int i = 0; i < N; ++i) {
             auto enc = encode_ws_frame(f, true);
-            assert(enc.is_ok());
+            bench_require(enc.is_ok(), "encode_ws_frame");
             ws_frame_decoder dec(true);
             auto dec_r = dec.feed(enc.value());
-            assert(dec_r.is_ok() && dec_r.value().size() == 1);
+            bench_require(dec_r.is_ok() && dec_r.value().size() == 1, "ws_frame_decoder::feed");
         }
         double sec = seconds_since(t0);
         ws_mbps = (static_cast<double>(N) * 1024.0 / (1024.0 * 1024.0)) / sec;
@@ -138,10 +146,11 @@ int main(int argc, char** argv) {
         event_loop loop(be.get(), &clk);
 
         int sv[2]{-1, -1};
-        assert(::socketpair(AF_UNIX, SOCK_STREAM, 0, sv) == 0);
+        bench_require(::socketpair(AF_UNIX, SOCK_STREAM, 0, sv) == 0, "socketpair");
         for (int fd : sv) {
             int fl = ::fcntl(fd, F_GETFL, 0);
-            assert(::fcntl(fd, F_SETFL, fl | O_NONBLOCK) == 0);
+            bench_require(fl >= 0 && ::fcntl(fd, F_SETFL, fl | O_NONBLOCK) == 0,
+                          "fcntl O_NONBLOCK");
         }
 
         auto c1 = stream_conn::create(be.get(), &loop, sv[0], io_token{1, 1}).value();
@@ -156,7 +165,7 @@ int main(int argc, char** argv) {
 
         bool got = false;
         c2->set_recv_callback([&](const std::uint8_t*, std::size_t) { got = true; });
-        assert(c2->start_read().is_ok());
+        bench_require(c2->start_read().is_ok(), "c2->start_read");
 
         constexpr int ITERS = 2000;
         std::vector<double> samples;
@@ -164,7 +173,7 @@ int main(int argc, char** argv) {
         for (int i = 0; i < ITERS; ++i) {
             got = false;
             auto t0 = hrc::now();
-            assert(c1->send(std::vector<std::uint8_t>(64, 0x42)).is_ok());
+            bench_require(c1->send(std::vector<std::uint8_t>(64, 0x42)).is_ok(), "c1->send");
             while (!got) {
                 loop.run_once(std::chrono::milliseconds(5));
             }
