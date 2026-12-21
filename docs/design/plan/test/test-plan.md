@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-006"
+doc_title: "Test Plan"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Test Plan
 
 > Status: Draft (2026-12-06). The test item table is in `test-items.md`.

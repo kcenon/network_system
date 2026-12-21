@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-071"
+doc_title: "Round 2 Cross-Verification Disposition Record: plan-wbs (`roadmap.md`, `wbs.md`, `risks.md`, `tools/build_trace.py`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Round 2 Cross-Verification Disposition Record: plan-wbs (`roadmap.md`, `wbs.md`, `risks.md`, `tools/build_trace.py`)
 
 Date: 2026-12-06. Disposition rules follow `rulings.md` Section 1. Recorded in each document's revision history (`roadmap.md` Revision 3, `wbs.md` Revision 4, `risks.md` Revision 3; `traceability.md` has script-generated revision rows).

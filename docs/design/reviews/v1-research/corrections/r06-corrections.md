@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-023"
+doc_title: "R6 Cross-Verification Correction Log (corrections_R6)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R6 Cross-Verification Correction Log (corrections_R6)
 
 Target: `research/r06-prior-art.md`. Input: `reviews/v1-research/v1-r06.md`. Written: 2026-12-06.

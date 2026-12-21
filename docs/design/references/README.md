@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-060"
+doc_title: "Reference Materials (`references/`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Reference Materials (`references/`)
 
 > 2026-12-07. A centralized evidence directory collecting **395 external standards and official documentation sources (415+ URLs)** cited across the `network_system` plan suite, **pinned commits for 15 baseline repositories**, and **3 raw web-fetch handback logs**.

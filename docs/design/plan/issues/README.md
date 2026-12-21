@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-082"
+doc_title: "Detailed Development Issue Backlog (`docs/design/plan/issues/`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Detailed Development Issue Backlog (`docs/design/plan/issues/`)
 
 > **Auto-generated**: `python3 -I tools/build_issues.py`  

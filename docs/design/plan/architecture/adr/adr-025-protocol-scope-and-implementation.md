@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-020"
+doc_title: "ADR-025 Protocol Scope and Implementation Strategy: In-House, External Library, or Excluded"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-025 Protocol Scope and Implementation Strategy: In-House, External Library, or Excluded
 
 - Status: Proposed (2026-12-06, Rev 4)

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-080"
+doc_title: "Narrow Re-Verification of V2-A, V2-B, and V2-C Blocking/Major Findings"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Narrow Re-Verification of V2-A, V2-B, and V2-C Blocking/Major Findings
 
 - Date: 2026-12-06

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-006"
+doc_title: "Core Runtime Architecture"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # Core Runtime Architecture
 
 > Status: Proposed (2026-12-06, Rev 5). Not yet approved by the user. The scope of `thread_system` (§7, ADR-009) requires user confirmation (Scope Document D9).

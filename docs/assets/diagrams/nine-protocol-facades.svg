@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 909.5" width="840" height="909.5" role="img" aria-label="Layered diagram of all 9 protocol facades connecting to unified interfaces, typed core clients and servers, transport security, and execution environment">
+  <title>Nine Protocol Facades &amp; Unified Interfaces</title>
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="840" height="909.5" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Nine Protocol Facades &amp; Unified Interfaces</text>
+  <text x="24" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#64748b">kcenon::network::facade (v1.0.0) -&gt; interfaces &amp; typed core servers/clients -&gt; transport_security &amp; execution_env</text>
+  <g class="dg-pill">
+    <rect x="724.1" y="20" width="91.9" height="20" rx="10" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="770.0" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">10 Public Libs</text>
+  </g>
+  <g class="dg-pill">
+    <rect x="646" y="20" width="70.1" height="20" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="681.0" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">9 Facades</text>
+  </g>
+  <line x1="24" y1="66" x2="816" y2="66" stroke="#e2e8f0" stroke-width="1"/>
+  <g class="dg-container">
+    <rect x="24" y="78" width="792" height="385" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,78 h772 a10,10 0 0 1 10,10 v18 h-792 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="24" y1="106" x2="816" y2="106" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="96.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">9 Protocol Facades (include/kcenon/network/facade/*_facade.h)</text>
+    <rect x="713.2" y="83" width="92.8" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="759.6" y="95.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">Zero Templates</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="116" width="246.7" height="114" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,116 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="38" y1="144" x2="284.7" y2="144" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="134.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">tcp_facade</text>
+    <rect x="206.7" y="121" width="68" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="240.7" y="133.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">TCP / TLS</text>
+    <text x="52" y="160" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server / create_client</text>
+    <text x="52" y="176.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server_secure / client_secure</text>
+    <text x="52" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_connection_pool</text>
+    <text x="52" y="209.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">set_span_receive_callback</text>
+  </g>
+  <g class="dg-card">
+    <rect x="296.7" y="116" width="246.7" height="114" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M306.7,116 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="296.7" y1="144" x2="543.3" y2="144" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="310.7" y="134.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">udp_facade</text>
+    <rect x="483.3" y="121" width="50" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="508.3" y="133.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">UDP</text>
+    <text x="310.7" y="160" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server / create_client</text>
+    <text x="310.7" y="176.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">broadcast &amp; multicast_group</text>
+    <text x="310.7" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">max_datagram_size (65507)</text>
+  </g>
+  <g class="dg-card">
+    <rect x="555.3" y="116" width="246.7" height="114" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M565.3,116 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="555.3" y1="144" x2="802" y2="144" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="569.3" y="134.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">http_facade</text>
+    <rect x="732.8" y="121" width="59.2" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="762.4" y="133.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">HTTP/1.1</text>
+    <text x="569.3" y="160" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server / create_client</text>
+    <text x="569.3" y="176.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">send_request(http_request)</text>
+    <text x="569.3" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">enable_gzip (RFC 9110)</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="242" width="246.7" height="97.5" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,242 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.90"/>
+    <line x1="38" y1="270" x2="284.7" y2="270" stroke="#3b82f6" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="260.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">websocket_facade</text>
+    <rect x="211.5" y="247" width="63.2" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+    <text x="243.1" y="259.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">WS / WSS</text>
+    <text x="52" y="286" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server / create_client</text>
+    <text x="52" y="302.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">subprotocols (RFC 6455)</text>
+    <text x="52" y="319" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">enable_permessage_deflate</text>
+  </g>
+  <g class="dg-card">
+    <rect x="296.7" y="242" width="246.7" height="97.5" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M306.7,242 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.90"/>
+    <line x1="296.7" y1="270" x2="543.3" y2="270" stroke="#3b82f6" stroke-width="0.8" opacity="0.45"/>
+    <text x="310.7" y="260.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">http2_facade</text>
+    <rect x="453.3" y="247" width="80" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+    <text x="493.3" y="259.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">TLS ALPN h2</text>
+    <text x="310.7" y="286" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">send_request(h2_response)</text>
+    <text x="310.7" y="302.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">RFC 9218 priorities · RFC 8441</text>
+    <text x="310.7" y="319" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">core::http2_server / http2_client</text>
+  </g>
+  <g class="dg-card">
+    <rect x="555.3" y="242" width="246.7" height="97.5" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M565.3,242 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.90"/>
+    <line x1="555.3" y1="270" x2="802" y2="270" stroke="#3b82f6" stroke-width="0.8" opacity="0.45"/>
+    <text x="569.3" y="260.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">grpc_facade</text>
+    <rect x="709.6" y="247" width="82.4" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+    <text x="750.8" y="259.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">gRPC over h2</text>
+    <text x="569.3" y="286" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">call_unary() · gzip RFC 1952</text>
+    <text x="569.3" y="302.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">Health · ServerReflection v1</text>
+    <text x="569.3" y="319" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">core::grpc_server / grpc_client</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="351.5" width="246.7" height="97.5" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,351.5 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.90"/>
+    <line x1="38" y1="379.5" x2="284.7" y2="379.5" stroke="#14b8a6" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="370" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115e59">quic_facade</text>
+    <rect x="189.1" y="356.5" width="85.6" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="231.9" y="369" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">OpenSSL QUIC</text>
+    <text x="52" y="395.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server / create_client</text>
+    <text x="52" y="412" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">exchange_multi_stream()</text>
+    <text x="52" y="428.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">send_unidirectional() · 0-RTT</text>
+  </g>
+  <g class="dg-card">
+    <rect x="296.7" y="351.5" width="246.7" height="97.5" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M306.7,351.5 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.90"/>
+    <line x1="296.7" y1="379.5" x2="543.3" y2="379.5" stroke="#14b8a6" stroke-width="0.8" opacity="0.45"/>
+    <text x="310.7" y="370" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115e59">http3_facade</text>
+    <rect x="446.9" y="356.5" width="86.4" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="490.1" y="369" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">RFC 9114/9204</text>
+    <text x="310.7" y="395.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">send_request(http_request)</text>
+    <text x="310.7" y="412" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">QPACK static/dynamic · RFC 9220</text>
+    <text x="310.7" y="428.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">core::http3_server / http3_client</text>
+  </g>
+  <g class="dg-card">
+    <rect x="555.3" y="351.5" width="246.7" height="97.5" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M565.3,351.5 h226.7 a10,10 0 0 1 10,10 v18 h-246.7 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.90"/>
+    <line x1="555.3" y1="379.5" x2="802" y2="379.5" stroke="#14b8a6" stroke-width="0.8" opacity="0.45"/>
+    <text x="569.3" y="370" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115e59">dtls_facade</text>
+    <rect x="727.2" y="356.5" width="64.8" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="759.6" y="369" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">DTLS 1.2+</text>
+    <text x="569.3" y="395.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">create_server / create_client</text>
+    <text x="569.3" y="412" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">require_cookie_exchange (HMAC)</text>
+    <text x="569.3" y="428.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">Single-socket multi-peer demux</text>
+  </g>
+  <path d="M 420 463 L 420 479" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <g class="dg-edge-label">
+    <rect x="232.2" y="462" width="375.6" height="18" rx="4" fill="#ffffff" fill-opacity="0.95" stroke="#cbd5e1" stroke-width="0.9"/>
+    <text x="420" y="474.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#4f46e5" text-anchor="middle">Returns result&lt;T&gt; interface handles &amp; typed protocol clients/servers</text>
+  </g>
+  <g class="dg-container">
+    <rect x="24" y="481" width="792" height="149.5" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,481 h772 a10,10 0 0 1 10,10 v18 h-792 v-18 a10,10 0 0 1 10,-10 z" fill="#d1fae5" opacity="0.90"/>
+    <line x1="24" y1="509" x2="816" y2="509" stroke="#10b981" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="499.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Unified Interfaces &amp; Typed Protocol Components</text>
+    <rect x="688.4" y="486" width="117.6" height="18" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1"/>
+    <text x="747.2" y="498.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#065f46" text-anchor="middle">interfaces/ · core/</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="519" width="376" height="97.5" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,519 h356 a10,10 0 0 1 10,10 v18 h-376 v-18 a10,10 0 0 1 10,-10 z" fill="#d1fae5" opacity="0.90"/>
+    <line x1="38" y1="547" x2="414" y2="547" stroke="#10b981" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="537.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Protocol-Agnostic Interfaces</text>
+    <rect x="283.2" y="524" width="120.8" height="18" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1"/>
+    <text x="343.6" y="536.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#065f46" text-anchor="middle">i_network_component</text>
+    <text x="52" y="563" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">i_protocol_server: start, stop, reload_tls, callbacks</text>
+    <text x="52" y="579.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">i_protocol_client: start, stop, send, close, set_observer</text>
+    <text x="52" y="596" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">i_session: id, send, close, abort, pause/resume_receive</text>
+  </g>
+  <g class="dg-card">
+    <rect x="426" y="519" width="376" height="97.5" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M436,519 h356 a10,10 0 0 1 10,10 v18 h-376 v-18 a10,10 0 0 1 10,-10 z" fill="#d1fae5" opacity="0.90"/>
+    <line x1="426" y1="547" x2="802" y2="547" stroke="#10b981" stroke-width="0.8" opacity="0.45"/>
+    <text x="440" y="537.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Typed Core Servers, Clients &amp; Pools</text>
+    <rect x="742" y="524" width="50" height="18" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1"/>
+    <text x="767" y="536.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#065f46" text-anchor="middle">core/</text>
+    <text x="440" y="563" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">http_server · http2_server/client · http3_server/client</text>
+    <text x="440" y="579.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">grpc_server/client (Unary, Server/Client/Bidi Streaming)</text>
+    <text x="440" y="596" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">connection_pool · adopt_stream_socket (OS fd adoption)</text>
+  </g>
+  <path d="M 420 630.5 L 420 646.5" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-emerald)"/>
+  <g class="dg-edge-label">
+    <rect x="275.4" y="629.5" width="289.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.95" stroke="#cbd5e1" stroke-width="0.9"/>
+    <text x="420" y="642" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#059669" text-anchor="middle">Injected per-instance security &amp; runtime environment</text>
+  </g>
+  <g class="dg-container">
+    <rect x="24" y="648.5" width="792" height="133" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,648.5 h772 a10,10 0 0 1 10,10 v18 h-792 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.90"/>
+    <line x1="24" y1="676.5" x2="816" y2="676.5" stroke="#f59e0b" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="667" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">Policy, Execution &amp; Observability Injection</text>
+    <rect x="693.2" y="653.5" width="112.8" height="18" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+    <text x="749.6" y="666" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">ADR-022 · ADR-009</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="686.5" width="376" height="81" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,686.5 h356 a10,10 0 0 1 10,10 v18 h-376 v-18 a10,10 0 0 1 10,-10 z" fill="#fef3c7" opacity="0.90"/>
+    <line x1="38" y1="714.5" x2="414" y2="714.5" stroke="#f59e0b" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="705" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">transport_security</text>
+    <rect x="279.2" y="691.5" width="124.8" height="18" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+    <text x="341.6" y="704" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">transport_security.h</text>
+    <text x="52" y="730.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">tls_strict(tls_policy_config) — CRL, OCSP, ALPN</text>
+    <text x="52" y="747" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">plaintext() · insecure_no_verification(cfg)</text>
+  </g>
+  <g class="dg-card">
+    <rect x="426" y="686.5" width="376" height="81" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M436,686.5 h356 a10,10 0 0 1 10,10 v18 h-376 v-18 a10,10 0 0 1 10,-10 z" fill="#f3e8ff" opacity="0.90"/>
+    <line x1="426" y1="714.5" x2="802" y2="714.5" stroke="#a855f7" stroke-width="0.8" opacity="0.45"/>
+    <text x="440" y="705" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#6b21a8">execution_env &amp; Observability</text>
+    <rect x="695.2" y="691.5" width="96.8" height="18" rx="9" fill="#ffffff" stroke="#a855f7" stroke-width="1"/>
+    <text x="743.6" y="704" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#6b21a8" text-anchor="middle">execution_env.h</text>
+    <text x="440" y="730.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">Optional external execution_env / external_submit</text>
+    <text x="440" y="747" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">runtime_metrics · rate_limited_logger</text>
+  </g>
+  <g class="dg-note">
+    <rect x="24" y="795.5" width="792" height="52" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="38" y="813.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#475569">All 9 facades share Result&lt;T&gt; error handling, optional execution_env injection, and zero template boilerplate.</text>
+    <text x="38" y="829.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#475569">Deprecated v0.x concrete wrappers (compat/legacy_adapters.h) remain available for incremental migration.</text>
+  </g>
+  <g class="dg-legend">
+    <rect x="24" y="861.5" width="792" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="40" y1="877.5" x2="66" y2="877.5" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrow-indigo)"/>
+    <text x="74" y="881" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#475569">Facade to unified interface &amp; runtime delegation</text>
+    <rect x="362.9" y="871.5" width="22" height="12" rx="3" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4,2"/>
+    <text x="394.9" y="881" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#475569">Explicit transport_security &amp; execution_env parameters</text>
+  </g>
+</svg>

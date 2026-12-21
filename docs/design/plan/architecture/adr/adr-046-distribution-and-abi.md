@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-030"
+doc_title: "ADR-046 Distribution Format, ABI Policy, and Public Scope of Injection Points"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-046 Distribution Format, ABI Policy, and Public Scope of Injection Points
 
 - Status: Proposed (2026-12-06, Revision 7)

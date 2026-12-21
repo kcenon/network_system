@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-066"
+doc_title: "R6. Prior Art Implementation Sources (Asio, libuv, Tokio, Netty, Envoy, etc.)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R6. Prior Art Implementation Sources (Asio, libuv, Tokio, Netty, Envoy, etc.)
 
 > **Source Research Document**: [`research/r06-prior-art.md`](../../research/r06-prior-art.md)  

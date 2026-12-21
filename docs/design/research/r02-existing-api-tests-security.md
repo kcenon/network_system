@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-009"
+doc_title: "R2. Existing APIs, Test Assets, and Security Posture — What Must Be Preserved vs. What Already Exists"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R2. Existing APIs, Test Assets, and Security Posture — What Must Be Preserved vs. What Already Exists
 
 Document ID: R2. Claim IDs: `[R2-Cxx]`. Conventions follow `research-conventions.md`.

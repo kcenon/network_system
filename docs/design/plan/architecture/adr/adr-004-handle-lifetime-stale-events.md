@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-006"
+doc_title: "ADR-004 Handle Lifetime and Stale-Event Defense for Closed fds"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-004 Handle Lifetime and Stale-Event Defense for Closed fds
 
 - Status: Proposed (2026-12-06)

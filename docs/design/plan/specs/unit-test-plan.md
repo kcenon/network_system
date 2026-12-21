@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-004"
+doc_title: "Unit Test Plan: `network_system`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Unit Test Plan: `network_system`
 
 > **Document Status**: Draft (2026-12-07). Defines the detailed execution plan for pure logic and protocol-core unit tests (`UNIT`) and adjacent deterministic verification layers (`CON`, `FLT`, `SIM`), based on [`test-plan.md`](../test/test-plan.md), [`test-items.md`](../test/test-items.md) §§1–4, [ADR-011](../architecture/adr/adr-011-test-seams.md), and [ADR-024](../architecture/adr/adr-024-protocol-layer-structure.md).

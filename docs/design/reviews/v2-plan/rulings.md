@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-075"
+doc_title: "Second Cross-Verification: Main Session Rulings and Disposition Rules"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Second Cross-Verification: Main Session Rulings and Disposition Rules
 
 Author: 2026-12-06. Scope: five verification reports (`v2-a-evidence.md`, `v2-b-consistency.md`, `v2-c-coverage.md`, `v2-d-security.md`, `v2-e-plan.md`).

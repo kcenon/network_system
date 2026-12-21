@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-010"
+doc_title: "ADR-008 Name Resolution"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-008 Name Resolution
 
 - Status: Proposed (2026-12-06, Revision 5)

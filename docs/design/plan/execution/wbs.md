@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-045"
+doc_title: "Work Breakdown Structure (WBS)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Work Breakdown Structure (WBS)
 
 ## 0. How to Read This Document

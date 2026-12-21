@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-019"
+doc_title: "ADR-024 Protocol Layer Structure: Sans-I/O Core, Limit Enforcement Points, and Error Handling"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-024 Protocol Layer Structure: Sans-I/O Core, Limit Enforcement Points, and Error Handling
 
 - Status: Proposed (2026-12-06, Rev 1)

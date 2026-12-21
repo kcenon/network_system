@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-019"
+doc_title: "corrections_R2. R2 Cross-Verification Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # corrections_R2. R2 Cross-Verification Correction Log
 
 Target: `research/r02-existing-api-tests-security.md`. Verification report: `reviews/v1-research/v1-r02.md`. Source repository: `scratchpad/refs/network_system` (main @ 784f226, read-only, no build or execution). Written 2026-12-06.

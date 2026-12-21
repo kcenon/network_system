@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-017"
+doc_title: "R10. Secure Development Lifecycle Baseline Research"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R10. Secure Development Lifecycle Baseline Research
 
 Document ID R10 / Claim ID `[R10-Cxx]` / Verified Date 2026-12-06 / Conventions: `research-conventions.md`

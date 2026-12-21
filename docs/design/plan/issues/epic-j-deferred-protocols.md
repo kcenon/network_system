@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-088"
+doc_title: "Epic J: Post-Decision-Point Protocols (J-1 ~ J-4)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Epic J: Post-Decision-Point Protocols (J-1 ~ J-4)
 
 > **Epic Scope**: 16 development issues (`ISS-205` ~ `ISS-220`)  

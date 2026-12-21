@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-040"
+doc_title: "Execution Progress Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Execution Progress Log
 
 > Records the history of work executed according to the plan (`docs/plan/execution/roadmap.md`, `wbs.md`, `docs/plan/issues/`) in the cycle: **issue triage -> implementation plan -> implementation -> verification -> documentation update -> merge**.

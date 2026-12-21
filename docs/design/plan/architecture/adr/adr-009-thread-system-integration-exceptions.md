@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-011"
+doc_title: "ADR-009 Scope of `thread_system` Usage, Executor Integration, and User Callback Exceptions"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-009 Scope of `thread_system` Usage, Executor Integration, and User Callback Exceptions
 
 - Status: Proposed (2026-12-07, Rev 6 — **User decision D9 applied: Option (f) upstream extension design study confirmed as prerequisite**)

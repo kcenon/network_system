@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-005"
+doc_title: "ADR-003 Shutdown and Cancellation Semantics, and Blocking Calls Permitted in the Public API"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-003 Shutdown and Cancellation Semantics, and Blocking Calls Permitted in the Public API
 
 - Status: Proposed (2026-12-06, Revision 5)

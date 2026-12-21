@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-007"
+doc_title: "R9. Asynchronous Network Testing Methods and Tooling Sources"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # R9. Asynchronous Network Testing Methods and Tooling Sources
 
 > **Source Research Document**: [`research/r09-testing-methods.md`](../../research/r09-testing-methods.md)  

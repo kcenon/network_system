@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-006"
+doc_title: "R10. Secure Development, Supply Chain, and Regulatory Sources (CISA, SLSA, OSPS, FDA, IEC 62304)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # R10. Secure Development, Supply Chain, and Regulatory Sources (CISA, SLSA, OSPS, FDA, IEC 62304)
 
 > **Source Research Document**: [`research/r10-secure-development.md`](../../research/r10-secure-development.md)  
