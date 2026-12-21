@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-016"
+doc_title: "R9. Testing Methodologies Research"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R9. Testing Methodologies Research
 
 Document ID R9, Claim IDs `[R9-Cxx]`. Reference date: 2026-12-06. Follows the conventions in `research-conventions.md`.

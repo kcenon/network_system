@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-063"
+doc_title: "R10 Raw Data: Web Fetch Subagent Reports (Unverified)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R10 Raw Data: Web Fetch Subagent Reports (Unverified)
 
 > Raw report transferred from a web fetch subagent spawned by the R10 investigation (secure development lifecycle).

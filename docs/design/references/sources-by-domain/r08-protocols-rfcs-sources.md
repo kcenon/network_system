@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-068"
+doc_title: "R8. Protocol Standards (RFCs) and Attack Surface Sources"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R8. Protocol Standards (RFCs) and Attack Surface Sources
 
 > **Source Research Document**: [`research/r08-protocol-attack-surface.md`](../../research/r08-protocol-attack-surface.md)  

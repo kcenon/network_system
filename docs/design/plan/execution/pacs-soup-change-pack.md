@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-002"
+doc_title: "`pacs_system` SOUP Change Evidence Package (`ISS-183`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # `pacs_system` SOUP Change Evidence Package (`ISS-183`)
 
 - **Issue / WBS**: `ISS-183` (`WBS-5.21`)

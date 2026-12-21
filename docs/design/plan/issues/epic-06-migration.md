@@ -1,3 +1,13 @@
+---
+doc_id: "NET-MIGR-005"
+doc_title: "Epic 6: Phase 6 — Downstream Consumer Migration and Legacy Repository Archival"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "MIGR"
+---
+
 # Epic 6: Phase 6 — Downstream Consumer Migration and Legacy Repository Archival
 
 > **Epic Scope**: 17 development issues (`ISS-188` ~ `ISS-204`)  

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-035"
+doc_title: "ADR Adoption Process (`WBS-0.4`, `ISS-007`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR Adoption Process (`WBS-0.4`, `ISS-007`)
 
 > **Status**: Confirmed (2026-12-07)  

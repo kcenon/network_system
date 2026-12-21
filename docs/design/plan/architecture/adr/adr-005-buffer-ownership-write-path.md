@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-007"
+doc_title: "ADR-005 Buffer Ownership, Send/Receive Shape, and Single Write Path per Connection"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-005 Buffer Ownership, Send/Receive Shape, and Single Write Path per Connection
 
 - Status: Proposed (2026-12-06, Revision 5)

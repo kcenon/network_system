@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-029"
+doc_title: "ADR-045 Header Paths, Namespaces, Package Names, and Coexistence with the Legacy Module"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-045 Header Paths, Namespaces, Package Names, and Coexistence with the Legacy Module
 
 - Status: Proposed (2026-12-06, Revision 5)

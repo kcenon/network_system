@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-026"
+doc_title: "ADR-042 Facade Return Types, Start Rules, and Synchronous Adapter"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-042 Facade Return Types, Start Rules, and Synchronous Adapter
 
 - Status: Proposed (2026-12-06, Revision 2)

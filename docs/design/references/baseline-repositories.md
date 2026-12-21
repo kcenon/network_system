@@ -1,3 +1,13 @@
+---
+doc_id: "NET-PERF-034"
+doc_title: "Baseline Repositories and Commit List (`baseline-repositories`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "PERF"
+---
+
 # Baseline Repositories and Commit List (`baseline-repositories`)
 
 > **Canonical Sources**: [`plan/charter/scope.md`](../plan/charter/scope.md) Section 2, [`research/r03-thread-system-common-system.md`](../research/r03-thread-system-common-system.md) Section 1.1, [`research/r04-downstream-consumers.md`](../research/r04-downstream-consumers.md) Section 1, [`README.md`](../../README.md) Section 6.

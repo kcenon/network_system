@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-015"
+doc_title: "ADR-020 TLS Coupling Model, Backend Abstraction, and Operations Permitted During `WANT_WRITE`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-020 TLS Coupling Model, Backend Abstraction, and Operations Permitted During `WANT_WRITE`
 
 - Status: Proposed (2026-12-06, Revision 2)

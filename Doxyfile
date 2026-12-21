@@ -8,10 +8,10 @@ CREATE_SUBDIRS         = NO
 ALLOW_UNICODE_NAMES    = NO
 OUTPUT_LANGUAGE        = English
 
-INPUT                  = include/ README.md docs/MIGRATION.md
+INPUT                  = include/ README.md docs/ARCHITECTURE.md docs/MIGRATION.md docs/ECOSYSTEM.md
 FILE_PATTERNS          = *.h *.hpp *.md
 RECURSIVE              = YES
-EXCLUDE_PATTERNS       = */detail/* */internal/*
+EXCLUDE_PATTERNS       = */detail/* */internal/* */archive/*
 USE_MDFILE_AS_MAINPAGE = README.md
 
 EXTRACT_ALL            = NO

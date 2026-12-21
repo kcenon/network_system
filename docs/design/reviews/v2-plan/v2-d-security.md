@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-007"
+doc_title: "V2-D Security Plan Verification"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # V2-D Security Plan Verification
 
 > Auditor: Independent verification (V2-D). Read by a reviewer who did not author the plan documents. No plan documents were modified.

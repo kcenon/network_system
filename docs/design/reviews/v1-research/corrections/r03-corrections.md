@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-020"
+doc_title: "R3 Correction Log (Reflecting v1-r03-r04.md)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R3 Correction Log (Reflecting v1-r03-r04.md)
 
 Target: `research/r03-thread-system-common-system.md`. Evidence was directly re-opened and verified in code rather than copying the verifier's proposed corrections verbatim (`thread_system` via `git show b06b66df:<path>`, `common_system` at `9edf2e5`).

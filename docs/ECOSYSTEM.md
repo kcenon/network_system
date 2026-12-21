@@ -1,4 +1,16 @@
+---
+doc_id: "NET-PROJ-008"
+doc_title: "Ecosystem Integration"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "PROJ"
+---
+
 # Ecosystem Integration
+
+> **Language:** **English** | [한국어](ECOSYSTEM.kr.md)
 
 ## Position in kcenon Ecosystem
 
@@ -6,14 +18,20 @@
 - **Lifecycle Status:** `active`
 - **Role:** Zero-Asio C++20 asynchronous networking library built on native OS event multiplexing (`kqueue`, `epoll`, `IOCP`) and OpenSSL 3.5 LTS / 4.x supporting TCP/TLS/mTLS, UDP/DTLS, QUIC, HTTP/1-3, WebSocket, and gRPC.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/diagrams/ecosystem-self-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/ecosystem-self.svg">
+  <img src="./assets/diagrams/ecosystem-self.svg" alt="kcenon 14-repository ecosystem topology highlighting network_system">
+</picture>
+
 ## Dependencies
 
 | System | Requirement | Purpose |
 |--------|-------------|---------|
-| [common_system](https://github.com/kcenon/common_system) | Required | `IExecutor`, `Result<T>`, and shared foundation interfaces |
-| [thread_system](https://github.com/kcenon/thread_system) | Required | Thread pools and asynchronous task execution |
+| [common_system](https://github.com/kcenon/common_system) | Required (`KCENON_NETWORK_STRICT_DEPS=ON`) | `Result<T>`, `VoidResult`, `error_info`, and shared foundation interfaces |
+| [thread_system](https://github.com/kcenon/thread_system) | Required (`KCENON_NETWORK_STRICT_DEPS=ON`) | Thread pools and asynchronous task execution via `execution_env` |
 
-> **Note:** As of the v1.0.0 Zero-Asio architecture, `network_system` has no optional ecosystem dependencies and does **not** depend on `container_system` or standalone Asio.
+> **Note:** As of the v1.0.0 Zero-Asio architecture, `network_system` has no optional ecosystem dependencies (`container_system`, `logger_system`, `monitoring_system`) and does **not** depend on Asio, `nghttp2`, `grpc++`, `msquic`, `protobuf`, `zlib`, or `LZ4`.
 
 ## Dependent Systems
 

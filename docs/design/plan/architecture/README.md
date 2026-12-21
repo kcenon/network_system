@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-004"
+doc_title: "plan/architecture Index"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # plan/architecture Index
 
 This is the index of the architecture design document set and ADRs. All ADRs are in "Proposed" status, and adoption conditions follow the adoption process in `../execution/roadmap.md` (Second Verification Judgment J11). Each ADR owns its decision wording, and the design documents reference it.

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-058"
+doc_title: "Software Design Specification (SDS): `network_system`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Software Design Specification (SDS): `network_system`
 
 > **Document Status**: Proposed (2026-12-07). Consolidates the three design documents in [`plan/architecture/`](../architecture/README.md) ([`runtime-architecture.md`](../architecture/runtime-architecture.md), [`tls-and-protocols.md`](../architecture/tls-and-protocols.md), [`api-compatibility.md`](../architecture/api-compatibility.md)) and 31 ADRs (`ADR-001`–`012`, `020`–`027`, `040`–`050`) into an implementation-oriented software design specification.

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-028"
+doc_title: "ADR-044 Public Send Contract: Saturation Errors, Preventing Silent Data Loss, and Send Behavior on Close and Stop"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-044 Public Send Contract: Saturation Errors, Preventing Silent Data Loss, and Send Behavior on Close and Stop
 
 - Status: Proposed (2026-12-06, Revision 3)

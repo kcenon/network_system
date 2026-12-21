@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-008"
+doc_title: "Round 2 Cross-Verification Disposition Record: Test Plan (plan-test)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Round 2 Cross-Verification Disposition Record: Test Plan (plan-test)
 
 Date: 2026-12-06. Target documents: `plan/test/test-plan.md`, `plan/test/test-items.md`. Rulings and disposition rules: `rulings.md`.

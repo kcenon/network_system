@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-055"
+doc_title: "Requirements: Runtime, Sockets and OS Multiplexing, Timers, Buffers and Backpressure"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Requirements: Runtime, Sockets and OS Multiplexing, Timers, Buffers and Backpressure
 
 > Status: Draft (2026-12-06). Areas: `RT`, `IO`, `TMR`, `BUF`. Assumption range: `ASM-01`–`ASM-19`, second range: `ASM-100`–`ASM-119` (Conventions §2).

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-033"
+doc_title: "ADR-049 Public Blocking Rules, `wait_for_stop` Return Type, and Unsupported Usage"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-049 Public Blocking Rules, `wait_for_stop` Return Type, and Unsupported Usage
 
 - Status: Proposed (2026-12-06, Revision 5)

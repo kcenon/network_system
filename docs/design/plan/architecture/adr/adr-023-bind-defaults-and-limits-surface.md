@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-018"
+doc_title: "ADR-023 Bind Address Defaults, Limits Configuration Surface, and Control-Config-Test Traceability"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-023 Bind Address Defaults, Limits Configuration Surface, and Control-Config-Test Traceability
 
 - Status: Proposed (2026-12-06, Rev 5)

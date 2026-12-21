@@ -1,3 +1,13 @@
+---
+doc_id: "NET-INTR-002"
+doc_title: "Integration, Security & Acceptance Test Plan: `network_system`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "INTR"
+---
+
 # Integration, Security & Acceptance Test Plan: `network_system`
 
 > **Document Status**: Draft (2026-12-07). Consolidates the post-unit-test ([`unit-test-plan.md`](unit-test-plan.md)) verification plans covering Integration (`INT`), Lifecycle (`LIFE`), Fuzzing (`FUZ`), Conformance (`CNF`), Interoperability (`IOP`), Performance (`PERF`), Security (`SEC`), API/Build (`API`/`BLD`), Audit Checks (`CHK`), and downstream consumer migration acceptance testing.

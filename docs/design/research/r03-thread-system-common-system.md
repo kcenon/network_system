@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-010"
+doc_title: "R3. Investigation of `thread_system` and `common_system` Concurrency Foundations"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R3. Investigation of `thread_system` and `common_system` Concurrency Foundations
 
 Document ID: R3. Claim IDs: `[R3-Cxx]`. Conventions follow `meta/research-conventions.md`. This document is solely for fact-finding; design judgments are confined to the "Design Implications" section.

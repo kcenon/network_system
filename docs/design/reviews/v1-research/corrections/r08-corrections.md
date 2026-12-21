@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-025"
+doc_title: "corrections_R8. R8 Cross-Verification Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # corrections_R8. R8 Cross-Verification Correction Log
 
 Applied date: 2026-12-06. Target: `research/r08-protocol-attack-surface.md`, source report: `reviews/v1-research/v1-r08.md`. All items were re-verified by the author against local RFC copies (`scratchpad/refs/rfc/`), the official CVE record API, and directly fetched primary texts before editing. Claim IDs were not changed; new claims were added as C176~C203 (C176~C181 HTTP/1.1, C182 zlib, C183~C190 HTTP/2 & HPACK, C191~C192 CVE fixes & CERT advisories, C193~C199 QUIC, C200~C203 DTLS).

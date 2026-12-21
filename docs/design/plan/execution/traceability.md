@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-010"
+doc_title: "Traceability Matrix"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Traceability Matrix
 
 > Generated automatically by `tools/build_trace.py`. Do not edit by hand. Re-run whenever input documents change.
@@ -8,16 +18,16 @@
 
 | Input | Status |
 |-------|--------|
-| `docs/design/plan/requirements/index.md` | 656 lines, sha256 eb2437702833 |
-| `docs/design/plan/architecture/runtime-architecture.md` | 674 lines, sha256 0ff4363fc57b |
-| `docs/design/plan/architecture/tls-and-protocols.md` | 974 lines, sha256 325beaef81e6 |
-| `docs/design/plan/architecture/api-compatibility.md` | 763 lines, sha256 dd6cc8b79f9c |
-| `docs/design/plan/test/test-items.md` | 328 lines, sha256 d9adcd80908b |
-| `docs/design/plan/test/test-plan.md` | 1017 lines, sha256 2cca8b1e58f7 |
-| `docs/design/plan/security/security-plan.md` | 743 lines, sha256 34122865669c |
-| `docs/design/plan/execution/wbs.md` | 385 lines, sha256 b2db9396d04a |
-| `docs/design/plan/execution/risks.md` | 138 lines, sha256 768e2ead8d09 |
-| `docs/design/plan/execution/roadmap.md` | 404 lines, sha256 8443dec597cf |
+| `docs/design/plan/requirements/index.md` | 666 lines, sha256 b77f65ec4b51 |
+| `docs/design/plan/architecture/runtime-architecture.md` | 684 lines, sha256 93f61877a09d |
+| `docs/design/plan/architecture/tls-and-protocols.md` | 984 lines, sha256 ff67e3120682 |
+| `docs/design/plan/architecture/api-compatibility.md` | 773 lines, sha256 ac488dc8d513 |
+| `docs/design/plan/test/test-items.md` | 338 lines, sha256 05bef2492716 |
+| `docs/design/plan/test/test-plan.md` | 1027 lines, sha256 82b2d5df7bbb |
+| `docs/design/plan/security/security-plan.md` | 753 lines, sha256 5c4477d6c686 |
+| `docs/design/plan/execution/wbs.md` | 395 lines, sha256 b6a01f764b1d |
+| `docs/design/plan/execution/risks.md` | 148 lines, sha256 d143bbaa4a4a |
+| `docs/design/plan/execution/roadmap.md` | 414 lines, sha256 9c30b3524d3b |
 | `docs/design/plan/architecture/adr/` | 32 ADR files |
 | `docs/design/plan/issues/` | 220 issues (1:1 with WBS) |
 
@@ -665,38 +675,38 @@ Tasks that do not appear in any other task's "Predecessors" column. If a confirm
 
 | ADR | Title | Status | PVs in Pre-Verification Section |
 |-----|-------|--------|---------------------------------|
-| ADR-001 | Multiplexing Backends and Their Abstraction | Proposed (2026-12-06, Revision | PV-01, PV-07, PV-08 |
-| ADR-002 | Thread Model, Callback Execution Thread, and Per-C | Proposed (2026-12-06, Revision | PV-02 |
-| ADR-003 | Shutdown and Cancellation Semantics, and Blocking  | Proposed (2026-12-06, Revision | PV-03, PV-09, PV-14 |
-| ADR-004 | Handle Lifetime and Stale-Event Defense for Closed | Proposed (2026-12-06) | PV-01, PV-07, PV-08 |
-| ADR-005 | Buffer Ownership, Send/Receive Shape, and Single W | Proposed (2026-12-06, Revision | PV-04, PV-13 |
-| ADR-006 | Limits, Backpressure Mechanisms, and Limit-Reached | Proposed (2026-12-06, Revision | PV-02, PV-13 |
-| ADR-007 | Timer Data Structure, Clock Injection, and Per-Con | Proposed (2026-12-06, Revision | PV-10, PV-11 |
-| ADR-008 | Name Resolution | Proposed (2026-12-06, Revision | PV-09 |
-| ADR-009 | Scope of `thread_system` Usage, Executor Integrati | Proposed (2026-12-07, Rev 6 —  | PV-09, PV-14 |
-| ADR-010 | Completion Delivery Form (Callbacks, Futures, Coro | Proposed (2026-12-06) | PV-05 |
-| ADR-011 | Test Seams: Socket Layer Placement, Step Driving,  | Proposed (2026-12-06, Rev 5) | PV-01, PV-06, PV-13, PV-15 |
-| ADR-012 | Observability: Where to Place Logging, Metrics, an | Proposed (2026-12-06, Revision | PV-12 |
-| ADR-020 | TLS Coupling Model, Backend Abstraction, and Opera | Proposed (2026-12-06, Revision | PV-20, PV-21, PV-22, PV-34 |
-| ADR-021 | Minimum OpenSSL Version and Cross-Version Branchin | Proposed (2026-12-06) | PV-25 |
-| ADR-022 | TLS Policy and Secure Defaults: Minimum Version, V | Proposed (2026-12-06, Revision | PV-23, PV-24, PV-26, PV-35 |
-| ADR-023 | Bind Address Defaults, Limits Configuration Surfac | Proposed (2026-12-06, Rev 5) | PV-33, PV-34 |
-| ADR-024 | Protocol Layer Structure: Sans-I/O Core, Limit Enf | Proposed (2026-12-06, Rev 1) | PV-32 |
-| ADR-025 | Protocol Scope and Implementation Strategy: In-Hou | Proposed (2026-12-06, Rev 4) | PV-28, PV-29, PV-30, PV-32 |
-| ADR-026 | Protocol Detail Policies: Oversized HTTP/2 Field B | Proposed (2026-12-06) | PV-32 |
-| ADR-027 | Secrets and Cryptographic Randomness: Key Material | Proposed (2026-12-06) | PV-27, PV-31 |
-| ADR-028 | Protocol Adoption: HTTP/2, gRPC, QUIC, and HTTP/3  | Accepted (2026-12-10) |   |
-| ADR-040 | Compatibility Baseline and Levels, Classification  | Proposed (2026-12-07, Revision | PV-42 |
-| ADR-041 | Runtime, Execution Environment, and Runtime Inject | Proposed (2026-12-06, Revision | PV-41 |
-| ADR-042 | Facade Return Types, Start Rules, and Synchronous  | Proposed (2026-12-06, Revision | PV-42, PV-43 |
-| ADR-043 | Public Callback Contract: Threading and Ordering,  | Proposed (2026-12-06, Revision | PV-40, PV-48 |
-| ADR-044 | Public Send Contract: Saturation Errors, Preventin | Proposed (2026-12-06, Revision | PV-44 |
-| ADR-045 | Header Paths, Namespaces, Package Names, and Coexi | Proposed (2026-12-06, Revision | PV-45 |
-| ADR-046 | Distribution Format, ABI Policy, and Public Scope  | Proposed (2026-12-06, Revision | PV-46 |
-| ADR-047 | External Socket Adoption Entry Point and Handling  | Proposed (2026-12-06, Revision | PV-47 |
-| ADR-048 | Error Value System: `std::error_code` in Callbacks | Proposed (2026-12-06, Revision | PV-49 |
-| ADR-049 | Public Blocking Rules, `wait_for_stop` Return Type | Proposed (2026-12-06, Revision | PV-50 |
-| ADR-050 | Security-Facing Public Surface: Control Markers on | Proposed (2026-12-06, Revision | PV-40, PV-52 |
+| ADR-001 | --- |   | PV-01, PV-07, PV-08 |
+| ADR-002 | --- |   | PV-02 |
+| ADR-003 | --- |   | PV-03, PV-09, PV-14 |
+| ADR-004 | --- |   | PV-01, PV-07, PV-08 |
+| ADR-005 | --- |   | PV-04, PV-13 |
+| ADR-006 | --- |   | PV-02, PV-13 |
+| ADR-007 | --- |   | PV-10, PV-11 |
+| ADR-008 | --- |   | PV-09 |
+| ADR-009 | --- |   | PV-09, PV-14 |
+| ADR-010 | --- |   | PV-05 |
+| ADR-011 | --- |   | PV-01, PV-06, PV-13, PV-15 |
+| ADR-012 | --- |   | PV-12 |
+| ADR-020 | --- |   | PV-20, PV-21, PV-22, PV-34 |
+| ADR-021 | --- |   | PV-25 |
+| ADR-022 | --- |   | PV-23, PV-24, PV-26, PV-35 |
+| ADR-023 | --- |   | PV-33, PV-34 |
+| ADR-024 | --- |   | PV-32 |
+| ADR-025 | --- |   | PV-28, PV-29, PV-30, PV-32 |
+| ADR-026 | --- |   | PV-32 |
+| ADR-027 | --- |   | PV-27, PV-31 |
+| ADR-028 | --- |   |   |
+| ADR-040 | --- |   | PV-42 |
+| ADR-041 | --- |   | PV-41 |
+| ADR-042 | --- |   | PV-42, PV-43 |
+| ADR-043 | --- |   | PV-40, PV-48 |
+| ADR-044 | --- |   | PV-44 |
+| ADR-045 | --- |   | PV-45 |
+| ADR-046 | --- |   | PV-46 |
+| ADR-047 | --- |   | PV-47 |
+| ADR-048 | --- |   | PV-49 |
+| ADR-049 | --- |   | PV-50 |
+| ADR-050 | --- |   | PV-40, PV-52 |
 
 ## 8. Warnings
 
@@ -708,35 +718,35 @@ Rows describing non-requirement criteria (performance, operations, consumer comp
 
 | File | Line | First Cell |
 |------|-----:|------------|
-| `docs/design/plan/architecture/adr/adr-002-thread-model.md` | 72 | `ASM-09` |
-| `docs/design/plan/architecture/adr/adr-005-buffer-ownership-write-path.md` | 102 | Performance |
-| `docs/design/plan/architecture/adr/adr-006-limits-and-backpressure.md` | 181 | Legacy contract "May block if send queue is full"  |
-| `docs/design/plan/architecture/adr/adr-009-thread-system-integration-exceptions.md` | 310 | Project premise (D9, recommendation awaiting user  |
-| `docs/design/plan/architecture/adr/adr-009-thread-system-integration-exceptions.md` | 323 | Legacy pool injection API (`R1-C93`, `R1-C95`) |
-| `docs/design/plan/architecture/adr/adr-012-observability.md` | 69 | (`TH-59` log forging, no requirement) |
-| `docs/design/plan/architecture/adr/adr-020-tls-coupling-and-engine.md` | 176 | Performance |
-| `docs/design/plan/architecture/adr/adr-020-tls-coupling-and-engine.md` | 177 | `ASM-43` (kTLS) |
-| `docs/design/plan/architecture/adr/adr-021-openssl-minimum-version.md` | 77 | Operations |
-| `docs/design/plan/architecture/adr/adr-023-bind-defaults-and-limits-surface.md` | 143 | `ASM-54` |
-| `docs/design/plan/architecture/adr/adr-024-protocol-layer-structure.md` | 164 | Performance |
-| `docs/design/plan/architecture/adr/adr-024-protocol-layer-structure.md` | 165 | `ASM-52` |
-| `docs/design/plan/architecture/adr/adr-025-protocol-scope-and-implementation.md` | 116 | Conditional requirements in Sections 2.10–2.15 |
-| `docs/design/plan/architecture/adr/adr-025-protocol-scope-and-implementation.md` | 121 | HTTP/1.1 client |
-| `docs/design/plan/architecture/adr/adr-025-protocol-scope-and-implementation.md` | 122 | Consumer compatibility |
-| `docs/design/plan/architecture/adr/adr-026-protocol-detail-policies.md` | 91 | Interoperability |
-| `docs/design/plan/architecture/adr/adr-027-secrets-random-and-keylog.md` | 95 | X-08 |
-| `docs/design/plan/architecture/adr/adr-027-secrets-random-and-keylog.md` | 96 | X-09 (FIPS) |
-| `docs/design/plan/architecture/adr/adr-027-secrets-random-and-keylog.md` | 97 | Operations |
-| `docs/design/plan/architecture/adr/adr-040-compat-baseline-and-levels.md` | 125 | D5 |
-| `docs/design/plan/architecture/adr/adr-041-legacy-runtime-and-execution-env.md` | 193 | Section 15.2 item 7 (a)–(e) |
-| `docs/design/plan/architecture/adr/adr-042-facade-return-start-sync.md` | 102 | Direct `shared_ptr` usage by three consumers (`R4- |
-| `docs/design/plan/architecture/adr/adr-043-callback-contract.md` | 159 | Silent failure in `R4-C96` |
-| `docs/design/plan/architecture/adr/adr-044-send-contract.md` | 125 | `ASM-23` |
-| `docs/design/plan/architecture/adr/adr-045-names-headers-packages-coexistence.md` | 118 | Consumer CMake files |
-| `docs/design/plan/architecture/adr/adr-046-distribution-and-abi.md` | 118 | Consumer filename-based linking |
-| `docs/design/plan/architecture/adr/adr-047-socket-adoption-and-pool-injection.md` | 116 | `pacs_bridge` asio socket path |
-| `docs/design/plan/architecture/adr/adr-048-error-values.md` | 158 | `ASM-22` |
-| `docs/design/plan/architecture/adr/adr-050-security-facing-config-surface.md` | 145 | (`TH-59` log forging, no requirement) |
+| `docs/design/plan/architecture/adr/adr-002-thread-model.md` | 82 | `ASM-09` |
+| `docs/design/plan/architecture/adr/adr-005-buffer-ownership-write-path.md` | 112 | Performance |
+| `docs/design/plan/architecture/adr/adr-006-limits-and-backpressure.md` | 191 | Legacy contract "May block if send queue is full"  |
+| `docs/design/plan/architecture/adr/adr-009-thread-system-integration-exceptions.md` | 320 | Project premise (D9, recommendation awaiting user  |
+| `docs/design/plan/architecture/adr/adr-009-thread-system-integration-exceptions.md` | 333 | Legacy pool injection API (`R1-C93`, `R1-C95`) |
+| `docs/design/plan/architecture/adr/adr-012-observability.md` | 79 | (`TH-59` log forging, no requirement) |
+| `docs/design/plan/architecture/adr/adr-020-tls-coupling-and-engine.md` | 186 | Performance |
+| `docs/design/plan/architecture/adr/adr-020-tls-coupling-and-engine.md` | 187 | `ASM-43` (kTLS) |
+| `docs/design/plan/architecture/adr/adr-021-openssl-minimum-version.md` | 87 | Operations |
+| `docs/design/plan/architecture/adr/adr-023-bind-defaults-and-limits-surface.md` | 153 | `ASM-54` |
+| `docs/design/plan/architecture/adr/adr-024-protocol-layer-structure.md` | 174 | Performance |
+| `docs/design/plan/architecture/adr/adr-024-protocol-layer-structure.md` | 175 | `ASM-52` |
+| `docs/design/plan/architecture/adr/adr-025-protocol-scope-and-implementation.md` | 126 | Conditional requirements in Sections 2.10–2.15 |
+| `docs/design/plan/architecture/adr/adr-025-protocol-scope-and-implementation.md` | 131 | HTTP/1.1 client |
+| `docs/design/plan/architecture/adr/adr-025-protocol-scope-and-implementation.md` | 132 | Consumer compatibility |
+| `docs/design/plan/architecture/adr/adr-026-protocol-detail-policies.md` | 101 | Interoperability |
+| `docs/design/plan/architecture/adr/adr-027-secrets-random-and-keylog.md` | 105 | X-08 |
+| `docs/design/plan/architecture/adr/adr-027-secrets-random-and-keylog.md` | 106 | X-09 (FIPS) |
+| `docs/design/plan/architecture/adr/adr-027-secrets-random-and-keylog.md` | 107 | Operations |
+| `docs/design/plan/architecture/adr/adr-040-compat-baseline-and-levels.md` | 135 | D5 |
+| `docs/design/plan/architecture/adr/adr-041-legacy-runtime-and-execution-env.md` | 203 | Section 15.2 item 7 (a)–(e) |
+| `docs/design/plan/architecture/adr/adr-042-facade-return-start-sync.md` | 112 | Direct `shared_ptr` usage by three consumers (`R4- |
+| `docs/design/plan/architecture/adr/adr-043-callback-contract.md` | 169 | Silent failure in `R4-C96` |
+| `docs/design/plan/architecture/adr/adr-044-send-contract.md` | 135 | `ASM-23` |
+| `docs/design/plan/architecture/adr/adr-045-names-headers-packages-coexistence.md` | 128 | Consumer CMake files |
+| `docs/design/plan/architecture/adr/adr-046-distribution-and-abi.md` | 128 | Consumer filename-based linking |
+| `docs/design/plan/architecture/adr/adr-047-socket-adoption-and-pool-injection.md` | 126 | `pacs_bridge` asio socket path |
+| `docs/design/plan/architecture/adr/adr-048-error-values.md` | 168 | `ASM-22` |
+| `docs/design/plan/architecture/adr/adr-050-security-facing-config-surface.md` | 155 | (`TH-59` log forging, no requirement) |
 
 ## 10. Low-Confidence Areas
 

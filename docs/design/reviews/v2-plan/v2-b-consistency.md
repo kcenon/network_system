@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-077"
+doc_title: "V2-B Cross-Document Consistency Verification"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # V2-B Cross-Document Consistency Verification
 
 - Verifier: V2-B (independent verification, conservative perspective; ambiguous items were recorded as defects)

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-040"
+doc_title: "Round 2 Cross-Verification Disposition Record: TLS & Protocol Design (arch-sec)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # Round 2 Cross-Verification Disposition Record: TLS & Protocol Design (arch-sec)
 
 - Date: 2026-12-06.

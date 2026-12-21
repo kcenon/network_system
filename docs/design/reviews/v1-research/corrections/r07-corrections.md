@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-024"
+doc_title: "R7 Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R7 Correction Log
 
 Target: `research/r07-tls-integration.md`. Verification report: `reviews/v1-research/v1-r07.md`. Applied date: 2026-12-06.

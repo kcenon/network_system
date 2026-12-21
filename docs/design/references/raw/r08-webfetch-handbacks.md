@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-062"
+doc_title: "R8 Raw Data: Web Fetch Subagent Reports (Unverified)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R8 Raw Data: Web Fetch Subagent Reports (Unverified)
 
 > This file preserves the raw reports from web fetch subagents spawned by the R8 investigation (protocol attack surface).

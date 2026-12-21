@@ -111,7 +111,7 @@ Design:
 
 ## See Also
 
-- [Design Decisions](../DESIGN_DECISIONS.md) — Parent index of design decisions
-- [ADR-001: gRPC Official Library Wrapper](ADR-001-grpc-official-library-wrapper.md)
-- [ADR-003: Protocol Modularization](ADR-003-protocol-modularization.md)
+- [Design Decisions (Archived)](../archive/DESIGN_DECISIONS.md) — Parent index of design decisions
+- [ADR-001: gRPC Official Library Wrapper (Archived)](../archive/adr/ADR-001-grpc-official-library-wrapper.md)
+- [ADR-003: Protocol Modularization (Archived)](../archive/adr/ADR-003-protocol-modularization.md)
 - [Facade Guide](../FACADE_GUIDE.md)

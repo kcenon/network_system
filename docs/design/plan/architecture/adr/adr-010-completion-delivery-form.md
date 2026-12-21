@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-012"
+doc_title: "ADR-010 Completion Delivery Form (Callbacks, Futures, Coroutines, Senders)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-010 Completion Delivery Form (Callbacks, Futures, Coroutines, Senders)
 
 - Status: Proposed (2026-12-06)

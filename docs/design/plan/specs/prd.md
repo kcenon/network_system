@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-057"
+doc_title: "Product Requirements Document (PRD): `network_system`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Product Requirements Document (PRD): `network_system`
 
 > **Document Status**: Draft (2026-12-07). Product requirements specification authored from the research reports (`R1`–`R10`), first and second cross-verification reviews (`V1`, `V2`), and canonical requirements, architecture, security, and migration plans.

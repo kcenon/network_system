@@ -1,3 +1,13 @@
+---
+doc_id: "NET-MIGR-003"
+doc_title: "Consumer Migration Guide (`ISS-160`, `ISS-182`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "MIGR"
+---
+
 # Consumer Migration Guide (`ISS-160`, `ISS-182`)
 
 - **Issues / WBS**: `ISS-160` (`WBS-4.14`), `ISS-182` (`WBS-5.20`)

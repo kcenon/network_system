@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-027"
+doc_title: "ADR-043 Public Callback Contract: Threading and Ordering, Setters, Per-Session Callbacks and Session Types, Exceptions, and Disconnection Notifications on Stop"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-043 Public Callback Contract: Threading and Ordering, Setters, Per-Session Callbacks and Session Types, Exceptions, and Disconnection Notifications on Stop
 
 - Status: Proposed (2026-12-06, Revision 6)

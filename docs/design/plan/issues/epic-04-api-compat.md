@@ -1,3 +1,13 @@
+---
+doc_id: "NET-API-007"
+doc_title: "Epic 4: Phase 4 — Public API, Compatibility Layer, and Packaging"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "API"
+---
+
 # Epic 4: Phase 4 — Public API, Compatibility Layer, and Packaging
 
 > **Epic Scope**: 15 development issues (`ISS-148` ~ `ISS-162`)  

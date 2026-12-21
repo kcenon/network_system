@@ -1,8 +1,8 @@
 ---
 doc_id: "NET-GUID-030"
 doc_title: "Usage Examples"
-doc_version: "1.1.0"
-doc_date: "2026-10-11"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
 doc_status: "Released"
 project: "network_system"
 category: "GUID"
@@ -10,108 +10,159 @@ category: "GUID"
 
 # Usage Examples
 
-[English / 한국어](USAGE_EXAMPLES.kr.md)
+> **SSOT**: This document is the single source of truth for **network_system v1.0.0 Usage Examples**.
 
-Use these programs after [building and installing current main](BUILD.md). Each C++ program is a separate main.cpp.
-Except for the protocol example, use the [README](../../README.md) CMakeLists.txt and `network_system::network_system` target.
+> **Language:** **English** | [한국어](USAGE_EXAMPLES.kr.md)
 
-## Selective protocol linking
+All examples below target `network_system` v1.0.0 (`KCENON_NETWORK_GENERATION == 2`). Full buildable programs for all protocols live in [`examples/`](../../examples/).
+
+## 1. Linking Modular CMake Targets
+
+Link only the protocol modules your application needs:
 
 ```cmake
-cmake_minimum_required(VERSION 3.20)
-project(protocol_example LANGUAGES CXX)
-find_package(network_system CONFIG REQUIRED)
-add_executable(protocol_example main.cpp)
-target_compile_features(protocol_example PRIVATE cxx_std_20)
-target_link_libraries(protocol_example PRIVATE
-    network_system::network-tcp
-    network_system::network-udp
+cmake_minimum_required(VERSION 3.24)
+project(protocol_consumer LANGUAGES CXX)
+
+find_package(network_system 1.0.0 CONFIG REQUIRED)
+
+add_executable(protocol_consumer main.cpp)
+target_compile_features(protocol_consumer PRIVATE cxx_std_20)
+target_link_libraries(protocol_consumer PRIVATE
+    kcenon::network_facade
+    kcenon::network_http2
+    kcenon::network_grpc
 )
 ```
 
-```cpp
-#include <network_tcp/protocol/tcp.h>
-#include <network_udp/protocol/udp.h>
+Or link the umbrella target `kcenon::network_all` (legacy alias `network_system::network_system`).
 
-int main() {
-    auto tcp = kcenon::network::protocol::tcp::create_connection("readme-tcp");
-    auto udp = kcenon::network::protocol::udp::create_connection("readme-udp");
-    return tcp && udp ? 0 : 1;
-}
-```
-
-## Public aggregate header
+## 2. Zero-Copy Span Callbacks & Live Certificate Rotation (`tcp_facade`)
 
 ```cpp
-#include <kcenon/network/network_system.h>
 #include <kcenon/network/facade/tcp_facade.h>
 
+using namespace kcenon::network;
+
 int main() {
-    kcenon::network::facade::tcp_facade tcp;
-    auto server = tcp.create_server({.port = 8080});
-    return server.is_err() ? 1 : 0;
-}
-```
+    tls_policy_config tls{};
+    tls.cert_chain_path = "/etc/certs/server.crt";
+    tls.private_key_path = "/etc/certs/server.key";
 
-## Console tracing
-
-```cpp
-#include <kcenon/network/tracing/tracing.h>
-
-using namespace kcenon::network::tracing;
-
-void process_request() {
-    NETWORK_TRACE_SPAN("http.request.process");
-    _span.set_attribute("http.method", "POST");
-    _span.set_attribute("http.url", "/api/orders");
-    {
-        auto db_span = trace_context::current().create_child_span("database.query");
-        db_span.set_attribute("db.system", "postgresql");
-        db_span.set_status(span_status::ok);
+    auto srv_r = facade::tcp_facade::create_server_secure(
+        "tls-srv", "0.0.0.0", 8443, transport_security::tls_strict(tls));
+    if (srv_r.is_err()) {
+        return 1;
     }
-    _span.set_status(span_status::ok);
-}
+    auto srv = std::move(srv_r.value());
 
-int main() {
-    auto config = tracing_config::console();
-    config.service_name = "my-service";
-    configure_tracing(config);
-    process_request();
-    shutdown_tracing();
-}
-```
+    (void)facade::tcp_facade::set_span_receive_callback(
+        srv, [](const std::string& session_id, std::span<const std::uint8_t> bytes) {
+            (void)session_id;
+            (void)bytes;
+        });
 
-## Result error handling
-
-This fragment replaces the start/error handling inside main() of the [core server example](QUICK_START.md#core-server), immediately after creating server.
-
-```cpp
-auto result = server->start_server(8080);
-if (result.is_err()) {
-    const auto& err = result.error();
-    std::cerr << "Error: " << err.message
-              << " (code: " << err.code << ")\n";
-    return -1;
+    if (srv->start(8443).is_ok()) {
+        // Reload server certificates without dropping listening socket
+        (void)srv->reload_tls(tls);
+        (void)srv->stop();
+    }
+    return 0;
 }
 ```
 
-## Thread integration
+## 3. UDP Datagram Echo (`udp_facade`)
 
 ```cpp
+#include <kcenon/network/facade/udp_facade.h>
+
+using namespace kcenon::network;
+
+auto srv_r = facade::udp_facade::create_server({
+    .server_id = "udp-echo",
+    .bind_address = "127.0.0.1",
+    .port = 0,
+    .auto_start = false,
+});
+```
+
+> Full client/server sample: [`examples/udp_echo.cpp`](../../examples/udp_echo.cpp).
+
+## 4. WebSocket Server & Client (`websocket_facade`)
+
+```cpp
+#include <kcenon/network/facade/websocket_facade.h>
+
+using namespace kcenon::network;
+
+facade::websocket_facade::server_config ws_cfg{};
+ws_cfg.bind_address = "127.0.0.1";
+ws_cfg.port = 0;
+ws_cfg.path = "/ws";
+auto ws_srv_r = facade::websocket_facade::create_server(ws_cfg);
+```
+
+> Full client/server sample: [`examples/websocket_echo.cpp`](../../examples/websocket_echo.cpp).
+
+## 5. Custom Execution Environment & External Thread Pool Integration
+
+`execution_env` owns event-loop threads and an optional lazy blocking worker pool, or delegates blocking work via `external_submit`:
+
+```cpp
+#include <kcenon/network/execution_env.h>
 #include <kcenon/network/integration/thread_integration.h>
-#include <iostream>
-#include <memory>
+
+using namespace kcenon::network;
 
 int main() {
-    using namespace kcenon::network::integration;
-    auto pool = std::make_shared<basic_thread_pool>(2);
-    auto& manager = thread_integration_manager::instance();
-    manager.set_thread_pool(pool);
-    manager.submit_task([] { std::cout << "Task completed\n"; }).get();
-    std::cout << "Workers: " << manager.get_metrics().worker_threads << '\n';
-    pool->stop();
+    execution_env_options opts{};
+    opts.default_loop_threads = 2;
+    opts.worker_pool_threads = 4;
+    opts.max_blocking_queue = 2048;
+
+    execution_env env(opts);
+    auto h = env.handle();
+
+    if (h.is_open()) {
+        (void)h.post_blocking([]() {
+            // Blocking work offloaded from the I/O event loop
+        });
+    }
+
+    // Destroy or explicitly shut down execution_env on a user thread
+    env.shutdown();
+    return 0;
 }
 ```
 
-For an external executor, implement the public `integration::thread_pool_interface` and register it with `set_thread_pool()`.
-Internal adapter headers are not consumer APIs. See the [tracing guide](tracing.md) and [protocol limitations](../PROTOCOL_SUPPORT.md).
+## 6. Lock-Free Metrics & Rate-Limited Logging
+
+```cpp
+#include <kcenon/network/clock.h>
+#include <kcenon/network/observability.h>
+
+using namespace kcenon::network;
+
+runtime_metrics metrics{};
+// Pass &metrics into facade server/client factories or track counters atomically.
+// Example: check metrics.insecure_no_verification_used.load() or backpressure_rejections.load().
+```
+
+## 7. `result<T>` Error Handling
+
+All fallible public APIs return `result<T>` / `void_result` (aliasing `kcenon::common::Result<T>` / `VoidResult`):
+
+```cpp
+auto r = srv->start(8080);
+if (r.is_err()) {
+    const auto& err = r.error();
+    std::fprintf(stderr, "Error: %s (code: %d)\n", err.message.c_str(), err.code);
+    return 1;
+}
+```
+
+## See Also
+
+- [`examples/`](../../examples/) — Complete executables for TCP, TLS, UDP, HTTP/1.1, WebSocket, HTTP/2, gRPC, QUIC, HTTP/3, and DTLS
+- [Facade API Guide](../FACADE_GUIDE.md)
+- [Quick Start](QUICK_START.md)
