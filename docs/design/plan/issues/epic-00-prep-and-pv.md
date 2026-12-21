@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-083"
+doc_title: "Epic 0: Phase 0 — Preparation, User Decisions, CI Skeleton, and Pre-Verification (PV)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Epic 0: Phase 0 — Preparation, User Decisions, CI Skeleton, and Pre-Verification (PV)
 
 > **Epic Scope**: 103 development issues (`ISS-001` ~ `ISS-103`)  

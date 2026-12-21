@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-078"
+doc_title: "V2-C Test Coverage and Traceability Recount Verification"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # V2-C Test Coverage and Traceability Recount Verification
 
 > Auditor: V2-C (independent verification, 2026-12-06). No plan documents were modified.

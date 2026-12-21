@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-081"
+doc_title: "Second-Pass Cross-Verification Re-Check: V2-D and V2-E Blocking/Major Findings"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Second-Pass Cross-Verification Re-Check: V2-D and V2-E Blocking/Major Findings
 
 Authored: 2026-12-06. Scope: 14 Major findings from `v2-d-security.md` (`V2-D-01`–`14`), and 2 Blocking + 16 Major findings from `v2-e-plan.md` (`V2-E-01`–`18`). Minor findings were not checked. Rather than trusting disposition logs (`dispositions/*.md`), opened the current source text at every cited fix location to rule. Line numbers reflect the state at the time of this re-check.

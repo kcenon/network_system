@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-018"
+doc_title: "corrections_R1. R1 Cross-Verification Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # corrections_R1. R1 Cross-Verification Correction Log
 
 - Target: `research/r01-existing-asio-coupling.md` (Verdict: `v1-r01.md`)

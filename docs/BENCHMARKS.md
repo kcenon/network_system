@@ -1,123 +1,71 @@
 ---
 doc_id: "NET-PERF-002"
-doc_title: "Network Benchmark Evidence"
-doc_version: "1.1.0"
-doc_date: "2026-10-11"
-doc_status: "Deprecated"
+doc_title: "Benchmarks Guide"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
 project: "network_system"
 category: "PERF"
 ---
 
-# Network Benchmark Evidence
+# Benchmarks Guide
 
-> **Deprecated (v0.x Asio Legacy):** This document describes the pre-1.0 Standalone Asio architecture and is retained for historical reference only. For `network_system` v1.0.0 (Zero-Asio), see [MIGRATION.md](./MIGRATION.md), [SOUP.md](./SOUP.md), and [v1.0.0 Design & Verification Suite](./design/plan/charter/scope.md).
+> **SSOT**: This document is the single source of truth for **network_system Benchmarks**.
 
-[한국어](BENCHMARKS.kr.md)
+> **Language:** **English** | [한국어](BENCHMARKS.kr.md)
 
-Documentation review date: 2026-10-11. This is not a measurement date.
-No benchmarks were rerun for this documentation change.
+## Overview
 
-## Evidence status
+`network_system` v1.0.0 uses **in-tree, dependency-free C++20 benchmark harnesses** under [`tests/bench/`](../tests/bench/) instead of external Google Benchmark or `benchmarks/` targets. Both microbenchmark suites emit human-readable tables as well as `--json` output for automated CI regression checks.
 
-This page replaces headline performance claims with an inventory of what the
-repository actually records. A benchmark source is not a result artifact, and a
-workflow badge does not identify a measurement environment or prove a performance threshold.
+## Benchmark Harnesses
 
-| Record | Available evidence | Limitations |
-|--------|--------------------|-------------|
-| Historical message table below | Archived documentation and message benchmark source | Original run date, exact command, commit, and raw output are unavailable |
-| Mock connection/session operations | [connection source](../benchmarks/connection_bench.cpp), [session source](../benchmarks/session_bench.cpp) | Mock objects; no socket throughput claim follows |
-| TCP loopback | [source](../benchmarks/tcp_loopback_bench.cpp) | Real socket I/O; this page has no matched result artifact |
-| Facade versus direct API | [source](../benchmarks/facade_vs_direct_bench.cpp) | Existence of a comparison benchmark does not establish equal performance |
-| Prior Korean TCP, scaling, Boost.Asio/libuv comparison tables | Earlier documentation | No attributable raw records found; unsupported values removed |
+| Target | Source | Measured Paths |
+|---|---|---|
+| `bench_runtime` | [`tests/bench/bench_runtime.cpp`](../tests/bench/bench_runtime.cpp) | `slot_table` token ops, `timer_heap` schedule/fire, OS backend (`kqueue`/`epoll`/`IOCP`) one-way P50/P99 latency, HTTP/1.1 parser, WebSocket RFC 6455 masked codec, RFC 7692 `permessage-deflate` |
+| `bench_protocols` | [`tests/bench/bench_protocols.cpp`](../tests/bench/bench_protocols.cpp) | HTTP/2 HPACK encode/decode, sans-I/O `h2_connection` 4 KB duplex throughput, 5-byte LPM gRPC framing, RFC 1952 gRPC gzip codec, HTTP/3 QPACK encode/decode |
 
-## Synthetic benchmarks
+Additional end-to-end protocol facade and loopback validation suites live under [`tests/e2e/`](../tests/e2e/).
 
-### Unverified historical summary
+## Running Benchmarks Locally
 
-The following values are transcribed from the [previous English document](https://github.com/kcenon/network_system/blob/0a815e75631a55f8a8be54567e612d89fecb78ff/docs/BENCHMARKS.md#synthetic-benchmarks).
-They are retained as historical documentation, not validated current results or
-network throughput. Their original measurement provenance cannot be reconstructed
-from the repository records inspected for this change.
-
-| Metadata | Historical record |
-|----------|-------------------|
-| Reported hardware | Intel i7-12700K at 3.2 GHz, 32 GB DDR4-3200, NVMe SSD |
-| Reported software | Ubuntu 22.04 LTS, GCC 11.3, C++20, Release with -O3 |
-| Reported scope | CPU-only allocation/copy; no socket I/O |
-| Measurement date | Unknown; the old page’s 2025-11-15 update and 2026-04-04 metadata dates are document dates |
-| Original command / source revision | Not recorded |
-| Original result artifact | Not located; the archived Markdown table is a summary, not raw output |
-| Source available today | [message_throughput_bench.cpp](../benchmarks/message_throughput_bench.cpp) |
-
-| Historical payload label | Reported time per operation (ns) | Reported throughput (msg/s) |
-|--------------------------|----------------------------------|-----------------------------|
-| 64 bytes | 1,300 | ~769,000 |
-| 256 bytes | 3,270 | ~305,000 |
-| 1 KB | 7,803 | ~128,000 |
-| 8 KB | 48,000 | ~21,000 |
-
-Current benchmark registrations do not map every historical payload row to a named
-case. Do not infer that today's source reproduces this table. In particular, current
-copy/serialization registrations use different size sets. GCC 11.3 is the compiler
-reported for the historical record; current source requirements are in the
-[build guide](guides/BUILD.md). The unsupported Apple M1 platform claim is removed.
-
-### Connection benchmarks
-
-The connection source uses mock operations and simulated delays. Earlier numeric
-summaries had no attributable raw run and are omitted; they cannot establish TCP
-handshake or network throughput results.
-
-### Session benchmarks
-
-The session source measures mock bookkeeping operations. It does not measure
-end-to-end protocol performance. No current measured table is asserted here.
-
-## Real network load tests
-
-The TCP loopback source includes connection establishment, echo round trips, and
-stream transfer through sockets. These have different scopes from CPU-only benchmarks.
-The [integration tests](../integration_tests/) also exercise network behavior;
-test execution alone is not an attributable performance result.
-
-## Performance comparison
-
-No supported facade/direct equality or cross-library ranking is asserted. A future
-comparison needs matched environments, revisions, workloads, and raw outputs for
-both implementations. Prior unsupported rankings are not carried forward.
-
-## Benchmark methodology
-
-For each new reported measurement, record the source commit, measurement date,
-CPU/OS/compiler, build flags, dependency versions, payload and connection counts,
-exact command, repetition/aggregation policy, and a durable raw-result link.
-Specify whether the measured operation is CPU-only, mocked, or real I/O.
-Keep document review dates separate from measurement dates.
-
-## Reproducing benchmarks
-
-The following is a **suggested new capture procedure**, not the original command
-for the historical table and not a procedure executed for this documentation PR.
-First follow the [source build prerequisites](guides/BUILD.md). Install Google
-Benchmark separately: the [CMake configuration](../benchmarks/CMakeLists.txt)
-skips its target when the package is absent; enabling the option does not install it.
+Build and run both runtime and protocol harnesses using the root [`Makefile`](../Makefile):
 
 ```bash
-cmake -S . -B build/perf -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_PREFIX_PATH="/path/to/dependency/prefix;/path/to/google-benchmark/prefix" \
-  -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF -DNETWORK_BUILD_BENCHMARKS=ON \
-  -DKCENON_WITH_LOGGER_SYSTEM=OFF -DKCENON_WITH_CONTAINER_SYSTEM=OFF
-cmake --build build/perf --target network_benchmarks
-./build/perf/benchmarks/network_benchmarks \
-  --benchmark_filter='BM_Message_(Create|Copy|Serialize)' \
-  --benchmark_repetitions=5 --benchmark_out_format=json \
-  --benchmark_out=build/perf/message-results.json
+make bench
 ```
 
-The result path above will exist only after a successful future run. It is not
-present evidence. Review current source/toolchain compatibility before collecting
-results; this change does not repair benchmark implementations.
-The [benchmark workflow](../.github/workflows/benchmarks.yml) uploads run artifacts
-and excludes selected network-dependent cases. Use a particular run and its actual
-artifact when citing new results, rather than a generic workflow link.
+To collect structured JSON metrics (as used in CI regression comparison):
+
+```bash
+make bench
+./build/bench/bench_runtime --json > build/runtime.json
+./build/bench/bench_protocols --json > build/protocols.json
+```
+
+## Published Baseline Results (`v1.1.0`, `2026-12-20`)
+
+See the [Performance Baseline](performance/BASELINE.md) for the complete dataset. Key verified numbers (`darwin-arm64`, `-O2` / `-O3 -DNDEBUG`, commit `6cfb13a4`):
+
+- `BM_TimerHeapScheduleFire`: `166.69 ns` (`-O2`) / `165.93 ns` (`-O3 -DNDEBUG`)
+- `BM_SlotTableAllocLookupRelease`: `24.44 ns` / `24.21 ns`
+- `BM_OsLoopOneWayP50` / `P99`: `1.58 us` / `1.75 us`
+- `BM_Http1Parse1KB`: `283.99 ns` / `271.90 ns`
+- `BM_WebSocketMaskedCodec1KB`: `264.34 ns` / `262.76 ns`
+- `BM_H2HpackRoundtrip`: `1.07 us` / `1.15 us`
+- `BM_H2Conn4KDuplex`: `1.90 us` / `1.91 us`
+- `BM_GrpcFrame4KCodec`: `199.23 ns` / `196.39 ns`
+- `BM_H3QpackRoundtrip`: `1.51 us` / `1.50 us`
+- Loopback facade median throughput (64 B ping-pong): TCP `36,063 msg/s`, UDP `37,895 msg/s`, WebSocket `34,132 msg/s`
+
+## Continuous Integration Workflows
+
+- [`.github/workflows/benchmarks.yml`](../.github/workflows/benchmarks.yml): Runs `make bench` on pull requests and `main` pushes.
+- [`.github/workflows/performance-regression.yml`](../.github/workflows/performance-regression.yml): Compares `bench_runtime --json` and `bench_protocols --json` against recorded thresholds.
+- [`.github/workflows/network-load-tests.yml`](../.github/workflows/network-load-tests.yml): Executes sustained protocol load and E2E stress tests.
+
+## See Also
+
+- [Performance Baseline](performance/BASELINE.md)
+- [PV Benchmark Report](design/plan/execution/pv-reports/bench-baseline.md)
+- [Facade API Guide](FACADE_GUIDE.md)

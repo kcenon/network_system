@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-059"
+doc_title: "Software Requirements Specification (SRS): `network_system`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Software Requirements Specification (SRS): `network_system`
 
 > **Document Status**: Draft (2026-12-07). Organizes the four normative requirement specifications in [`plan/requirements/`](../requirements/index.md) (292 total: 211 Mandatory, 76 Recommended, 5 Optional), 105 gaps, and 79 assumptions into a Software Requirements Specification structured per ISO/IEC/IEEE 29148.

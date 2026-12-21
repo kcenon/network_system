@@ -1,3 +1,13 @@
+---
+doc_id: "NET-MIGR-004"
+doc_title: "Migration Plan"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "MIGR"
+---
+
 # Migration Plan
 
 - Status: Draft (2026-12-06)

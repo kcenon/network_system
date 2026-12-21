@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-074"
+doc_title: "Second Cross-Verification (Plan Verification) Summary"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Second Cross-Verification (Plan Verification) Summary
 
 > Author: 2026-12-06, main session. Scope: planning documents from `plan/requirements/` through `plan/execution/` and `plan/charter/scope.md`.

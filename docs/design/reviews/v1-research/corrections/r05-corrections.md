@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-022"
+doc_title: "R5 Cross-Verification Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R5 Cross-Verification Correction Log
 
 Target: `research/r05-os-io-apis.md`. Verification report: `reviews/v1-research/v1-r05.md`. Applied date: 2026-12-06.

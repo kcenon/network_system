@@ -19,6 +19,12 @@ Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_s
 
 `include/kcenon/network/**`의 **53개 공개 헤더 전체**는 단독 컴파일이 가능하며 OS 소켓·OpenSSL·Asio 헤더를 노출하지 않습니다.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/ecosystem-self-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/diagrams/ecosystem-self.svg">
+  <img src="docs/assets/diagrams/ecosystem-self.svg" alt="kcenon 생태계 내 network_system 의존성 구조">
+</picture>
+
 ## 요구 사항
 
 | 의존성 | 요구 사양 |
@@ -68,10 +74,14 @@ vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 
 ## 문서
 
-- [생태계 통합 (Ecosystem Integration)](docs/ECOSYSTEM.md) 및 [kcenon Ecosystem Overview](https://github.com/kcenon/common_system/blob/main/docs/ECOSYSTEM_OVERVIEW.md)
-- [마이그레이션 가이드 (`0.1.x` Asio → `1.0.0` Zero-Asio)](docs/MIGRATION.md)
-- [변경 이력 (CHANGELOG)](CHANGELOG.md)
-- [버전 정책 (VERSIONING)](VERSIONING.md)
+- [문서 인덱스](docs/README.kr.md) ([English](docs/README.md)) — 한국어 문서 목차 및 전체 SSOT 레지스트리
+- [아키텍처 개요](docs/ARCHITECTURE.kr.md) ([English](docs/ARCHITECTURE.md)) — Zero-Asio 이벤트 루프, TLS BIO 엔진 및 모듈 타깃
+- [퍼사드 API 가이드](docs/FACADE_GUIDE.md) 및 [API 레퍼런스](docs/API_REFERENCE.kr.md)
+- [빠른 시작 가이드](docs/guides/QUICK_START.kr.md) ([English](docs/guides/QUICK_START.md))
+- [성능 베이스라인](docs/performance/BASELINE.kr.md) 및 [벤치마크 가이드](docs/BENCHMARKS.kr.md)
+- [생태계 통합 (Ecosystem Integration)](docs/ECOSYSTEM.kr.md) 및 [kcenon Ecosystem Overview](https://github.com/kcenon/common_system/blob/main/docs/ECOSYSTEM_OVERVIEW.md)
+- [마이그레이션 가이드 (`0.1.x` Asio → `1.0.0` Zero-Asio)](docs/MIGRATION.kr.md)
+- [변경 이력 (CHANGELOG)](CHANGELOG.md) 및 [버전 정책 (VERSIONING)](VERSIONING.md)
 - [아키텍처·요구사항·검증 설계 문서](docs/design/plan/charter/scope.md)
 - [실행 가능한 프로토콜 예제](examples/) (`tcp`, `udp`, `http`, `websocket`, `tls`, `http2`, `grpc`, `quic`, `http3`, `dtls`)
 

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-003"
+doc_title: "Requirements: Testability, Build & Distribution, and Logging & Telemetry"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Requirements: Testability, Build & Distribution, and Logging & Telemetry
 
 > Domains: `TST` (Testability), `BLD` (Build & Distribution), `OBS` (Logging & Telemetry). Assumption IDs: `ASM-60`–`ASM-79`.

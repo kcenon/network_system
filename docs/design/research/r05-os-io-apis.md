@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-012"
+doc_title: "R5. Operating System Asynchronous I/O API Survey"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R5. Operating System Asynchronous I/O API Survey
 
 Document ID: R5. Claim IDs: `[R5-Cxx]`. Conventions follow `research-conventions.md`. All verification dates are 2026-12-06.

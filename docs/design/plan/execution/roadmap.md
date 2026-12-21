@@ -1,3 +1,13 @@
+---
+doc_id: "NET-PROJ-009"
+doc_title: "Roadmap"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "PROJ"
+---
+
 # Roadmap
 
 ## 0. How to Read This Document

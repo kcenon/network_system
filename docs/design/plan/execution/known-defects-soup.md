@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-001"
+doc_title: "Known Defects List and SOUP Verification Evidence (`WBS-5.8`, `ISS-170`, `D6`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # Known Defects List and SOUP Verification Evidence (`WBS-5.8`, `ISS-170`, `D6`)
 
 > **Audience**: Summary of the five mandatory fields and verification evidence for regulated (IEC 62304 SOUP) consumers such as `pacs_system` (`REQ-MIG-08`, `D6`, Open Question 2 confirmed 2026-12-07).

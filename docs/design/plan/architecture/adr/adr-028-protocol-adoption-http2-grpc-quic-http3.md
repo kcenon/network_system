@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-023"
+doc_title: "ADR-028 Protocol Adoption: HTTP/2, gRPC, QUIC, and HTTP/3 (Zero Additional External Dependencies)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-028 Protocol Adoption: HTTP/2, gRPC, QUIC, and HTTP/3 (Zero Additional External Dependencies)
 
 - Status: Accepted (2026-12-10)

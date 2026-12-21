@@ -1,8 +1,8 @@
 ---
 doc_id: "NET-GUID-018"
 doc_title: "Quick Start Guide"
-doc_version: "1.1.0"
-doc_date: "2026-10-11"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
 doc_status: "Released"
 project: "network_system"
 category: "GUID"
@@ -10,124 +10,169 @@ category: "GUID"
 
 # Quick Start Guide
 
-[English / 한국어](QUICK_START.kr.md)
+> **SSOT**: This document is the single source of truth for **network_system v1.0.0 Quick Start**.
 
-These examples target current main installed from source. Follow the [build guide](BUILD.md) first.
-Use the CMakeLists.txt in the [README](../../README.md), saving each program as main.cpp in a separate consumer directory.
-The published v0.1.1 does not necessarily contain every current API.
+> **Language:** **English** | [한국어](QUICK_START.kr.md)
 
-## Core server
+Get started with `network_system` v1.0.0 (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio) in a few minutes.
 
-Starts a server on port 8080; press Enter to stop.
+## 1. Prerequisites
 
-```cpp
-#include <kcenon/network/network_system.h>
-#include <iostream>
-#include <memory>
+- **C++20 compiler**: GCC 13+, Clang 17+, AppleClang 14+, or MSVC 2022+
+- **CMake**: `>= 3.24`
+- **Ecosystem dependencies**: `common_system` + `thread_system` (when `KCENON_NETWORK_STRICT_DEPS=ON`, default), or pass `-DKCENON_NETWORK_STRICT_DEPS=OFF` for a self-contained local build
+- **TLS (optional, default `ON`)**: OpenSSL `>= 3.5` (or pass `-DKCENON_NETWORK_ENABLE_TLS=OFF` for plaintext TCP/UDP/HTTP1/WS + sans-I/O codecs)
 
-int main() {
-    auto server = std::make_shared<kcenon::network::core::messaging_server>("MyServer");
+## 2. Build and Install
 
-    auto result = server->start_server(8080);
-    if (result.is_err()) {
-        const auto& err = result.error();
-        std::cerr << "Failed to start: " << err.message
-                  << " (code: " << err.code << ")" << std::endl;
-        return -1;
-    }
-
-    std::cout << "Server running on port 8080; press Enter to stop." << std::endl;
-    std::cin.get();
-    auto stopped = server->stop_server();
-    return stopped.is_err() ? 1 : 0;
-}
+```bash
+# Standalone build + unit tests + runnable examples
+cmake -S . -B build \
+  -DKCENON_NETWORK_STRICT_DEPS=OFF \
+  -DKCENON_NETWORK_BUILD_EXAMPLES=ON \
+  -DCMAKE_INSTALL_PREFIX=/usr/local
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+cmake --install build
 ```
 
-## Client
+## 3. Consumer `CMakeLists.txt`
 
-Start the receiving server below first. Connecting is asynchronous: this client waits up to five seconds for readiness before sending, and stops on Enter.
+```cmake
+cmake_minimum_required(VERSION 3.24)
+project(my_network_app LANGUAGES CXX)
 
-```cpp
-#include <kcenon/network/network_system.h>
-#include <chrono>
-#include <cstdint>
-#include <iostream>
-#include <memory>
-#include <string>
-#include <thread>
-#include <utility>
-#include <vector>
+find_package(network_system 1.0.0 CONFIG REQUIRED)
 
-int main() {
-    auto client = std::make_shared<kcenon::network::core::messaging_client>("MyClient");
-
-    auto result = client->start_client("127.0.0.1", 8080);
-    if (result.is_err()) {
-        const auto& err = result.error();
-        std::cerr << "Failed to connect: " << err.message
-                  << " (code: " << err.code << ")" << std::endl;
-        return -1;
-    }
-
-    // start_client initiates an asynchronous connection. Wait before sending.
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while (!client->is_connected() && std::chrono::steady_clock::now() < deadline) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
-    if (!client->is_connected()) {
-        std::cerr << "Connection timed out\n";
-        (void)client->stop_client();
-        return 1;
-    }
-
-    // Send message (std::move avoids extra copies)
-    std::string message = "Hello, Network System!";
-    std::vector<uint8_t> data(message.begin(), message.end());
-
-    auto send_result = client->send_packet(std::move(data));
-    if (send_result.is_err()) {
-        const auto& err = send_result.error();
-        std::cerr << "Failed to send: " << err.message
-                  << " (code: " << err.code << ")" << std::endl;
-    }
-
-    std::cout << "Press Enter to stop the client." << std::endl;
-    std::cin.get();
-    auto stopped = client->stop_client();
-    return send_result.is_err() || stopped.is_err() ? 1 : 0;
-}
+add_executable(my_network_app main.cpp)
+target_compile_features(my_network_app PRIVATE cxx_std_20)
+target_link_libraries(my_network_app PRIVATE kcenon::network_all)
 ```
 
-## Receiving facade server
+For minimal footprints (TCP/UDP/HTTP1/WebSocket), link `kcenon::network_facade` instead of `kcenon::network_all`.
 
-Run this instead of the core server to print the number of received bytes. Both servers use port 8080; run only one at a time.
+## 4. Minimal TCP Echo Server & Client (`tcp_facade`)
+
+All `facade::` factories return `result<T>` (`kcenon::common::Result<T>`), and plaintext transport requires an explicit `transport_security::plaintext()` opt-in:
 
 ```cpp
 #include <kcenon/network/facade/tcp_facade.h>
-#include <iostream>
+
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
 
 int main() {
-    kcenon::network::facade::tcp_facade tcp;
-    auto created = tcp.create_server({.port = 8080});
-    if (created.is_err()) {
-        std::cerr << created.error().message << '\n';
+    using namespace kcenon::network;
+
+    facade::tcp_facade tcp;
+
+    facade::tcp_facade::server_config scfg{};
+    scfg.bind_address = "127.0.0.1";
+    scfg.port = 0;  // ephemeral port
+    scfg.security = transport_security::plaintext();
+    auto srv_r = tcp.create_server(scfg);
+    if (srv_r.is_err()) {
+        std::fprintf(stderr, "Server error: %s\n", srv_r.error().message.c_str());
         return 1;
     }
-    auto server = created.value();
-    server->set_receive_callback([](auto session_id, const auto& data) {
-        std::cout << "Received " << data.size() << " bytes from "
-                  << session_id << std::endl;
+    auto srv = std::move(srv_r.value());
+
+    std::mutex mu;
+    std::shared_ptr<interfaces::i_session> active_session;
+    srv->set_connection_callback([&](std::shared_ptr<interfaces::i_session> s) {
+        std::lock_guard<std::mutex> lock(mu);
+        active_session = std::move(s);
     });
-    auto started = server->start(8080);
-    if (started.is_err()) {
-        std::cerr << started.error().message << '\n';
+    srv->set_receive_callback([&](const std::string&, const std::vector<std::uint8_t>& data) {
+        std::lock_guard<std::mutex> lock(mu);
+        if (active_session) {
+            (void)active_session->send(data);
+        }
+    });
+
+    if (auto r = srv->start(0); r.is_err()) {
         return 1;
     }
-    std::cout << "Listening on port 8080; press Enter to stop." << std::endl;
-    std::cin.get();
-    auto stopped = server->stop();
-    return stopped.is_err() ? 1 : 0;
+
+    facade::tcp_facade::client_config ccfg{};
+    ccfg.host = "127.0.0.1";
+    ccfg.port = srv->bound_port();
+    ccfg.security = transport_security::plaintext();
+    auto cli_r = tcp.create_client(ccfg);
+    if (cli_r.is_err()) {
+        return 1;
+    }
+    auto cli = std::move(cli_r.value());
+
+    std::atomic<bool> connected{false};
+    cli->set_connected_callback([&]() { connected.store(true); });
+    if (auto r = cli->start("127.0.0.1", srv->bound_port()); r.is_err()) {
+        return 1;
+    }
+
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (!connected.load() && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+
+    const std::string msg = "Hello from kcenon_network!";
+    (void)cli->send(std::vector<std::uint8_t>(msg.begin(), msg.end()));
+
+    (void)cli->stop();
+    (void)srv->stop();
+    return 0;
 }
 ```
 
-[Protocol, tracing, and thread-pool examples](USAGE_EXAMPLES.md) | [Troubleshooting](TROUBLESHOOTING.md)
+> See the complete executable program in [`examples/tcp_echo.cpp`](../../examples/tcp_echo.cpp).
+
+## 5. Switching to TLS 1.3 (`transport_security::tls_strict`)
+
+```cpp
+tls_policy_config srv_pol{};
+srv_pol.cert_chain_path = "/path/to/server.crt";
+srv_pol.private_key_path = "/path/to/server.key";
+scfg.security = transport_security::tls_strict(srv_pol);
+
+tls_policy_config cli_pol{};
+cli_pol.ca_bundle_path = "/path/to/ca.crt";
+ccfg.security = transport_security::tls_strict(cli_pol);
+```
+
+> See [`examples/tls_echo.cpp`](../../examples/tls_echo.cpp) for a runnable self-signed localhost TLS 1.3 sample.
+
+## 6. Minimal HTTP/1.1 Server & Request
+
+```cpp
+#include <kcenon/network/core/http_server.h>
+#include <kcenon/network/facade/http_facade.h>
+
+using namespace kcenon::network;
+
+core::http_server srv({.server_id = "api", .bind_address = "127.0.0.1", .port = 0});
+srv.get("/hello", [](const http::http_request&) {
+    http::http_response resp{};
+    resp.status_code = 200;
+    resp.reason = "OK";
+    const std::string body = R"({"status":"ok"})";
+    resp.set_header("Content-Type", "application/json");
+    resp.body.assign(body.begin(), body.end());
+    return resp;
+});
+```
+
+> See [`examples/http_server_client.cpp`](../../examples/http_server_client.cpp).
+
+## Next Steps
+
+- [Usage Examples](USAGE_EXAMPLES.md) — UDP, WebSocket, `execution_env`, observability, modular CMake targets
+- [Facade API Guide](../FACADE_GUIDE.md) — All 9 protocol facades (TCP through HTTP/3 and DTLS)
+- [API Reference](../API_REFERENCE.md) — Public header inventory (53 headers) and interfaces
+- [Architecture](../ARCHITECTURE.md) — Zero-Asio event loop and BIO-pair TLS pipeline
+- [Troubleshooting](TROUBLESHOOTING.md) — Common build, TLS, and runtime diagnostics

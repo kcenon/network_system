@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-034"
+doc_title: "ADR-050 Security-Facing Public Surface: Control Markers on Config Fields, Verification-Disable Entry Point, and Actual Bound Address Query"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-050 Security-Facing Public Surface: Control Markers on Config Fields, Verification-Disable Entry Point, and Actual Bound Address Query
 
 - Status: Proposed (2026-12-06, Revision 7)

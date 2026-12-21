@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-085"
+doc_title: "Epic 2: Phase 2 — TLS Transform Layer and Crypto Policy (OpenSSL 3.5/4.0/4.1)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Epic 2: Phase 2 — TLS Transform Layer and Crypto Policy (OpenSSL 3.5/4.0/4.1)
 
 > **Epic Scope**: 9 development issues (`ISS-127` ~ `ISS-135`)  

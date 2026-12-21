@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-042"
+doc_title: "Core Runtime Pre-Verification (PV) Measurement Report (`PV-01`, `PV-02`, `PV-03`, `PV-06`, `PV-10`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Core Runtime Pre-Verification (PV) Measurement Report (`PV-01`, `PV-02`, `PV-03`, `PV-06`, `PV-10`)
 
 > **Measurement Environment**: macOS arm64 (Apple Clang 21.0.0, `-std=c++20 -fsanitize=address,undefined`)  

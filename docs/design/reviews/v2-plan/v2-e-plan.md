@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-079"
+doc_title: "V2-E Plan Verification: Request Fulfillment and Executability"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # V2-E Plan Verification: Request Fulfillment and Executability
 
 > Verifier: v2-e (independent verification). Did not participate in authoring this document bundle. Modified none of the plan documents.

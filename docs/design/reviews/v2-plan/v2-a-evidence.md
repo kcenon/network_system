@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-076"
+doc_title: "V2-A Evidence Cross-Check (Do the Cited Research Claims Support the Design Statements?)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # V2-A Evidence Cross-Check (Do the Cited Research Claims Support the Design Statements?)
 
 > Author: 2026-12-06, independent verifier (V2-A). No planning document other than this report was modified.

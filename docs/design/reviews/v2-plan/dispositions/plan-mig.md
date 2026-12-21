@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-069"
+doc_title: "Round 2 Cross-Verification Disposition Record: plan-mig (`plan/execution/migration.md`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Round 2 Cross-Verification Disposition Record: plan-mig (`plan/execution/migration.md`)
 
 Date: 2026-12-06. Disposition rules follow `rulings.md` Section 1. These dispositions are recorded in Revision 3 of `migration.md`.

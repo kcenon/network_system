@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-038"
+doc_title: "Upstream PR Proposal: Five New Network Error Constants in `common_system` (`ISS-018`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Upstream PR Proposal: Five New Network Error Constants in `common_system` (`ISS-018`)
 
 - **Issue / WBS**: `ISS-018` (`WBS-0.14`)

@@ -19,6 +19,12 @@ Supported protocols:
 
 All **53 public headers** under `include/kcenon/network/**` are standalone-compilable and leak **zero** OS socket, OpenSSL, or Asio headers.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/ecosystem-self-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/diagrams/ecosystem-self.svg">
+  <img src="docs/assets/diagrams/ecosystem-self.svg" alt="network_system dependency position in the kcenon ecosystem">
+</picture>
+
 ## Requirements
 
 | Dependency | Requirement |
@@ -29,7 +35,7 @@ All **53 public headers** under `include/kcenon/network/**` are standalone-compi
 | OpenSSL | 3.5 LTS or 4.x (optional when `-DKCENON_NETWORK_ENABLE_TLS=OFF`) |
 | [common_system](https://github.com/kcenon/common_system), [thread_system](https://github.com/kcenon/thread_system) | Required when `-DKCENON_NETWORK_STRICT_DEPS=ON` (default) |
 
-## Quick Start
+## Getting Started
 
 ### Build from Source
 
@@ -68,10 +74,14 @@ vcpkg install kcenon-network-system --overlay-ports=vcpkg-ports
 
 ## Documentation
 
+- [Documentation Index](docs/README.md) ([한국어](docs/README.kr.md)) — Full SSOT index and Korean index
+- [Architecture Overview](docs/ARCHITECTURE.md) ([한국어](docs/ARCHITECTURE.kr.md)) — Zero-Asio event loop, TLS BIO engine, and modular targets
+- [Facade API Guide](docs/FACADE_GUIDE.md) and [API Reference](docs/API_REFERENCE.md) ([한국어](docs/API_REFERENCE.kr.md))
+- [Quick Start Guide](docs/guides/QUICK_START.md) ([한국어](docs/guides/QUICK_START.kr.md))
+- [Performance Baseline](docs/performance/BASELINE.md) and [Benchmarks Guide](docs/BENCHMARKS.md)
 - [Ecosystem Integration](docs/ECOSYSTEM.md) and [kcenon Ecosystem Overview](https://github.com/kcenon/common_system/blob/main/docs/ECOSYSTEM_OVERVIEW.md)
 - [Migration Guide (`0.1.x` Asio → `1.0.0` Zero-Asio)](docs/MIGRATION.md)
-- [Changelog](CHANGELOG.md)
-- [Versioning Policy](VERSIONING.md)
+- [Changelog](CHANGELOG.md) and [Versioning Policy](VERSIONING.md)
 - [Architecture, Requirements & Verification Suite](docs/design/plan/charter/scope.md)
 - [Runnable Protocol Examples](examples/) (`tcp`, `udp`, `http`, `websocket`, `tls`, `http2`, `grpc`, `quic`, `http3`, `dtls`)
 

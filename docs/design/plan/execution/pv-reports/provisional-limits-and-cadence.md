@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-041"
+doc_title: "Phase 0 Provisional Limits and Security Review Cadence Confirmation Record (`ISS-021`, `ISS-027`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Phase 0 Provisional Limits and Security Review Cadence Confirmation Record (`ISS-021`, `ISS-027`)
 
 > **Basis**: `WBS-0.17` (`ISS-021`), `WBS-0.23` (`ISS-027`), `REQ-SEC-04`, `security-plan.md` §6.  

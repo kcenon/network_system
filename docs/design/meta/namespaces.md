@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-035"
+doc_title: "Identifier Namespace Table"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Identifier Namespace Table
 
 Scope: This entire documentation set (133 Markdown files, 30 SVGs, 5 Python scripts). Authored 2026-12-06; updated 2026-12-07 to reflect structural reorganization and the addition of `plan/specs/`, `plan/issues/`, and `references/`. Addresses 2nd-pass cross-verification finding `V2-E-23`.

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-038"
+doc_title: "Second-Pass Cross-Verification Disposition Log: API Compatibility Design (`arch-api`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # Second-Pass Cross-Verification Disposition Log: API Compatibility Design (`arch-api`)
 
 Authored: 2026-12-06. Target documents: `plan/architecture/api-compatibility.md` (Rev 8), `ADR-040`–`ADR-050`. Criteria: disposition rules and rulings `J1`, `J3`, `J4`, `J5`, `J8`, `J12` in `rulings.md`.

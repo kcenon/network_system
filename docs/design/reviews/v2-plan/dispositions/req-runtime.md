@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-072"
+doc_title: "Round 2 Verification Disposition Record: `runtime.md`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Round 2 Verification Disposition Record: `runtime.md`
 
 Date: 2026-12-06. Owner: Requirements (RT, IO, TMR, BUF). Disposition rules: `rulings.md` Section 1.

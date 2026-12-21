@@ -1,3 +1,13 @@
+---
+doc_id: "NET-API-005"
+doc_title: "Public API Compatibility and Migration Requirements (`API`, `MIG`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "API"
+---
+
 # Public API Compatibility and Migration Requirements (`API`, `MIG`)
 
 > Status: Draft (2026-12-06). Conventions follow `meta/plan-conventions.md`. The assumption ID range is `ASM-20`–`ASM-39`.

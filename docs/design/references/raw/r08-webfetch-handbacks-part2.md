@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-061"
+doc_title: "R8 Raw Data (2): Web Lookup Subagent Reports (Unverified)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R8 Raw Data (2): Web Lookup Subagent Reports (Unverified)
 
 > Continues from `r08-webfetch-handbacks.md`. The same caveats apply: this is subagent output and is unverified.

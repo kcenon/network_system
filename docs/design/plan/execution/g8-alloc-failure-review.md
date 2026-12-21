@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-039"
+doc_title: "G-8 Allocation-Failure Review Record (`ISS-168` / `TST-FLT-12`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # G-8 Allocation-Failure Review Record (`ISS-168` / `TST-FLT-12`)
 
 - **Gate**: G-8 (Allocation-Failure Manual & Automated Review, `ISS-168` / `WBS-5.6`)

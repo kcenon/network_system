@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-007"
+doc_title: "TLS Integration, Security Defaults, and Protocol Layer Architecture"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # TLS Integration, Security Defaults, and Protocol Layer Architecture
 
 > Status: Proposed (2026-12-06, Rev 1: reflects Core Design Rev 3, Rev 2: API Compatibility Design T-01~T-12 rulings, Rev 3: reflects API Compatibility Design Rev 1 and finalization, Rev 4: reflects 2nd cross-review). Not yet approved by the user. Changes are listed in the "Revision History" at the end.

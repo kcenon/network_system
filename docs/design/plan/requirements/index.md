@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-054"
+doc_title: "Requirements Index"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Requirements Index
 
 > Status: Index of the four requirements documents. The tables in Section 6 are mechanically extracted from the source documents. If the index differs from a source document, the source document is authoritative.

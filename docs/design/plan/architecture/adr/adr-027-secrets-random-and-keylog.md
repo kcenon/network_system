@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-022"
+doc_title: "ADR-027 Secrets and Cryptographic Randomness: Key Material Lifetime, Log Prohibition, Randomness Source, and Key Logging"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-027 Secrets and Cryptographic Randomness: Key Material Lifetime, Log Prohibition, Randomness Source, and Key Logging
 
 - Status: Proposed (2026-12-06)

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-015"
+doc_title: "R8. Protocol Attack Surface Survey"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R8. Protocol Attack Surface Survey
 
 Document ID: R8, Claim IDs: `[R8-Cxx]`. Date: 2026-12-06. Follows the conventions in `research-conventions.md`.

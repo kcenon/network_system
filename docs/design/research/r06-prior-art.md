@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-013"
+doc_title: "R6. Prior Art and Design Patterns Survey (Baseline Material for Designing an asio-Independent Asynchronous Networking Library)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R6. Prior Art and Design Patterns Survey (Baseline Material for Designing an asio-Independent Asynchronous Networking Library)
 
 Document ID R6, Claim ID `[R6-Cxx]`. Conventions follow `research-conventions.md`. All verification dates are 2026-12-06.

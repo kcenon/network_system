@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-025"
+doc_title: "ADR-041 Runtime, Execution Environment, and Runtime Injection for Legacy Creation Paths"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-041 Runtime, Execution Environment, and Runtime Injection for Legacy Creation Paths
 
 - Status: Proposed (2026-12-06, Revision 4)

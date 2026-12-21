@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-013"
+doc_title: "ADR-011 Test Seams: Socket Layer Placement, Step Driving, Deterministic Simulation, and Synchronization Wrappers"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-011 Test Seams: Socket Layer Placement, Step Driving, Deterministic Simulation, and Synchronization Wrappers
 
 - Status: Proposed (2026-12-06, Rev 5)

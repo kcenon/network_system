@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-005"
+doc_title: "Test Item Table"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Test Item Table
 
 > Status: Draft (2026-12-06). Narrative and rules are in `test-plan.md`. This document contains only the item tables for §2 of that document.

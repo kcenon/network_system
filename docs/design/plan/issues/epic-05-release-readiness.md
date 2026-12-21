@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-087"
+doc_title: "Epic 5: Phase 5 — Release Readiness and Gates G-1~G-11"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Epic 5: Phase 5 — Release Readiness and Gates G-1~G-11
 
 > **Epic Scope**: 25 development issues (`ISS-163` ~ `ISS-187`)  

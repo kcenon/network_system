@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-037"
+doc_title: "Project Scope"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Project Scope
 
 > Status: Confirmed user-decisions edition (2026-12-07). Incorporates the 10 research documents (`research/`), first cross-review (`reviews/v1-research/`), second cross-review (`reviews/v2-plan/`), and user decisions (§6 D1~D11).

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-044"
+doc_title: "Risk Register"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Risk Register
 
 ## 0. How to Read This Document

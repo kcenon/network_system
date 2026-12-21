@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-011"
+doc_title: "R4. Downstream Consumer Repository Analysis"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R4. Downstream Consumer Repository Analysis
 
 Document ID: R4. Claim IDs: `[R4-Cxx]`. Conventions follow `research-conventions.md`. All evidence is from local code; no external sources were used (see the Sources section).

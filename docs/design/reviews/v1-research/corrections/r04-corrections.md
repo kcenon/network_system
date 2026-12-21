@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-021"
+doc_title: "R4 Cross-Verification Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R4 Cross-Verification Correction Log
 
 Target: `research/r04-downstream-consumers.md`. Verification report: `reviews/v1-research/v1-r03-r04.md` (R4 portion). Correction date: 2026-12-06.

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-086"
+doc_title: "Epic 3: Phase 3 — Protocol Cores and Adapters (HTTP/1.1 Client · WebSocket)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Epic 3: Phase 3 — Protocol Cores and Adapters (HTTP/1.1 Client · WebSocket)
 
 > **Epic Scope**: 12 development issues (`ISS-136` ~ `ISS-147`)  

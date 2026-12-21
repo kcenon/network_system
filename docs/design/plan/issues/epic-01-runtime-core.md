@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-084"
+doc_title: "Epic 1: Phase 1 — Core Runtime (OS Multiplexing · Loop · Timers · Backpressure · Execution Environment)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Epic 1: Phase 1 — Core Runtime (OS Multiplexing · Loop · Timers · Backpressure · Execution Environment)
 
 > **Epic Scope**: 23 development issues (`ISS-104` ~ `ISS-126`)  

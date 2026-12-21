@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-014"
+doc_title: "R7. TLS Integration Research (Integrating OpenSSL Directly into a Non-Blocking Event Loop)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R7. TLS Integration Research (Integrating OpenSSL Directly into a Non-Blocking Event Loop)
 
 Authoring convention: `meta/research-conventions.md`. Claim IDs are `[R7-Cxx]`, source IDs are `[S-nn]`. All verification dates are 2026-12-06.
