@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-021"
+doc_title: "ADR-026 Protocol Detail Policies: Oversized HTTP/2 Field Blocks and Prohibited Characters"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-026 Protocol Detail Policies: Oversized HTTP/2 Field Blocks and Prohibited Characters
 
 - Status: Proposed (2026-12-06)

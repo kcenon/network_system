@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-043"
+doc_title: "TLS Layer and Multi-Version OpenSSL Cross-Verification Report (`PV-20`~`22`, `PV-25`, `PV-27`, `ISS-127`~`135`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # TLS Layer and Multi-Version OpenSSL Cross-Verification Report (`PV-20`~`22`, `PV-25`, `PV-27`, `ISS-127`~`135`)
 
 > **Measurement Environment**: macOS arm64 (Apple Clang 21.0.0, `-std=c++20 -fsanitize=address,undefined`)  

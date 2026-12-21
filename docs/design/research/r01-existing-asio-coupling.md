@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-008"
+doc_title: "R1. Audit of Asio Coupling in Existing `network_system`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # R1. Audit of Asio Coupling in Existing `network_system`
 
 Document number R1. Claim IDs follow `[R1-Cxx]`. Conventions follow `research-conventions.md`.

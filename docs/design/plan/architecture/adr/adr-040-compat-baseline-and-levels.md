@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-024"
+doc_title: "ADR-040 Compatibility Baseline and Levels, Classification of Breaking Changes, and Concrete-Class Consumer Strategy"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-040 Compatibility Baseline and Levels, Classification of Breaking Changes, and Concrete-Class Consumer Strategy
 
 - Status: Proposed (2026-12-07, Revision 3 — **D5 / Open Question 1 user decision incorporated: concrete-class compatibility adapters confirmed**)

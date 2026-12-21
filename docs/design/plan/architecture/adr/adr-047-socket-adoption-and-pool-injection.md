@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-031"
+doc_title: "ADR-047 External Socket Adoption Entry Point and Handling of Legacy Pool Injection APIs"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-047 External Socket Adoption Entry Point and Handling of Legacy Pool Injection APIs
 
 - Status: Proposed (2026-12-06, Revision 5)

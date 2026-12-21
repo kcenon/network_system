@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-005"
+doc_title: "Public API, Compatibility Layer, and Package Layout Design"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # Public API, Compatibility Layer, and Package Layout Design
 
 - Status: Proposed (2026-12-06)

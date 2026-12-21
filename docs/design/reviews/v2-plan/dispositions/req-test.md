@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-009"
+doc_title: "Second Cross-Verification Disposition Log: `testability-build.md` (req-test)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Second Cross-Verification Disposition Log: `testability-build.md` (req-test)
 
 Written: 2026-12-06. Basis: `rulings.md` Section 1 disposition rules and Section 2 rulings.

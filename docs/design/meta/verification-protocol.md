@@ -1,3 +1,13 @@
+---
+doc_id: "NET-QUAL-001"
+doc_title: "Cross-Verification Protocol (Conservative Posture)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "QUAL"
+---
+
 # Cross-Verification Protocol (Conservative Posture)
 
 This protocol was established before inspecting the research outputs. It applies to both research verification (`reviews/v1-research/`) and plan verification (`reviews/v2-plan/`).

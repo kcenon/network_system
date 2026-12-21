@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-039"
+doc_title: "Second-Pass Cross-Verification Disposition Log: Core Design (`arch-core`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # Second-Pass Cross-Verification Disposition Log: Core Design (`arch-core`)
 
 Authored: 2026-12-06. Target documents: `plan/architecture/runtime-architecture.md`, `plan/architecture/adr/ADR-001`–`ADR-012`. Rulings and rules: `rulings.md`.

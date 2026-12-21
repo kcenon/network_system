@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-027"
+doc_title: "corrections_R10. R10 Cross-Verification Correction Log"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # corrections_R10. R10 Cross-Verification Correction Log
 
 Target: `research/r10-secure-development.md` / Verification report: `reviews/v1-research/v1-r10.md` / Applied date: 2026-12-06

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-017"
+doc_title: "ADR-022 TLS Policy and Secure Defaults: Minimum Version, Verification, Session Resumption, Revocation Checking, and Plaintext Handling"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-022 TLS Policy and Secure Defaults: Minimum Version, Verification, Session Resumption, Revocation Checking, and Plaintext Handling
 
 - Status: Proposed (2026-12-06, Revision 4)

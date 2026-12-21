@@ -1,4 +1,16 @@
+---
+doc_id: "NET-MIGR-001"
+doc_title: "Migration Guide: Legacy network_system (v1) to kcenon_network (v2)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "MIGR"
+---
+
 # Migration Guide: Legacy `network_system` (v1) to `kcenon_network` (v2)
+
+> **Language:** **English** | [한국어](MIGRATION.kr.md)
 
 This guide summarizes how to migrate downstream C++20 projects from legacy
 `kcenon/network_system` (Asio-based v1) to `kcenon_network` v1.0.0

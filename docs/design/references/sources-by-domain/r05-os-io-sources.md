@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-065"
+doc_title: "R5. OS Asynchronous I/O API Sources (Linux · macOS/BSD · Windows)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R5. OS Asynchronous I/O API Sources (Linux · macOS/BSD · Windows)
 
 > **Source Research Document**: [`research/r05-os-io-apis.md`](../../research/r05-os-io-apis.md)  

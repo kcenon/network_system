@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-056"
+doc_title: "Standard Software Engineering Artifacts (`plan/specs/`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Standard Software Engineering Artifacts (`plan/specs/`)
 
 > 2026-12-07. This is a consolidated suite of detailed specifications organizing the research (`research/`), cross-verification reviews (`reviews/`), and canonical planning documents (`plan/charter/`, `requirements/`, `architecture/`, `test/`, `security/`, `execution/`) into standard software engineering specification formats (PRD, SRS, SDS, Unit Test Plan, and Integration & Verification Plan).

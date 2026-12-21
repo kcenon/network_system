@@ -1,66 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="Install Directory Tree">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" role="img" aria-label="Install Directory Tree">
+  <title>Install Directory Tree (&lt;prefix&gt;/)</title>
   <defs>
     <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
       <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
     </filter>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#3b82f6"/>
-    </marker>
-    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#14b8a6"/>
-    </marker>
-    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f43f5e"/>
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
-    </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
-    </marker>
   </defs>
-  <rect width="900" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="24" y="34" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Install Artifact Tree (&lt;prefix&gt;/)</text>
-  <text x="24" y="54" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">plan/architecture/api-compatibility.md · §10.2</text>
-  <line x1="24" y1="64" x2="876" y2="64" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="24" y="78" width="520" height="260" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
-  <path d="M34,78 h500 a10,10 0 0 1 10,10 v18 h-520 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
-  <line x1="24" y1="106" x2="544" y2="106" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
-  <text x="38" y="97" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#3730a3">include/kcenon_network/kcenon/network/</text>
-  <rect x="480" y="83" width="54" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
-  <text x="507.0" y="95.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">Public</text>
-  <text x="38" y="124" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">version.h  ·  fwd.h  ·  network_system.h (conditional)</text>
-  <text x="38" y="141" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">interfaces/  i_network_component.h, i_protocol_client/server.h, i_session.h, connection_observer.h</text>
-  <text x="38" y="158" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">facade/      tcp_facade.h, udp_facade.h, websocket_facade.h, http_facade.h</text>
-  <text x="38" y="175" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">session/     session.h</text>
-  <text x="38" y="192" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">detail/session/messaging_session.h   ← only installed header under detail/ (S2)</text>
-  <text x="38" y="209" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">integration/ thread_integration.h    ← thread_pool_interface (S2)</text>
-  <text x="38" y="226" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">runtime/     execution_environment.h, runtime.h, options.h, clock.h, resolver.h</text>
-  <text x="38" y="243" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">error/       errc.h</text>
-  <text x="38" y="260" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.2" fill="#1e293b">tls/         (TLS design headers)</text>
-  <rect x="564" y="78" width="312" height="162" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
-  <path d="M574,78 h292 a10,10 0 0 1 10,10 v18 h-312 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
-  <line x1="564" y1="106" x2="876" y2="106" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
-  <text x="578" y="97" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#115e59">lib/</text>
-  <rect x="767.5" y="83" width="98.5" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
-  <text x="816.75" y="95.5" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">Libs · CMake</text>
-  <text x="578" y="124" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">libkcenon_network.a | .so.&lt;maj&gt;.&lt;min&gt;</text>
-  <text x="578" y="141" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">libkcenon_network_tls.*</text>
-  <text x="578" y="158" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">libkcenon_network_facade.*</text>
-  <text x="578" y="175" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">libkcenon_network_ws.*</text>
-  <text x="578" y="192" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">libkcenon_network_http.*</text>
-  <text x="578" y="209" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">cmake/kcenon_network/</text>
-  <text x="578" y="226" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10.5" fill="#1e293b">  kcenon_networkConfig.cmake</text>
-  <rect x="564" y="254" width="312" height="84" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
-  <path d="M574,254 h292 a10,10 0 0 1 10,10 v18 h-312 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
-  <line x1="564" y1="282" x2="876" y2="282" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
-  <text x="578" y="273" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#9f1239">Not Installed (Private)</text>
-  <text x="578" y="300" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Runtime core, backend, sys_api,</text>
-  <text x="578" y="317" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Sim backend, fake clock/resolver,</text>
-  <text x="578" y="334" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.8" fill="#1e293b">Protocol impls, all 784f226 internal/</text>
-  <rect x="24" y="354" width="852" height="46" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="36" y="373" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#475569">• include/kcenon_network/ is the new install root (provisional name), coexists with legacy modules, and has 0 asio includes (TST-API-06).</text>
+  <rect width="1000" height="500" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#0f172a">Install Artifact Tree (&lt;prefix&gt;/)</text>
+  <text x="24" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">cmake/public_headers.cmake · CMakeLists.txt · v1.0.0 Zero-Asio</text>
+  <line x1="24" y1="64" x2="976" y2="64" stroke="#e2e8f0" stroke-width="1"/>
+
+  <g class="dg-card">
+    <rect x="24" y="78" width="600" height="328" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,78 h580 a10,10 0 0 1 10,10 v18 h-600 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.85"/>
+    <line x1="24" y1="106" x2="624" y2="106" stroke="#6366f1" stroke-width="0.8" opacity="0.4"/>
+    <text x="38" y="97" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#3730a3">include/kcenon/network/</text>
+    <rect x="526" y="83" width="84" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="568" y="95.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">53 Headers</text>
+    <text x="38" y="126" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">version.h · export.h · fwd.h · result.h · clock.h · observability.h</text>
+    <text x="38" y="145" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">crypto_random.h · resolver.h · execution_env.h · transport_security.h</text>
+    <text x="38" y="164" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">adopt.h · tcp_client.h · tcp_server.h · network_system.h · types/result.h</text>
+    <text x="38" y="185" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">interfaces/  i_network_component.h · i_protocol_{client,server}.h</text>
+    <text x="38" y="202" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">             i_session.h · connection_observer.h</text>
+    <text x="38" y="223" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">facade/      tcp · udp · http · websocket · http2 · grpc · quic · http3 · dtls</text>
+    <text x="38" y="244" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">core/        connection_pool.h · http_{client,server}.h · messaging_*</text>
+    <text x="38" y="261" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">             secure_messaging_client.h · messaging_{udp,ws,quic}_*</text>
+    <text x="38" y="282" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">session/     session.h · messaging_session.h · quic_session.h</text>
+    <text x="38" y="303" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">detail/      session/messaging_session.h (compat forwarder)</text>
+    <text x="38" y="324" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">http/ http_types.h · http2/ http2_types.h · http3/ http3_types.h</text>
+    <text x="38" y="345" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">grpc/        grpc_gzip.h · grpc_types.h</text>
+    <text x="38" y="366" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">integration/ thread_integration.h · compat/ legacy_adapters.h</text>
+    <text x="38" y="387" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">experimental/ quic_server.h</text>
+  </g>
+
+  <g class="dg-card">
+    <rect x="644" y="78" width="332" height="222" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M654,78 h312 a10,10 0 0 1 10,10 v18 h-332 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.85"/>
+    <line x1="644" y1="106" x2="976" y2="106" stroke="#14b8a6" stroke-width="0.8" opacity="0.4"/>
+    <text x="658" y="97" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#115e59">lib/</text>
+    <rect x="854" y="83" width="112" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="910" y="95.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">10 Libs · CMake</text>
+    <text x="658" y="125" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">network · network_tls (OpenSSL 3.5+)</text>
+    <text x="658" y="143" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">network_http · network_ws</text>
+    <text x="658" y="161" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">network_facade · network_http2</text>
+    <text x="658" y="179" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">network_grpc · network_quic</text>
+    <text x="658" y="197" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">network_http3 · network_dtls</text>
+    <text x="658" y="217" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" font-weight="700" fill="#115e59">Umbrella: kcenon::network_all</text>
+    <text x="658" y="237" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">cmake/network_system/</text>
+    <text x="658" y="255" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">  network_system-config.cmake</text>
+    <text x="658" y="273" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">  network_system-targets.cmake</text>
+    <text x="658" y="291" font-family="'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace" font-size="10" fill="#1e293b">pkgconfig/network_system.pc</text>
+  </g>
+
+  <g class="dg-card">
+    <rect x="644" y="314" width="332" height="92" rx="10" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M654,314 h312 a10,10 0 0 1 10,10 v18 h-332 v-18 a10,10 0 0 1 10,-10 z" fill="#ffe4e6" opacity="0.85"/>
+    <line x1="644" y1="342" x2="976" y2="342" stroke="#f43f5e" stroke-width="0.8" opacity="0.4"/>
+    <text x="658" y="333" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#9f1239">Not Installed (Private)</text>
+    <text x="658" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">src/core, src/backend (kqueue/epoll/IOCP),</text>
+    <text x="658" y="378" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">src/transport, src/tls, src/http*,</text>
+    <text x="658" y="395" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#1e293b">tests/support, tests/bench, examples/</text>
+  </g>
+
+  <g class="dg-note">
+    <rect x="24" y="422" width="952" height="58" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="38" y="444" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#475569">• 53 standalone headers (cmake/public_headers.cmake) install to &lt;prefix&gt;/include/kcenon/network/ with 0 asio/OpenSSL/OS headers (TST-BLD-02).</text>
+    <text x="38" y="464" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#475569">• 10 public libraries + kcenon::network_all export via lib/cmake/network_system/network_system-config.cmake (legacy alias network_system::network_system).</text>
+  </g>
 </svg>

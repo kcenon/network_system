@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-073"
+doc_title: "Disposition Log: req-sec (`plan/requirements/tls-protocol-security.md`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Disposition Log: req-sec (`plan/requirements/tls-protocol-security.md`)
 
 Written: 2026-12-06. Scope: 28 findings across the five second-pass cross-verification reports referencing `tls-protocol-security.md` or its identifiers (`REQ-TLS`, `REQ-PRT`, `REQ-SEC`, `GAP-TLS/PRT/SEC`, `ASM-40`–`59`, `80`–`85`). Disposition rules and rulings are in `rulings.md`. Changes on the requirement document side are recorded in the revision history of `tls-protocol-security.md` under "Revision 10".

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-036"
+doc_title: "Plan Documentation Conventions"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Plan Documentation Conventions
 
 These conventions apply to all documents from `plan/requirements/` through `plan/execution/`, `plan/specs/`, and `plan/issues/`. Research conventions are defined in `meta/research-conventions.md`, verification conventions in `meta/verification-protocol.md`, and the external evidence catalog in `references/`.

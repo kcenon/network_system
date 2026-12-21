@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-014"
+doc_title: "ADR-012 Observability: Where to Place Logging, Metrics, and Tracing"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-012 Observability: Where to Place Logging, Metrics, and Tracing
 
 - Status: Proposed (2026-12-06, Revision 5)

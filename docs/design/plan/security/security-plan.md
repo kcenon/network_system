@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-004"
+doc_title: "network_system Security Plan"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # network_system Security Plan
 
 > Document location: `plan/security/security-plan.md`. Control IDs `SC-nn` are defined by this document. Threats `TH-nn`, unmitigated threats `UT-nn`, and accepted risks `AR-nn` are in `threat-model.md`.

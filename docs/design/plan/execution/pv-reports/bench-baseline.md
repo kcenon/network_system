@@ -1,7 +1,17 @@
+---
+doc_id: "NET-PERF-033"
+doc_title: "Runtime & Protocol Performance Baseline (`ISS-099` / `WBS-5.23` / `REQ-PER-01`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "PERF"
+---
+
 # Runtime & Protocol Performance Baseline (`ISS-099` / `WBS-5.23` / `REQ-PER-01`)
 
 > Measurement date: 2026-12-07 | Platform: macOS arm64 (`Apple clang 21.0.0`, `-std=c++20 -O2`)  
-> Harness: [`tests/bench/bench_runtime.cpp`](../../../../tests/bench/bench_runtime.cpp) (`make bench`)  
+> Harness: [`tests/bench/bench_runtime.cpp`](../../../../../tests/bench/bench_runtime.cpp) (`make bench`)  
 > Gate criterion: **0% performance regression tolerance** (confirmed user decision)
 
 ## Measured Baseline (`kqueue` Backend)
@@ -16,4 +26,4 @@
 | `event_loop` + `kqueue` one-way latency (p99) | `5.46` | µs | 2,000 real-socket `stream_conn` round-trips |
 
 ## CI Integration
-- The `K-16 (Performance 0% Regression Gate REQ-PER-01)` job in the nightly workflow [`.github/workflows/ci-nightly.yml`](../../../../.github/workflows/ci-nightly.yml) runs `make bench` and collects JSON metrics.
+- The performance benchmark workflows [`.github/workflows/performance-regression.yml`](../../../../../.github/workflows/performance-regression.yml) and [`.github/workflows/benchmarks.yml`](../../../../../.github/workflows/benchmarks.yml) run `make bench` and collect JSON metrics.

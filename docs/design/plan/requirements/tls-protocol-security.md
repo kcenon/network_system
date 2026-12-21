@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-003"
+doc_title: "Requirements: TLS, Protocols, and Security"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # Requirements: TLS, Protocols, and Security
 
 > Areas: `TLS`, `PRT`, `SEC`. Assumption range: `ASM-40`–`ASM-59`, second range: `ASM-80`–`ASM-99`. Created: 2026-12-06. Revision history at the end of the document.

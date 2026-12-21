@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-004"
+doc_title: "ADR-002 Thread Model, Callback Execution Thread, and Per-Connection Serialization"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-002 Thread Model, Callback Execution Thread, and Per-Connection Serialization
 
 - Status: Proposed (2026-12-06, Revision 5)

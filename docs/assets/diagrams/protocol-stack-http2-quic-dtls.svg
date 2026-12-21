@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 737.5" width="928" height="737.5" role="img" aria-label="Layered protocol stack for HTTP/2, gRPC, QUIC, HTTP/3, and DTLS built without third-party protocol libraries">
+  <title>Zero-Asio Protocol Stack: HTTP/2, gRPC, QUIC, HTTP/3 &amp; DTLS</title>
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="928" height="737.5" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="24" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Zero-Asio Protocol Stack: HTTP/2, gRPC, QUIC, HTTP/3 &amp; DTLS</text>
+  <text x="24" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#64748b">Modular CMake targets over native OS backends and OpenSSL 3.5+/4.x with zero nghttp2, grpc++, msquic, protobuf, or zlib</text>
+  <g class="dg-pill">
+    <rect x="767.6" y="20" width="136.4" height="20" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1"/>
+    <text x="835.8" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#065f46" text-anchor="middle">Zero 3P Protocol Libs</text>
+  </g>
+  <g class="dg-pill">
+    <rect x="697.9" y="20" width="61.7" height="20" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="728.7" y="33.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">ADR-028</text>
+  </g>
+  <line x1="24" y1="66" x2="904" y2="66" stroke="#e2e8f0" stroke-width="1"/>
+  <g class="dg-container">
+    <rect x="24" y="78" width="880" height="166" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,78 h860 a10,10 0 0 1 10,10 v18 h-880 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="24" y1="106" x2="904" y2="106" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="96.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">HTTP/2 &amp; gRPC Protocol Stack (TLS ALPN &quot;h2&quot; Mandatory)</text>
+    <rect x="641.2" y="83" width="252.8" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="767.6" y="95.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">kcenon::network_http2 · kcenon::network_grpc</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="116" width="420" height="114" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,116 h400 a10,10 0 0 1 10,10 v18 h-420 v-18 a10,10 0 0 1 10,-10 z" fill="#e0e7ff" opacity="0.90"/>
+    <line x1="38" y1="144" x2="458" y2="144" stroke="#6366f1" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="134.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3">gRPC Layer (network_grpc)</text>
+    <rect x="321.6" y="121" width="126.4" height="18" rx="9" fill="#ffffff" stroke="#6366f1" stroke-width="1"/>
+    <text x="384.8" y="133.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#3730a3" text-anchor="middle">facade/grpc_facade.h</text>
+    <text x="52" y="160" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">Unary, Server/Client/Bidi Streaming RPCs</text>
+    <text x="52" y="176.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">5-byte LPM framing + in-tree RFC 1952 gzip</text>
+    <text x="52" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">Interceptors · Health/Check+Watch · Reflection v1</text>
+    <text x="52" y="209.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">round_robin / pick_first health-aware LB</text>
+  </g>
+  <g class="dg-card">
+    <rect x="470" y="116" width="420" height="114" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M480,116 h400 a10,10 0 0 1 10,10 v18 h-420 v-18 a10,10 0 0 1 10,-10 z" fill="#dbeafe" opacity="0.90"/>
+    <line x1="470" y1="144" x2="890" y2="144" stroke="#3b82f6" stroke-width="0.8" opacity="0.45"/>
+    <text x="484" y="134.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">HTTP/2 Layer (network_http2)</text>
+    <rect x="748" y="121" width="132" height="18" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1"/>
+    <text x="814" y="133.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#1e40af" text-anchor="middle">facade/http2_facade.h</text>
+    <text x="484" y="160" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">RFC 9113 multiplexed streams &amp; flow control</text>
+    <text x="484" y="176.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">HPACK (RFC 7541 static/dynamic + Huffman)</text>
+    <text x="484" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">RFC 9218 extensible priorities · RFC 8441 CONNECT</text>
+    <text x="484" y="209.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">Rapid Reset &amp; CONTINUATION flood caps</text>
+  </g>
+  <path d="M 464 244 L 464 260" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <g class="dg-edge-label">
+    <rect x="356.6" y="243" width="214.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.95" stroke="#cbd5e1" stroke-width="0.9"/>
+    <text x="464" y="255.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#4f46e5" text-anchor="middle">TLS 1.2/1.3 ALPN &quot;h2&quot; (tls_bio_engine)</text>
+  </g>
+  <g class="dg-container">
+    <rect x="24" y="262" width="880" height="149.5" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,262 h860 a10,10 0 0 1 10,10 v18 h-880 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.90"/>
+    <line x1="24" y1="290" x2="904" y2="290" stroke="#14b8a6" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="280.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115e59">QUIC &amp; HTTP/3 Stack (OpenSSL 3.5+/4.x Native QUIC)</text>
+    <rect x="642.8" y="267" width="251.2" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="768.4" y="279.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">kcenon::network_quic · kcenon::network_http3</text>
+  </g>
+  <g class="dg-card">
+    <rect x="38" y="300" width="420" height="97.5" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M48,300 h400 a10,10 0 0 1 10,10 v18 h-420 v-18 a10,10 0 0 1 10,-10 z" fill="#ccfbf1" opacity="0.90"/>
+    <line x1="38" y1="328" x2="458" y2="328" stroke="#14b8a6" stroke-width="0.8" opacity="0.45"/>
+    <text x="52" y="318.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#115e59">HTTP/3 Layer (network_http3)</text>
+    <rect x="316" y="305" width="132" height="18" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1"/>
+    <text x="382" y="317.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#115e59" text-anchor="middle">facade/http3_facade.h</text>
+    <text x="52" y="344" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">RFC 9114 framing (DATA, HEADERS, SETTINGS, GOAWAY)</text>
+    <text x="52" y="360.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">QPACK RFC 9204 static &amp; dynamic encoder/decoder</text>
+    <text x="52" y="377" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">RFC 9218 PRIORITY_UPDATE · RFC 9220 Extended CONNECT</text>
+  </g>
+  <g class="dg-card">
+    <rect x="470" y="300" width="420" height="97.5" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M480,300 h400 a10,10 0 0 1 10,10 v18 h-420 v-18 a10,10 0 0 1 10,-10 z" fill="#d1fae5" opacity="0.90"/>
+    <line x1="470" y1="328" x2="890" y2="328" stroke="#10b981" stroke-width="0.8" opacity="0.45"/>
+    <text x="484" y="318.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">QUIC Transport (network_quic)</text>
+    <rect x="755.2" y="305" width="124.8" height="18" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1"/>
+    <text x="817.6" y="317.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#065f46" text-anchor="middle">facade/quic_facade.h</text>
+    <text x="484" y="344" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">OpenSSL 3.5+/4.x SSL_new_stream &amp; SSL_STREAM_FLAG_UNI</text>
+    <text x="484" y="360.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">TLS 1.3 session resumption &amp; 0-RTT early data</text>
+    <text x="484" y="377" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">1-RTT key update · RESET_STREAM · ALPN &quot;h3&quot;</text>
+  </g>
+  <path d="M 464 411.5 L 464 427.5" fill="none" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <g class="dg-edge-label">
+    <rect x="368.6" y="410.5" width="190.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.95" stroke="#cbd5e1" stroke-width="0.9"/>
+    <text x="464" y="423" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#0d9488" text-anchor="middle">UDP datagrams &amp; TLS/QUIC framing</text>
+  </g>
+  <g class="dg-card">
+    <rect x="24" y="429.5" width="880" height="81" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,429.5 h860 a10,10 0 0 1 10,10 v18 h-880 v-18 a10,10 0 0 1 10,-10 z" fill="#f3e8ff" opacity="0.90"/>
+    <line x1="24" y1="457.5" x2="904" y2="457.5" stroke="#a855f7" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="448" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#6b21a8">DTLS 1.2+ Secure Datagram Stack</text>
+    <rect x="770.8" y="434.5" width="123.2" height="18" rx="9" fill="#ffffff" stroke="#a855f7" stroke-width="1"/>
+    <text x="832.4" y="447" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#6b21a8" text-anchor="middle">kcenon::network_dtls</text>
+    <text x="38" y="473.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">facade/dtls_facade.h: Single-socket multi-peer demux over datagram_sock + OpenSSL memory BIO</text>
+    <text x="38" y="490" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">HMAC-SHA256 stateless cookie exchange (DoS amplification defense) with bounded session cap</text>
+  </g>
+  <path d="M 464 510.5 L 464 526.5" fill="none" stroke="#9333ea" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <g class="dg-edge-label">
+    <rect x="366.6" y="509.5" width="194.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.95" stroke="#cbd5e1" stroke-width="0.9"/>
+    <text x="464" y="522" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#9333ea" text-anchor="middle">Shared TLS &amp; OS event multiplexing</text>
+  </g>
+  <g class="dg-card">
+    <rect x="24" y="528.5" width="880" height="81" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+    <path d="M34,528.5 h860 a10,10 0 0 1 10,10 v18 h-880 v-18 a10,10 0 0 1 10,-10 z" fill="#e2e8f0" opacity="0.90"/>
+    <line x1="24" y1="556.5" x2="904" y2="556.5" stroke="#64748b" stroke-width="0.8" opacity="0.45"/>
+    <text x="38" y="547" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#334155">Shared Foundation: kcenon::network_tls + kcenon::network</text>
+    <rect x="690" y="533.5" width="204" height="18" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+    <text x="792" y="546" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="600" fill="#334155" text-anchor="middle">OpenSSL 3.5+ | kqueue / epoll / IOCP</text>
+    <text x="38" y="572.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">kcenon::network_tls: tls_bio_engine, tls_context_store (reload_tls), tls_stream_conn</text>
+    <text x="38" y="589" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1e293b">kcenon::network: execution_env, event_loop, stream_conn, datagram_sock, kqueue/epoll/IOCP backends</text>
+  </g>
+  <g class="dg-note">
+    <rect x="24" y="623.5" width="880" height="52" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="38" y="641.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#475569">All protocol codecs (HTTP/1.1, WS, HPACK, HTTP/2, QPACK, HTTP/3, gRPC 5-byte LPM, RFC 1952 gzip) are in-tree C++20.</text>
+    <text x="38" y="657.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#475569">With -DKCENON_NETWORK_ENABLE_TLS=OFF: TCP, UDP, HTTP/1.1, WebSocket &amp; sans-I/O codecs run with zero OpenSSL dep.</text>
+  </g>
+  <g class="dg-legend">
+    <rect x="24" y="689.5" width="880" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <line x1="40" y1="705.5" x2="66" y2="705.5" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrow-indigo)"/>
+    <text x="74" y="709" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#475569">Layered protocol &amp; transport delegation</text>
+    <rect x="318.4" y="699.5" width="22" height="12" rx="3" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.3" stroke-dasharray="4,2"/>
+    <text x="350.4" y="709" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#475569">Independent modular CMake library target</text>
+  </g>
+</svg>

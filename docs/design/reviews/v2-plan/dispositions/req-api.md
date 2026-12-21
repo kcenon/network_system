@@ -1,3 +1,13 @@
+---
+doc_id: "NET-API-006"
+doc_title: "Round 2 Verification Disposition Record: `api-migration.md` (Owner: req-api)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "API"
+---
+
 # Round 2 Verification Disposition Record: `api-migration.md` (Owner: req-api)
 
 Date: 2026-12-06. Baseline: `rulings.md`. Target: findings across the five reports pointing to `api-migration.md` (domains `API`, `MIG`, Appendices A & B, `ASM-20`–`ASM-39`) as a location or recommendation, plus Rulings J1, J4, J6, J8.

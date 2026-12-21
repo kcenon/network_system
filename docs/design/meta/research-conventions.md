@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-003"
+doc_title: "Research Documentation Conventions"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # Research Documentation Conventions
 
 Documents under `research/` exist strictly for **fact collection**. Design judgments belong in `plan/requirements/` and subsequent phases.

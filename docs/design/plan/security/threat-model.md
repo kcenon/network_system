@@ -1,3 +1,13 @@
+---
+doc_id: "NET-SECU-005"
+doc_title: "`network_system` Threat Model"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "SECU"
+---
+
 # `network_system` Threat Model
 
 > Document location: `plan/security/threat-model.md`. Threat IDs `TH-nn` are defined in this document; control IDs `SC-nn` are defined in `security-plan.md`.

@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-067"
+doc_title: "R7. TLS and OpenSSL 3.5/4.0/4.1 Integration Sources"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R7. TLS and OpenSSL 3.5/4.0/4.1 Integration Sources
 
 > **Source Research Document**: [`research/r07-tls-integration.md`](../../research/r07-tls-integration.md)  

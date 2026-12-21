@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-064"
+doc_title: "R2. Existing API, Testing, and Security Sources"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # R2. Existing API, Testing, and Security Sources
 
 > **Source Research Document**: [`research/r02-existing-api-tests-security.md`](../../research/r02-existing-api-tests-security.md)  

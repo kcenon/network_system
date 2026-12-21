@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-070"
+doc_title: "Disposition Record: plan-sec (`plan/security/threat-model.md`, `plan/security/security-plan.md`)"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Disposition Record: plan-sec (`plan/security/threat-model.md`, `plan/security/security-plan.md`)
 
 Date: 2026-12-06. Scope: 35 findings across the five Round 2 cross-verification reports referencing the Threat Model, the Security Plan, or their identifiers (TH, UT, AR, SC, PR, G, U, R) (V2-B: 7, V2-C: 6, V2-D: 19, V2-E: 3). Disposition rules and rulings: `rulings.md`. Document-side records: `threat-model.md` "Revision 2" and `security-plan.md` "Revision 2".

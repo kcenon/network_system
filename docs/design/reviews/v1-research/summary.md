@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ARCH-028"
+doc_title: "First Cross-Verification Summary"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ARCH"
+---
+
 # First Cross-Verification Summary
 
 > Written: 2026-12-06, main session. Per-document details are in `v1-r*.md`, and correction logs are in `corrections/r*-corrections.md`.

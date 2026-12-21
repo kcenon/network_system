@@ -1,3 +1,13 @@
+---
+doc_id: "NET-ADR-032"
+doc_title: "ADR-048 Error Value System: `std::error_code` in Callbacks and Error Codes in `Result`"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "ADR"
+---
+
 # ADR-048 Error Value System: `std::error_code` in Callbacks and Error Codes in `Result`
 
 - Status: Proposed (2026-12-06, Revision 5)

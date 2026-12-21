@@ -1,3 +1,13 @@
+---
+doc_id: "NET-GUID-053"
+doc_title: "Gap Index"
+doc_version: "1.0.0"
+doc_date: "2026-12-21"
+doc_status: "Released"
+project: "network_system"
+category: "GUID"
+---
+
 # Gap Index
 
 > Status: Mechanically extracted from Section 1 (Gaps) of the four requirement documents. If this index differs from a source document, the source document is authoritative.
