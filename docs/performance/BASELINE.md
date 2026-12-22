@@ -89,7 +89,7 @@ Run the in-tree runtime and protocol benchmark harnesses via `Makefile`:
 make bench
 ```
 
-Or compile and invoke JSON output directly for regression comparison (as executed by [`.github/workflows/performance-regression.yml`](../../.github/workflows/performance-regression.yml) and [`.github/workflows/benchmarks.yml`](../../.github/workflows/benchmarks.yml)):
+Or build via CMake (`-DNETWORK_BUILD_BENCHMARKS=ON`) and invoke JSON output directly for regression comparison (as executed by [`.github/workflows/performance-regression.yml`](../../.github/workflows/performance-regression.yml)):
 
 ```bash
 ./build/bench/bench_runtime --json

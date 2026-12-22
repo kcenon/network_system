@@ -60,8 +60,7 @@ make bench
 
 ## CI 워크플로 연동
 
-- [`.github/workflows/benchmarks.yml`](../.github/workflows/benchmarks.yml): PR 및 `main` 푸시 시 `make bench` 실행
-- [`.github/workflows/performance-regression.yml`](../.github/workflows/performance-regression.yml): `bench_runtime --json` 및 `bench_protocols --json` 회귀 검사 수행
+- [`.github/workflows/performance-regression.yml`](../.github/workflows/performance-regression.yml): PR 및 `main`/`develop` 푸시 시 `bench_runtime --json` 및 `bench_protocols --json` 교차 A/B 회귀 검사 수행
 - [`.github/workflows/network-load-tests.yml`](../.github/workflows/network-load-tests.yml): 프로토콜 부하 및 E2E 스트레스 테스트 실행
 
 ## 참고 문서

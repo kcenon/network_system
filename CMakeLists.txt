@@ -11,6 +11,7 @@ option(BUILD_SHARED_LIBS "Build shared libraries instead of static (default OFF)
 option(KCENON_NETWORK_ENABLE_TLS "Build TLS target with OpenSSL 3.5+" ON)
 option(KCENON_NETWORK_BUILD_TESTS "Build test targets and test_support (never installed)" ON)
 option(KCENON_NETWORK_BUILD_EXAMPLES "Build executable protocol examples (never installed)" OFF)
+option(NETWORK_BUILD_BENCHMARKS "Build performance benchmark executables (never installed)" OFF)
 option(KCENON_NETWORK_STRICT_DEPS "Require common_system and thread_system packages (REQ-BLD-11)" ON)
 option(KCENON_NETWORK_ENABLE_COVERAGE "Enable code coverage instrumentation (gcov/llvm-cov)" OFF)
 
@@ -565,4 +566,48 @@ endif()
 
 if(KCENON_NETWORK_BUILD_EXAMPLES)
     add_subdirectory(examples)
+endif()
+
+if(NETWORK_BUILD_BENCHMARKS)
+    add_executable(bench_runtime
+        src/core/crypto_random.cpp
+        src/backend/backend_factory.cpp
+        src/backend/kqueue_backend.cpp
+        src/backend/epoll_backend.cpp
+        src/backend/iocp_backend.cpp
+        src/transport/stream_conn.cpp
+        src/http/http1_parser.cpp
+        src/ws/ws_frame.cpp
+        tests/bench/bench_runtime.cpp
+    )
+    target_include_directories(bench_runtime PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/support
+    )
+    target_compile_features(bench_runtime PRIVATE cxx_std_20)
+    if(WIN32)
+        target_link_libraries(bench_runtime PRIVATE ws2_32 mswsock bcrypt)
+    endif()
+
+    add_executable(bench_protocols
+        src/http2/hpack.cpp
+        src/http2/h2_connection.cpp
+        tests/bench/bench_protocols.cpp
+    )
+    target_include_directories(bench_protocols PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/support
+    )
+    target_compile_features(bench_protocols PRIVATE cxx_std_20)
+
+    foreach(_bench_target bench_runtime bench_protocols)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(${_bench_target} PRIVATE -O3 -DNDEBUG -fno-lto -Wall -Wextra -Wpedantic)
+            target_link_options(${_bench_target} PRIVATE -fno-lto)
+        elseif(MSVC)
+            target_compile_options(${_bench_target} PRIVATE /O2 /DNDEBUG)
+        endif()
+    endforeach()
 endif()

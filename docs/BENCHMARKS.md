@@ -60,8 +60,7 @@ See the [Performance Baseline](performance/BASELINE.md) for the complete dataset
 
 ## Continuous Integration Workflows
 
-- [`.github/workflows/benchmarks.yml`](../.github/workflows/benchmarks.yml): Runs `make bench` on pull requests and `main` pushes.
-- [`.github/workflows/performance-regression.yml`](../.github/workflows/performance-regression.yml): Compares `bench_runtime --json` and `bench_protocols --json` against recorded thresholds.
+- [`.github/workflows/performance-regression.yml`](../.github/workflows/performance-regression.yml): Compares `bench_runtime --json` and `bench_protocols --json` via interleaved A/B regression testing on PRs and `main`/`develop` pushes.
 - [`.github/workflows/network-load-tests.yml`](../.github/workflows/network-load-tests.yml): Executes sustained protocol load and E2E stress tests.
 
 ## See Also
