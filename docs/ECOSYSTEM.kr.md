@@ -2,7 +2,7 @@
 doc_id: "NET-INTR-001"
 doc_title: "생태계 통합 (Ecosystem Integration)"
 doc_version: "1.0.0"
-doc_date: "2026-12-21"
+doc_date: "2026-12-22"
 doc_status: "Released"
 project: "network_system"
 category: "INTR"
@@ -53,13 +53,13 @@ category: "INTR"
 | 1 | container_system | `active` | 타입 안전 컨테이너 및 직렬화 | [Repo](https://github.com/kcenon/container_system) |
 | 2 | logger_system | `active` | 비동기 로깅, 플러거블 라이터, 암호화 | [Repo](https://github.com/kcenon/logger_system) |
 | 3 | monitoring_system | `active` | 메트릭, 분산 추적, 헬스 모니터링 | [Repo](https://github.com/kcenon/monitoring_system) |
-| 3 | database_system | `active` | 다중 백엔드 DAL (PostgreSQL, MySQL, SQLite, MongoDB, Redis) | [Repo](https://github.com/kcenon/database_system) |
+| 3 | database_system | `active` | 다중 백엔드 DAL (PostgreSQL, SQLite, MongoDB, Redis), 연결 풀 | [Repo](https://github.com/kcenon/database_system) |
 | 4 | **network_system** *(현재)* | `active` | Zero-Asio C++20 네트워킹 (TCP/TLS, UDP/DTLS, QUIC, HTTP/1-3, WebSocket, gRPC) | [Repo](https://github.com/kcenon/network_system) |
 | 5 | messaging_system | `experimental` | Pub/sub, 요청/응답, 이벤트 스트리밍, 파이프라인 | [Repo](https://github.com/kcenon/messaging_system) |
 | 5 | file_trans_system | `active` | LZ4 및 AES-256-GCM 기반 청크 스트리밍 파일 전송 | [Repo](https://github.com/kcenon/file_trans_system) |
 | 5 | pacs_system | `active` | 네이티브 C++20 DICOM PACS (DIMSE, DICOMweb, 코덱, IHE) | [Repo](https://github.com/kcenon/pacs_system) |
-| 6 | pacs_bridge | `active` | PACS용 HIS/RIS HL7 v2 / FHIR R4 게이트웨이 | [Repo](https://github.com/kcenon/pacs_bridge) |
-| 6 | dicom_viewer | `active` | 헤드리스 DICOM 서버 + 웹 뷰어 (3D/MPR, PACS 통합) | [Repo](https://github.com/kcenon/dicom_viewer) |
+| 6 | pacs_bridge | `active` | C++23 PACS용 HIS/RIS HL7 v2 / FHIR R4 게이트웨이 | [Repo](https://github.com/kcenon/pacs_bridge) |
+| 6 | dicom_viewer | `active` | C++23 헤드리스 DICOM 서버 + 웹 뷰어 (3D/MPR, PACS 통합) | [Repo](https://github.com/kcenon/dicom_viewer) |
 | Infra | vcpkg-registry | `active` | Core 8 패키지용 공개 vcpkg 커스텀 레지스트리 | [Repo](https://github.com/kcenon/vcpkg-registry) |
 | Infra | dcmtk-docker | `active` | 도커 기반 DCMTK PACS 통합 테스트 환경 | [Repo](https://github.com/kcenon/dcmtk-docker) |
 
