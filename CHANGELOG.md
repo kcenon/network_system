@@ -85,23 +85,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Unify vcpkg manifest mode across all CI platforms (Linux, macOS, Windows) replacing per-platform manual ecosystem dependency builds ([#885](https://github.com/kcenon/network_system/issues/885))
 - **Complete `Result<T>` migration for public API** — public headers now contain zero `throw` statements; every public function either returns `common::Result<T>` / `common::VoidResult` or is `noexcept`. Enforced by a new `public-api-check` CI job that rejects any PR reintroducing `throw` into `include/kcenon/network/`. ([#988](https://github.com/kcenon/network_system/issues/988))
-- **Deprecated API audit for v1.0 freeze** — completed inventory of every `[[deprecated]]` attribute and `#pragma message("Deprecated:")` shim across `include/`, `src/`, and `cmake/`. Audit decision: freeze the deprecated surface as-is for v1.0; no symbols removed in this audit. Disposition recorded for 1 `[[deprecated]]` macro (retained, permanent), 14 `cmake/compat/` header shims (retained, removal target v1.1.0), and 6 CHANGELOG-announced deprecations missing source-level markers (retained through v1.x). See [`docs/migration/deprecated_api_audit_v1_0.md`](docs/migration/deprecated_api_audit_v1_0.md) for the full inventory and per-symbol removal targets ([#1127](https://github.com/kcenon/network_system/issues/1127), part of [#964](https://github.com/kcenon/network_system/issues/964))
+- **Deprecated API audit for v1.0 freeze** — completed inventory of every `[[deprecated]]` attribute and `#pragma message("Deprecated:")` shim across `include/`, `src/`, and `cmake/`. Audit decision: freeze the deprecated surface as-is for v1.0; no symbols removed in this audit. Disposition recorded for 1 `[[deprecated]]` macro (retained, permanent), 14 `cmake/compat/` header shims (retained, removal target v1.1.0), and 6 CHANGELOG-announced deprecations missing source-level markers (retained through v1.x). See [`docs/migration/deprecated_api_audit_v1_0.md`](docs/archive/migration/deprecated_api_audit_v1_0.md) for the full inventory and per-symbol removal targets ([#1127](https://github.com/kcenon/network_system/issues/1127), part of [#964](https://github.com/kcenon/network_system/issues/964))
 - Parallelize connection pool initialization with `std::async` ([#870](https://github.com/kcenon/network_system/issues/870))
 
 ### Deprecated
 
-- `thread_system_pool_adapter` class — replaced by `ThreadPoolBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/migration/adapter_to_bridge_migration.md)
-- `common_thread_pool_adapter` class — replaced by `ThreadPoolBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/migration/adapter_to_bridge_migration.md)
-- `common_logger_adapter` class — replaced by `ObservabilityBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/migration/adapter_to_bridge_migration.md)
-- `common_monitoring_adapter` class — replaced by `ObservabilityBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/migration/adapter_to_bridge_migration.md)
-- `bind_thread_system_pool_into_manager()` function — replaced by `NetworkSystemBridge::with_thread_system()`; removal target v3.0.0. See [migration guide](docs/migration/adapter_to_bridge_migration.md)
+- `thread_system_pool_adapter` class — replaced by `ThreadPoolBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/archive/migration/adapter_to_bridge_migration.md)
+- `common_thread_pool_adapter` class — replaced by `ThreadPoolBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/archive/migration/adapter_to_bridge_migration.md)
+- `common_logger_adapter` class — replaced by `ObservabilityBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/archive/migration/adapter_to_bridge_migration.md)
+- `common_monitoring_adapter` class — replaced by `ObservabilityBridge` from `network_system_bridge.h`; removal target v3.0.0. See [migration guide](docs/archive/migration/adapter_to_bridge_migration.md)
+- `bind_thread_system_pool_into_manager()` function — replaced by `NetworkSystemBridge::with_thread_system()`; removal target v3.0.0. See [migration guide](docs/archive/migration/adapter_to_bridge_migration.md)
 
 Deprecation timeline:
 - **v2.1.0** (current): Deprecated adapters marked with `[[deprecated]]` attribute
 - **v2.2.0** (Q2 2026): Migration strongly encouraged
 - **v3.0.0** (Q3 2026): Deprecated adapters will be removed
 
-Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon as possible. See the [migration guide](docs/migration/adapter_to_bridge_migration.md) for detailed instructions.
+Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon as possible. See the [migration guide](docs/archive/migration/adapter_to_bridge_migration.md) for detailed instructions.
 
 ### Security
 
@@ -114,7 +114,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 > **Status**: **v1.0 candidate — the v1.0.0 tag has NOT shipped.** The package
 > version is still `0.1.1` (see `CMakeLists.txt` and `vcpkg.json`). The public
 > API surface is *frozen as a candidate* (audited in
-> [`docs/v1.0-api-surface.md`](docs/v1.0-api-surface.md)), but the SemVer
+> [`docs/v1.0-api-surface.md`](docs/archive/v1.0-api-surface.md)), but the SemVer
 > guarantees below only take effect once the v1.0.0 tag is published. The tag is
 > gated on the remaining v1.0 readiness work tracked in
 > [#964](https://github.com/kcenon/network_system/issues/964) (test-coverage
@@ -127,7 +127,7 @@ Users are encouraged to migrate to the new `NetworkSystemBridge` facade as soon 
 > Versioning and may not have symbols removed, renamed, or signature-changed
 > without a major version bump. The `detail/` subtree remains free to evolve in
 > v1.x patches without SemVer impact. See
-> [`docs/v1.0-api-surface.md`](docs/v1.0-api-surface.md) and the v1.0 freeze
+> [`docs/v1.0-api-surface.md`](docs/archive/v1.0-api-surface.md) and the v1.0 freeze
 > policy in `CONTRIBUTING.md`.
 
 ---
