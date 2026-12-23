@@ -16,8 +16,8 @@ all: check-headers check-ci check-gates test-pv test-core test-transport test-tl
 
 bench:
 	@mkdir -p $(BUILD_DIR)/bench
-	$(CXX) $(CXXFLAGS_BASE) -O2 src/core/crypto_random.cpp src/backend/backend_factory.cpp src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp src/backend/iocp_backend.cpp src/transport/stream_conn.cpp src/http/http1_parser.cpp src/ws/ws_frame.cpp tests/bench/bench_runtime.cpp -o $(BUILD_DIR)/bench/bench_runtime
-	$(CXX) $(CXXFLAGS_BASE) -O2 src/http2/hpack.cpp src/http2/h2_connection.cpp tests/bench/bench_protocols.cpp -o $(BUILD_DIR)/bench/bench_protocols
+	$(CXX) $(CXXFLAGS_BASE) -O3 -DNDEBUG -fno-lto src/core/crypto_random.cpp src/backend/backend_factory.cpp src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp src/backend/iocp_backend.cpp src/transport/stream_conn.cpp src/http/http1_parser.cpp src/ws/ws_frame.cpp tests/bench/bench_runtime.cpp -o $(BUILD_DIR)/bench/bench_runtime
+	$(CXX) $(CXXFLAGS_BASE) -O3 -DNDEBUG -fno-lto src/http2/hpack.cpp src/http2/h2_connection.cpp tests/bench/bench_protocols.cpp -o $(BUILD_DIR)/bench/bench_protocols
 	$(BUILD_DIR)/bench/bench_runtime
 	$(BUILD_DIR)/bench/bench_protocols
 

@@ -36,7 +36,7 @@ def main() -> int:
         "fuzzing.yml",
         "static-analysis.yml",
         "coverage.yml",
-        "benchmarks.yml",
+        "performance-regression.yml",
     }
 
     windows_ctest_found = False
