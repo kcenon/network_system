@@ -1,6 +1,6 @@
 # Network System
 
-Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_system/releases/tag/v0.1.1) | 개발 버전: **1.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
+Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_system/releases/tag/v0.1.1) | 개발 버전: **2.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
 
 > **언어:** [English](README.md) | **한국어**
 
@@ -11,7 +11,7 @@ Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_s
 
 ## 개요
 
-`network_system` v1.0.0은 **Asio 의존성이 완전히 제거된 C++20 비동기 네트워킹 라이브러리**입니다. 네이티브 OS 이벤트 멀티플렉싱(macOS/BSD `kqueue`, Linux `epoll`, Windows 10/11+ `IOCP`)과 OpenSSL 3.5 LTS / 4.x만을 사용하며 **추가 서드파티 의존성이 0개**입니다.
+`network_system` v2.0.0은 **Asio 의존성이 완전히 제거된 C++20 비동기 네트워킹 라이브러리**입니다. 네이티브 OS 이벤트 멀티플렉싱(macOS/BSD `kqueue`, Linux `epoll`, Windows 10/11+ `IOCP`)과 OpenSSL 3.5 LTS / 4.x만을 사용하며 **추가 서드파티 의존성이 0개**입니다.
 
 지원 프로토콜:
 - **전송 계층**: TCP, TLS 1.2/1.3, mTLS (CRL 폐기 검증, OCSP stapling 및 무중단 `reload_tls` 인증서 교체), UDP, DTLS 1.2+ (stateless cookie + 단일 소켓 다중 피어 demux), QUIC (OpenSSL 3.5+/4.x 네이티브, 멀티 스트림, 단방향 스트림, 키 업데이트, `RESET_STREAM`)
@@ -50,7 +50,7 @@ ctest --test-dir build --output-on-failure --timeout 15
 ### CMake 연동
 
 ```cmake
-find_package(network_system 1.0.0 CONFIG REQUIRED)
+find_package(network_system 2.0.0 CONFIG REQUIRED)
 
 # 통합 타겟 (기존 호환 alias network_system::network_system 함께 제공)
 target_link_libraries(my_app PRIVATE kcenon::network_all)

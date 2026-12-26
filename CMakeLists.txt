@@ -1,7 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
 
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" PROJECT_VERSION_RAW)
+string(STRIP "${PROJECT_VERSION_RAW}" PROJECT_VERSION_RAW)
+string(REGEX REPLACE "[-+].*$" "" PROJECT_VERSION_CORE "${PROJECT_VERSION_RAW}")
+
 project(network_system
-    VERSION 1.0.0
+    VERSION ${PROJECT_VERSION_CORE}
     DESCRIPTION "asio-free C++20 asynchronous network library (kcenon/network_system)"
     LANGUAGES CXX
 )

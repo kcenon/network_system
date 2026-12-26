@@ -102,12 +102,36 @@ def check_excluded_protocols() -> list[str]:
 def check_four_way_version(git_tag: str | None) -> tuple[list[str], str]:
     errors: list[str] = []
 
+    # 0. Optional SSOT root VERSION file
+    version_file = ROOT / "VERSION"
+    file_ver = ""
+    if version_file.exists():
+        raw_ver = version_file.read_text(encoding="utf-8").strip()
+        file_ver = re.sub(r"[-+].*$", "", raw_ver)
+
     # 1. CMakeLists.txt
     cmake_text = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
-    m_cmake = re.search(r"project\s*\(\s*(?:kcenon_network|network_system)\b[^)]*VERSION\s+(\d+\.\d+\.\d+)", cmake_text, re.S)
-    cmake_ver = m_cmake.group(1) if m_cmake else ""
+    m_cmake = re.search(
+        r"project\s*\(\s*(?:kcenon_network|network_system)\b[^)]*VERSION\s+(\d+\.\d+\.\d+)",
+        cmake_text,
+        re.S,
+    )
+    if m_cmake:
+        cmake_ver = m_cmake.group(1)
+    elif re.search(
+        r"file\s*\(\s*READ\b[^)]*VERSION[^)]*\)", cmake_text, re.S
+    ) and re.search(
+        r"project\s*\(\s*(?:kcenon_network|network_system)\b[^)]*VERSION\s+\$\{[^}]+\}",
+        cmake_text,
+        re.S,
+    ):
+        cmake_ver = file_ver
+    else:
+        cmake_ver = ""
     if not cmake_ver:
-        errors.append("[TST-BLD-14] CMakeLists.txt: could not parse project(network_system VERSION X.Y.Z)")
+        errors.append(
+            "[TST-BLD-14] CMakeLists.txt: could not parse project(network_system VERSION X.Y.Z or VERSION file reference)"
+        )
 
     # 2. include/kcenon/network/version.h
     vh_text = (ROOT / "include" / "kcenon" / "network" / "version.h").read_text(encoding="utf-8")
@@ -129,8 +153,12 @@ def check_four_way_version(git_tag: str | None) -> tuple[list[str], str]:
         if not vcpkg_ver:
             errors.append("[TST-BLD-14] vcpkg.json: missing version-semver")
 
-    # Compare 3 repo sources
+    # Compare repo version sources (plus SSOT VERSION file when present)
     versions = {"CMakeLists.txt": cmake_ver, "version.h": hdr_ver, "vcpkg.json": vcpkg_ver}
+    if version_file.exists():
+        if not file_ver:
+            errors.append("[TST-BLD-14] VERSION: empty or invalid version string")
+        versions["VERSION"] = file_ver
 
     # 4. Optional Git release tag
     tag = git_tag

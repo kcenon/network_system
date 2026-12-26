@@ -1,7 +1,7 @@
-# Doxyfile for network_system (v1.0.0, Generation 2)
+# Doxyfile for network_system (v2.0.0, Generation 2)
 
 PROJECT_NAME           = "network_system"
-PROJECT_NUMBER         = "1.0.0"
+PROJECT_NUMBER         = "2.0.0"
 PROJECT_BRIEF          = "Zero-Asio C++20 Asynchronous Networking Library (TCP/TLS/UDP/HTTP/WS/HTTP2/gRPC/QUIC/HTTP3/DTLS)"
 OUTPUT_DIRECTORY       = documents
 CREATE_SUBDIRS         = NO

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g., v1.0.0)'
+        description: 'Release version (e.g., v2.0.0)'
         required: true
         type: string
 
@@ -112,7 +112,7 @@ jobs:
             echo ""
             echo "## CMake Integration"
             echo '```cmake'
-            echo "find_package(network_system 1.0.0 CONFIG REQUIRED)"
+            echo "find_package(network_system 2.0.0 CONFIG REQUIRED)"
             echo "target_link_libraries(your_app PRIVATE kcenon::network_all)"
             echo '```'
             echo ""
