@@ -2,9 +2,9 @@ name: Performance Regression
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -15,25 +15,44 @@ jobs:
   performance-regression:
     uses: kcenon/common_system/.github/workflows/reusable-perf-regression.yml@main
     with:
-      apt-packages: 'g++'
-      repetitions: 5
+      apt-packages: 'cmake ninja-build g++'
+      repetitions: 7
       threshold-pct: 10
-      fail-on-regression: true
+      det-threshold-pct: 2
+      wall-fail-on-regression: true
+      det-fail-on-regression: true
+      confirmation-rerun: true
+      validate-schema: true
       comment-title: 'network_system Performance A/B Report'
       build-cmd: |
-        mkdir -p "$BUILD_DIR/bench"
-        g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude -Isrc -Itests/support -O2 \
-          src/core/crypto_random.cpp src/backend/backend_factory.cpp \
-          src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp \
-          src/backend/iocp_backend.cpp src/transport/stream_conn.cpp \
-          src/http/http1_parser.cpp src/ws/ws_frame.cpp \
-          tests/bench/bench_runtime.cpp -o "$BUILD_DIR/bench/bench_runtime"
-        g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude -Isrc -Itests/support -O2 \
-          src/http2/hpack.cpp src/http2/h2_connection.cpp \
-          tests/bench/bench_protocols.cpp -o "$BUILD_DIR/bench/bench_protocols"
+        if grep -q NETWORK_BUILD_BENCHMARKS CMakeLists.txt; then
+          cmake -B "$BUILD_DIR" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DNETWORK_BUILD_BENCHMARKS=ON \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF \
+            -DKCENON_NETWORK_ENABLE_TLS=OFF \
+            -DKCENON_NETWORK_BUILD_TESTS=OFF \
+            -DKCENON_NETWORK_BUILD_EXAMPLES=OFF
+          cmake --build "$BUILD_DIR" --target bench_runtime bench_protocols -j
+        else
+          mkdir -p "$BUILD_DIR/bench"
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude -Isrc -Itests/support -O3 -DNDEBUG -fno-lto \
+            src/core/crypto_random.cpp src/backend/backend_factory.cpp \
+            src/backend/kqueue_backend.cpp src/backend/epoll_backend.cpp \
+            src/backend/iocp_backend.cpp src/transport/stream_conn.cpp \
+            src/http/http1_parser.cpp src/ws/ws_frame.cpp \
+            tests/bench/bench_runtime.cpp -o "$BUILD_DIR/bench/bench_runtime"
+          g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude -Isrc -Itests/support -O3 -DNDEBUG -fno-lto \
+            src/http2/hpack.cpp src/http2/h2_connection.cpp \
+            tests/bench/bench_protocols.cpp -o "$BUILD_DIR/bench/bench_protocols"
+        fi
       run-cmd: |
-        "$BUILD_DIR/bench/bench_runtime" --json > "$BUILD_DIR/runtime.json"
-        "$BUILD_DIR/bench/bench_protocols" --json > "$BUILD_DIR/protocols.json"
+        RUNTIME_BIN="$(find "$BUILD_DIR" -type f -name bench_runtime -perm -111 | head -n 1)"
+        PROTO_BIN="$(find "$BUILD_DIR" -type f -name bench_protocols -perm -111 | head -n 1)"
+        "$RUNTIME_BIN" --json > "$BUILD_DIR/runtime.json"
+        "$PROTO_BIN" --json > "$BUILD_DIR/protocols.json"
         python3 "$PERF_HARNESS_DIR/compare_benchmarks.py" \
           --merge-json "$PERF_OUT" \
           "$BUILD_DIR/runtime.json" "$BUILD_DIR/protocols.json"

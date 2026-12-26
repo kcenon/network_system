@@ -1,6 +1,6 @@
 # Network System
 
-Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_system/releases/tag/v0.1.1) | Target: **1.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
+Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_system/releases/tag/v0.1.1) | Target: **2.0.0** (`KCENON_NETWORK_GENERATION == 2`, Zero-Asio)
 
 > **Language:** **English** | [한국어](README.kr.md)
 
@@ -11,7 +11,7 @@ Status: active | Published release: [v0.1.1](https://github.com/kcenon/network_s
 
 ## Overview
 
-`network_system` v1.0.0 is an **Asio-free C++20 asynchronous networking library** built on native OS event multiplexing (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+) and OpenSSL 3.5 LTS / 4.x with **zero additional third-party dependencies**.
+`network_system` v2.0.0 is an **Asio-free C++20 asynchronous networking library** built on native OS event multiplexing (`kqueue` on macOS/BSD, `epoll` on Linux, `IOCP` on Windows 10/11+) and OpenSSL 3.5 LTS / 4.x with **zero additional third-party dependencies**.
 
 Supported protocols:
 - **Transport**: TCP, TLS 1.2/1.3, mTLS (with CRL revocation, OCSP stapling, and zero-downtime `reload_tls` certificate rotation), UDP, DTLS 1.2+ (stateless cookies + multi-peer demux), QUIC (OpenSSL 3.5+/4.x native, multi-stream, uni streams, key update, `RESET_STREAM`)
@@ -50,7 +50,7 @@ For standalone local development without installed `common_system`/`thread_syste
 ### CMake Consumption
 
 ```cmake
-find_package(network_system 1.0.0 CONFIG REQUIRED)
+find_package(network_system 2.0.0 CONFIG REQUIRED)
 
 # Umbrella target (legacy alias network_system::network_system is also provided)
 target_link_libraries(my_app PRIVATE kcenon::network_all)

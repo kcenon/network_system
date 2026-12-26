@@ -89,7 +89,7 @@ category: "PERF"
 make bench
 ```
 
-또는 [`.github/workflows/performance-regression.yml`](../../.github/workflows/performance-regression.yml) 및 [`.github/workflows/benchmarks.yml`](../../.github/workflows/benchmarks.yml)에서 사용하는 것처럼 JSON 출력 모드로 직접 실행합니다:
+또는 [`.github/workflows/performance-regression.yml`](../../.github/workflows/performance-regression.yml)에서 사용하는 것처럼 CMake(`-DNETWORK_BUILD_BENCHMARKS=ON`) 빌드 후 JSON 출력 모드로 직접 실행합니다:
 
 ```bash
 ./build/bench/bench_runtime --json

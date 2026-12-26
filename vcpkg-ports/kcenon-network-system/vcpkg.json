@@ -1,6 +1,6 @@
 {
   "name": "kcenon-network-system",
-  "version-semver": "1.0.0",
+  "version-semver": "2.0.0",
   "port-version": 0,
   "description": "Zero-Asio C++20 asynchronous networking library (TCP/TLS/UDP/HTTP/WS/HTTP2/gRPC/QUIC/HTTP3/DTLS)",
   "homepage": "https://github.com/kcenon/network_system",

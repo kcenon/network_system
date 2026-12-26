@@ -1,5 +1,5 @@
 # kcenon-network-system portfile
-# Zero-Asio C++20 asynchronous networking library (v1.0.0, KCENON_NETWORK_GENERATION == 2)
+# Zero-Asio C++20 asynchronous networking library (v2.0.0, KCENON_NETWORK_GENERATION == 2)
 #
 # Uses local project source when running as an overlay port from the project tree.
 # The registry portfile (in kcenon/vcpkg-registry) downloads from GitHub tags.

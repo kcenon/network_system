@@ -26,4 +26,4 @@ category: "PERF"
 | `event_loop` + `kqueue` one-way latency (p99) | `5.46` | µs | 2,000 real-socket `stream_conn` round-trips |
 
 ## CI Integration
-- The performance benchmark workflows [`.github/workflows/performance-regression.yml`](../../../../../.github/workflows/performance-regression.yml) and [`.github/workflows/benchmarks.yml`](../../../../../.github/workflows/benchmarks.yml) run `make bench` and collect JSON metrics.
+- The performance benchmark workflow [`.github/workflows/performance-regression.yml`](../../../../../.github/workflows/performance-regression.yml) runs `bench_runtime` and `bench_protocols` and compares JSON metrics.
