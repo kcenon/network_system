@@ -11,7 +11,7 @@
         "Cannot mix legacy network_system headers with kcenon_network headers in the same translation unit (ADR-045)."
 #endif
 
-#define KCENON_NETWORK_VERSION_MAJOR 1
+#define KCENON_NETWORK_VERSION_MAJOR 2
 #define KCENON_NETWORK_VERSION_MINOR 0
 #define KCENON_NETWORK_VERSION_PATCH 0
 #define KCENON_NETWORK_GENERATION    2

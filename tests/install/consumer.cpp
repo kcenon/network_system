@@ -27,7 +27,7 @@ static inline void consumer_require(bool ok, const char* expr) {
 int main() {
     using namespace kcenon::network;
     static_assert(KCENON_NETWORK_GENERATION == 2);
-    static_assert(KCENON_NETWORK_VERSION_MAJOR == 1);
+    static_assert(KCENON_NETWORK_VERSION_MAJOR == 2);
 
     // 1. Verify gRPC & HTTP/3 header-only codecs from installed headers
     const std::string payload = "consumer-ok";

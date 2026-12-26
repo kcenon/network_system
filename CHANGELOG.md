@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-26
+
+### Changed
+- Align `network_system` with the unified ecosystem `2.0.0` baseline: add root `VERSION` (`2.0.0`) as the single source of truth read by `CMakeLists.txt` and `tools/check_gates.py`, update `KCENON_NETWORK_VERSION_MAJOR` to `2`, and synchronize `vcpkg.json`, `vcpkg-ports/kcenon-network-system`, `Doxyfile`, consumer version checks, and documentation.
+- Synchronize ecosystem coherence tooling and pin release registry sync workflow to `common_system@ddd690782e53f5a30f47fb80aa7818c6630547cd`.
+
 ## [1.0.0] - 2026-12-15
 
 ### Changed (Breaking — Zero-Asio Generation 2)
@@ -557,5 +563,6 @@ This changelog follows the [Keep a Changelog 1.1.0](https://keepachangelog.com/e
 
 For migration assistance, please refer to the migration guides in the `docs/migration/` directory.
 
-[Unreleased]: https://github.com/kcenon/network_system/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/kcenon/network_system/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/kcenon/network_system/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/kcenon/network_system/compare/v0.1.1...v1.0.0
