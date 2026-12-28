@@ -37,23 +37,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            compiler: gcc
-            cc: gcc
-            cxx: g++
-          - os: ubuntu-24.04
-            compiler: clang
-            cc: clang
-            cxx: clang++
-          - os: macos-15
-            compiler: clang
-            cc: clang
-            cxx: clang++
-          - os: windows-2022
-            compiler: msvc
-            cc: ""
-            cxx: ""
+        # Run macos-15 hosted build only on main targets or manual dispatch
+        include: ${{ fromJSON(((github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch') && '[{"os":"ubuntu-24.04","compiler":"gcc","cc":"gcc","cxx":"g++"},{"os":"ubuntu-24.04","compiler":"clang","cc":"clang","cxx":"clang++"},{"os":"macos-15","compiler":"clang","cc":"clang","cxx":"clang++"},{"os":"windows-2022","compiler":"msvc","cc":"","cxx":""}]') || '[{"os":"ubuntu-24.04","compiler":"gcc","cc":"gcc","cxx":"g++"},{"os":"ubuntu-24.04","compiler":"clang","cc":"clang","cxx":"clang++"},{"os":"windows-2022","compiler":"msvc","cc":"","cxx":""}]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Configure (No-TLS, standalone)
@@ -68,6 +53,10 @@ jobs:
 
   build-tls-macos:
     name: Build & Test (TLS + Shared + Install, macOS)
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.base_ref == 'main') ||
+      github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
