@@ -432,7 +432,8 @@ static void test_tls_crl_revocation_check() {
 }
 
 static void test_tls_ocsp_stapling() {
-    auto [cert_pem, key_pem] = generate_ephemeral_cert_and_key();
+    auto [ca_cert_pem, ca_key_pem] = generate_ca_cert_and_key();
+    auto [cert_pem, key_pem] = generate_leaf_signed_by_ca(ca_cert_pem, ca_key_pem, 2);
     // Minimal DER OCSPResponse (SEQUENCE { ENUMERATED 0 (successful) })
     const std::vector<std::uint8_t> sample_ocsp_der = {0x30, 0x03, 0x0A, 0x01, 0x00};
 
@@ -455,7 +456,7 @@ static void test_tls_ocsp_stapling() {
                    .is_ok());
         assert(client
                    .init(tls_role::client, transport_security::tls_strict(cli_cfg), nullptr, {}, {},
-                         cert_pem)
+                         ca_cert_pem)
                    .is_ok());
         assert(drive_bio_handshake(client, server));
         assert(client.peer_ocsp_response() == sample_ocsp_der);
@@ -479,7 +480,7 @@ static void test_tls_ocsp_stapling() {
                    .is_ok());
         assert(client
                    .init(tls_role::client, transport_security::tls_strict(cli_cfg), nullptr, {}, {},
-                         cert_pem)
+                         ca_cert_pem)
                    .is_ok());
         assert(!drive_bio_handshake(client, server));
     }

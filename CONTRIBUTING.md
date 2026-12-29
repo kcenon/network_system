@@ -228,6 +228,18 @@ When in doubt, open an issue against [#964](https://github.com/kcenon/network_sy
 3. **Feedback**: Address any requested changes
 4. **Merge**: Squash merge once approved and green
 
+### Local macOS Verification
+
+Ready same-repository PRs into `develop` and `develop -> main` promotions verify macOS arm64 suites locally via the trusted controller (`kcenon-ci`) outside this checkout:
+
+```bash
+kcenon-ci plan --repo network_system --pr <number>
+kcenon-ci run --repo network_system --pr <number> --merge-sha <reviewed-merge-sha> --publish
+kcenon-ci verify-cleanup
+```
+
+The read-only Linux workflow `.github/workflows/local-macos.yml` (`macos-15 / clang`) validates the owner-issued `kcenon/macos-isolated` commit status against the PR number, full merge commit SHA, and verified runner removal. Hosted macOS runners are reserved for `v*` release tags.
+
 ---
 
 ## Questions?

@@ -1,0 +1,59 @@
+# Reviewed shell steps for isolated local macOS arm64 verification.
+jobs:
+  regression:
+    steps:
+      - name: Record macOS arm64 toolchain metadata
+        run: |
+          set -euo pipefail
+          sw_vers
+          clang++ --version | head -n 1
+          cmake --version | head -n 1
+          /opt/homebrew/opt/openssl@3/bin/openssl version
+
+      - name: Configure, build, and test No-TLS standalone
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-notls \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=/usr/bin/clang \
+            -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DKCENON_NETWORK_ENABLE_TLS=OFF \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF \
+            -DKCENON_NETWORK_BUILD_TESTS=ON
+          cmake --build build-notls --config Release -j"$(sysctl -n hw.ncpu)"
+          ctest --test-dir build-notls -C Release -L "NO_TLS" --output-on-failure --timeout 30
+
+      - name: Configure, build, and test Static+TLS with examples
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-tls \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=/usr/bin/clang \
+            -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DKCENON_NETWORK_ENABLE_TLS=ON \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF \
+            -DKCENON_NETWORK_BUILD_TESTS=ON \
+            -DKCENON_NETWORK_BUILD_EXAMPLES=ON \
+            -DCMAKE_PREFIX_PATH="$OPENSSL_ROOT_DIR"
+          cmake --build build-tls -j"$(sysctl -n hw.ncpu)"
+          ctest --test-dir build-tls --output-on-failure --timeout 30
+
+      - name: Configure, build, and test Shared+TLS
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-shared \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=/usr/bin/clang \
+            -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DBUILD_SHARED_LIBS=ON \
+            -DKCENON_NETWORK_ENABLE_TLS=ON \
+            -DKCENON_NETWORK_STRICT_DEPS=OFF \
+            -DKCENON_NETWORK_BUILD_TESTS=ON \
+            -DCMAKE_PREFIX_PATH="$OPENSSL_ROOT_DIR"
+          cmake --build build-shared -j"$(sysctl -n hw.ncpu)"
+          ctest --test-dir build-shared --output-on-failure --timeout 30
+
+      - name: Test install and downstream consumer
+        run: |
+          set -euo pipefail
+          make test-install OPENSSL_PREFIX="$OPENSSL_ROOT_DIR"

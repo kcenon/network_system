@@ -38,11 +38,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(((github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch') && '["ubuntu-latest","macos-15"]') || '["ubuntu-latest"]') }}
+        os: [ubuntu-latest]
         build_type: [Debug, Release]
-        exclude:
-          - os: macos-15
-            build_type: Debug
 
     steps:
       - name: Checkout code
