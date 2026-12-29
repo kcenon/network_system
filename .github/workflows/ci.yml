@@ -37,16 +37,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # macOS arm64 builds run via local-macos.yml (job name: macos-15 / clang) and scripts/ci/macos-arm64.yml.
         include:
           - os: ubuntu-24.04
             compiler: gcc
             cc: gcc
             cxx: g++
           - os: ubuntu-24.04
-            compiler: clang
-            cc: clang
-            cxx: clang++
-          - os: macos-15
             compiler: clang
             cc: clang
             cxx: clang++
@@ -65,42 +62,6 @@ jobs:
         run: cmake --build build-notls --config Release --parallel
       - name: Test (NO_TLS label)
         run: ctest --test-dir build-notls -C Release -L "NO_TLS" --output-on-failure --timeout 30
-
-  build-tls-macos:
-    name: Build & Test (TLS + Shared + Install, macOS)
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install OpenSSL 3.5+
-        run: brew install openssl@3
-      - name: Configure & Build Static+TLS + Examples
-        run: |
-          OPENSSL_PREFIX="$(brew --prefix openssl@3)"
-          cmake -S . -B build-tls \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DKCENON_NETWORK_ENABLE_TLS=ON \
-            -DKCENON_NETWORK_STRICT_DEPS=OFF \
-            -DKCENON_NETWORK_BUILD_TESTS=ON \
-            -DKCENON_NETWORK_BUILD_EXAMPLES=ON \
-            -DCMAKE_PREFIX_PATH="$OPENSSL_PREFIX"
-          cmake --build build-tls --parallel
-      - name: Run Full CTest Suite (Static+TLS)
-        run: ctest --test-dir build-tls --output-on-failure --timeout 30
-      - name: Configure, Build & Test Shared+TLS
-        run: |
-          OPENSSL_PREFIX="$(brew --prefix openssl@3)"
-          cmake -S . -B build-shared \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON \
-            -DKCENON_NETWORK_ENABLE_TLS=ON \
-            -DKCENON_NETWORK_STRICT_DEPS=OFF \
-            -DKCENON_NETWORK_BUILD_TESTS=ON \
-            -DCMAKE_PREFIX_PATH="$OPENSSL_PREFIX"
-          cmake --build build-shared --parallel
-          ctest --test-dir build-shared --output-on-failure --timeout 30
-      - name: Test Install & Downstream Consumer (kcenon::network_all + legacy alias)
-        run: make test-install OPENSSL_PREFIX="$(brew --prefix openssl@3)"
 
   build-strict-deps-linux:
     name: Build & Test (STRICT_DEPS=ON, Linux epoll)

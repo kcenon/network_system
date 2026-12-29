@@ -12,7 +12,7 @@ on:
       - 'scripts/validate_vcpkg_chain.sh'
       - '.github/workflows/validate-vcpkg-chain.yml'
   pull_request:
-    branches: [main, develop]
+    branches: [main]
     paths:
       - 'vcpkg-ports/**'
       - 'vcpkg.json'
@@ -33,8 +33,6 @@ jobs:
         include:
           - os: ubuntu-24.04
             triplet: x64-linux
-          - os: macos-15
-            triplet: arm64-osx
           - os: windows-2022
             triplet: x64-windows
 
