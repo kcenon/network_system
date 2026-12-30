@@ -59,14 +59,22 @@ jobs:
           python3 -c '
           import re, sys
           text = open("coverage.summary.txt").read()
-          m = re.search(r"lines\.+:\s*([0-9.]+)%", text)
-          if not m:
+          m_line = re.search(r"lines\.+:\s*([0-9.]+)%", text)
+          m_func = re.search(r"functions\.+:\s*([0-9.]+)%", text)
+          if not m_line:
               sys.exit("ERROR: could not parse lcov line coverage percentage")
-          pct = float(m.group(1))
-          floor = 75.0
-          print(f"Measured line coverage: {pct:.1f}% (regression floor: {floor:.1f}%)")
-          if pct < floor:
-              sys.exit(f"ERROR: line coverage {pct:.1f}% fell below {floor:.1f}% regression floor (#1165)")
+          if not m_func:
+              sys.exit("ERROR: could not parse lcov function coverage percentage")
+          line_pct = float(m_line.group(1))
+          func_pct = float(m_func.group(1))
+          line_floor = 80.0
+          func_floor = 80.0
+          print(f"Measured line coverage: {line_pct:.1f}% (regression floor: {line_floor:.1f}%)")
+          print(f"Measured function coverage: {func_pct:.1f}% (regression floor: {func_floor:.1f}%)")
+          if line_pct < line_floor:
+              sys.exit(f"ERROR: line coverage {line_pct:.1f}% fell below {line_floor:.1f}% regression floor (#953)")
+          if func_pct < func_floor:
+              sys.exit(f"ERROR: function coverage {func_pct:.1f}% fell below {func_floor:.1f}% regression floor (#953)")
           '
       - name: Upload to Codecov
         uses: codecov/codecov-action@v7
