@@ -399,12 +399,148 @@ static void test_stream_conn_multichunk_scatter_and_backend_fairness() {
     ::close(fds[1]);
 }
 
+static void test_transport_and_udp_error_paths() {
+    auto be = create_default_os_backend();
+    assert(be != nullptr);
+    fake_clock clk;
+    event_loop loop(be.get(), &clk);
+    runtime_metrics metrics;
+
+    // 1. stream_conn::create validation and closed-state operations
+    {
+        assert(stream_conn::create(nullptr, &loop, 1, io_token{1, 1}).is_err());
+        assert(stream_conn::create(be.get(), nullptr, 1, io_token{1, 1}).is_err());
+        assert(stream_conn::create(be.get(), &loop, invalid_socket, io_token{1, 1}).is_err());
+
+        stream_conn_config zero_rx{};
+        zero_rx.recv_buffer_size = 0;
+        assert(stream_conn::create(be.get(), &loop, 1, io_token{1, 1}, zero_rx).is_err());
+
+        stream_conn_config zero_ctrl{};
+        zero_ctrl.queue_limits.max_control_bytes = 0;
+        assert(stream_conn::create(be.get(), &loop, 1, io_token{1, 1}, zero_ctrl).is_err());
+
+        stream_conn_config zero_idle{};
+        zero_idle.read_idle_timeout = std::chrono::milliseconds(0);
+        assert(stream_conn::create(be.get(), &loop, 1, io_token{1, 1}, zero_idle).is_err());
+
+        sim_backend sim(333);
+        auto [fa, fb] = sim.create_connected_pair();
+        event_loop sim_loop(&sim, &clk);
+        auto sc_res = stream_conn::create(&sim, &sim_loop, fa, io_token{60, 1}, {}, &metrics);
+        assert(sc_res.is_ok());
+        auto& sc = *sc_res.value();
+        sc.close();
+        assert(sc.start_read().error().code == static_cast<int>(error_code::connection_closed));
+        assert(sc.send({'a'}).error().code == static_cast<int>(error_code::connection_closed));
+        (void)fb;
+    }
+
+    // 2. listener::create & start/completion error/cap branches
+    {
+        assert(listener::create(nullptr, 1, io_token{70, 1}).is_err());
+        assert(listener::create(be.get(), invalid_socket, io_token{70, 1}).is_err());
+
+        sim_backend sim(444);
+        auto l_res = listener::create(&sim, 99, io_token{71, 1}, listener_config{1}, &metrics);
+        assert(l_res.is_ok());
+        auto& l = *l_res.value();
+        assert(l.start().is_ok());
+        assert(l.start().is_ok());  // idempotent start
+
+        // Completion without accept callback ignores/closes accepted_fd safely
+        io_completion c{};
+        c.token = io_token{71, 1};
+        c.kind = io_op_kind::accept;
+        c.err = 0;
+        auto [pa, pb] = sim.create_connected_pair();
+        c.accepted_fd = pa;
+        l.on_completion(c);
+        assert(l.active_connections() == 0);
+
+        // Admit up to cap=1, then reject next accepted fd cleanly
+        assert(l.try_admit_connection());
+        c.accepted_fd = pb;
+        l.on_completion(c);
+        assert(l.rejected_connections() >= 1);
+        l.stop();
+    }
+
+    // 3. datagram_sock::create & error branches
+    {
+        assert(datagram_sock::create(nullptr, 1, io_token{80, 1}).is_err());
+        assert(datagram_sock::create(be.get(), invalid_socket, io_token{80, 1}).is_err());
+        assert(datagram_sock::create(be.get(), 1, io_token{80, 1}, datagram_config{0}).is_err());
+        assert(
+            datagram_sock::create(be.get(), 1, io_token{80, 1}, datagram_config{70000}).is_err());
+
+        int dsv[2]{-1, -1};
+        assert(::socketpair(AF_UNIX, SOCK_DGRAM, 0, dsv) == 0);
+        auto ds_res = datagram_sock::create(be.get(), dsv[0], io_token{81, 1}, datagram_config{64});
+        assert(ds_res.is_ok());
+        auto& ds = *ds_res.value();
+        assert(ds.send_datagram({}).error().code == static_cast<int>(error_code::invalid_argument));
+        assert(ds.send_datagram(std::vector<std::uint8_t>(128, 0x1)).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        ds.close();
+        assert(ds.start_read().error().code == static_cast<int>(error_code::connection_closed));
+        assert(ds.send_datagram({'x'}).error().code ==
+               static_cast<int>(error_code::connection_closed));
+        ::close(dsv[0]);
+        ::close(dsv[1]);
+    }
+
+    // 4. udp_facade validation & idempotent/error contracts
+    {
+        facade::udp_facade::client_config bad_c{};
+        bad_c.max_datagram_size = 0;
+        assert(facade::udp_facade::create_client(bad_c).is_err());
+
+        facade::udp_facade::server_config scfg{};
+        scfg.bind_address = "127.0.0.1";
+        scfg.broadcast = true;
+        auto srv_r = facade::udp_facade::create_server(scfg, nullptr, &metrics);
+        assert(srv_r.is_ok());
+        auto srv = std::move(srv_r.value());
+        assert(srv->start(0).is_ok());
+        const auto port = srv->bound_port();
+        assert(port != 0);
+        assert(srv->start(port).is_ok());  // idempotent on bound port
+        assert(srv->start(port + 1).error().code == static_cast<int>(error_code::invalid_state));
+
+        facade::udp_facade::client_config ccfg{};
+        ccfg.broadcast = true;
+        ccfg.max_datagram_size = 64;
+        auto cli_r = facade::udp_facade::create_client(ccfg, nullptr, &metrics);
+        assert(cli_r.is_ok());
+        auto cli = std::move(cli_r.value());
+        assert(cli->start("", port).error().code == static_cast<int>(error_code::invalid_argument));
+        assert(cli->start("127.0.0.1", 0).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        assert(cli->send({'a'}).error().code == static_cast<int>(error_code::connection_closed));
+        assert(cli->start("127.0.0.1", port).is_ok());
+        assert(cli->start("127.0.0.1", port).is_ok());  // idempotent client start
+        assert(cli->start("127.0.0.1", port + 1).error().code ==
+               static_cast<int>(error_code::invalid_state));
+        assert(cli->send({}).error().code == static_cast<int>(error_code::invalid_argument));
+        assert(cli->send(std::vector<std::uint8_t>(128, 0x2)).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        assert(!cli->try_wait_for_stop(std::chrono::milliseconds(10)));
+        assert(cli->stop().is_ok());
+        assert(cli->try_wait_for_stop(std::chrono::milliseconds(50)));
+        assert(cli->try_wait_for_stop().is_ok());
+        assert(srv->stop().is_ok());
+        assert(srv->try_wait_for_stop().is_ok());
+    }
+}
+
 int main() {
     test_stream_conn_real_os_roundtrip();
     test_stream_conn_backpressure_and_write_stall();
     test_listener_cap_and_datagram_sock();
     test_stream_conn_partial_write_control_preemption_and_lazy_timeouts();
     test_stream_conn_multichunk_scatter_and_backend_fairness();
+    test_transport_and_udp_error_paths();
     std::cout << "PASS test_transport_layer: stream_conn, write_stall(30s), backpressure, listener "
                  "cap, datagram_sock, udp_facade\n";
     return 0;
