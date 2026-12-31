@@ -35,6 +35,8 @@
 #include <cassert>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -1433,17 +1435,404 @@ static void test_rfc9218_priority_and_extended_connect_sans_io() {
     }
 }
 
+static std::vector<std::uint8_t> make_h2_frame(std::uint8_t type, std::uint8_t flags,
+                                               std::uint32_t sid,
+                                               std::vector<std::uint8_t> payload) {
+    const std::uint32_t len = static_cast<std::uint32_t>(payload.size());
+    std::vector<std::uint8_t> out(9 + payload.size());
+    out[0] = static_cast<std::uint8_t>((len >> 16) & 0xFFU);
+    out[1] = static_cast<std::uint8_t>((len >> 8) & 0xFFU);
+    out[2] = static_cast<std::uint8_t>(len & 0xFFU);
+    out[3] = type;
+    out[4] = flags;
+    out[5] = static_cast<std::uint8_t>((sid >> 24) & 0x7FU);
+    out[6] = static_cast<std::uint8_t>((sid >> 16) & 0xFFU);
+    out[7] = static_cast<std::uint8_t>((sid >> 8) & 0xFFU);
+    out[8] = static_cast<std::uint8_t>(sid & 0xFFU);
+    if (!payload.empty()) {
+        std::memcpy(out.data() + 9, payload.data(), payload.size());
+    }
+    return out;
+}
+
+static void test_h2_and_protocol_error_paths() {
+    // 1. h2_connection role & GOAWAY guards + PING ACK + stream priority + CONTINUATION fragmentation
+    {
+        http2_internal::h2_connection srv(http2_internal::h2_role::server);
+        assert(srv.submit_request(http::http_request{}, "localhost").error().code ==
+               static_cast<int>(error_code::invalid_state));
+
+        http2_internal::h2_connection cli(http2_internal::h2_role::client);
+        assert(cli.submit_response(1, http2::h2_response{}).error().code ==
+               static_cast<int>(error_code::invalid_state));
+
+        cli.start();
+        srv.start();
+        assert(srv.feed(cli.take_outbound()).is_ok());
+        assert(cli.feed(srv.take_outbound()).is_ok());
+        assert(srv.feed(cli.take_outbound()).is_ok());
+        (void)cli.take_outbound();
+        (void)srv.take_outbound();
+
+        // PING -> PING ACK roundtrip
+        std::uint64_t got_pong = 0;
+        cli.set_ping_ack_callback([&](std::uint64_t v) { got_pong = v; });
+        cli.send_ping(0x1122334455667788ULL);
+        assert(srv.feed(cli.take_outbound()).is_ok());
+        assert(cli.feed(srv.take_outbound()).is_ok());
+        assert(got_pong == 0x1122334455667788ULL);
+
+        // Priority update on unknown/stream-0 + lookup
+        cli.submit_priority_update(0, http::http_priority{1, true});
+        cli.submit_priority_update(99, http::http_priority{2, true});
+        assert(cli.stream_priority(99).urgency == 2);
+        assert(cli.stream_priority(999).urgency == 3);
+
+        // Oversized headers (>16KiB) exercise HEADERS + CONTINUATION encode & decode
+        std::vector<http2::h2_request> rx_big;
+        srv.set_request_callback([&](const http2::h2_request& r) { rx_big.push_back(r); });
+        http::http_request big_hdr_req{};
+        big_hdr_req.method = "GET";
+        big_hdr_req.target = "/big-hdrs";
+        for (int i = 0; i < 60; ++i) {
+            big_hdr_req.headers.emplace_back("x-pad-" + std::to_string(i), std::string(320, 'v'));
+        }
+        assert(cli.submit_request(big_hdr_req, "localhost").is_ok());
+        assert(srv.feed(cli.take_outbound()).is_ok());
+        assert(rx_big.size() == 1 && rx_big[0].req.target == "/big-hdrs");
+
+        // RFC 9218 incremental streams round-robin scheduler
+        http::http_request inc_a{};
+        inc_a.method = "GET";
+        inc_a.target = "/inc-a";
+        inc_a.set_header("priority", "u=1, i");
+        http::http_request inc_b{};
+        inc_b.method = "GET";
+        inc_b.target = "/inc-b";
+        inc_b.set_header("priority", "u=1, i");
+        auto sa = cli.submit_request(inc_a, "localhost");
+        auto sb = cli.submit_request(inc_b, "localhost");
+        assert(sa.is_ok() && sb.is_ok());
+        assert(srv.feed(cli.take_outbound()).is_ok());
+
+        http2::h2_response r_inc{};
+        r_inc.resp = http::http_response::ok(std::string(40000, 'A'));
+        assert(srv.submit_response(sa.value(), r_inc).is_ok());
+        assert(srv.submit_response(sb.value(), r_inc).is_ok());
+        for (int i = 0; i < 4; ++i) {
+            auto s2c = srv.take_outbound();
+            if (!s2c.empty())
+                assert(cli.feed(s2c).is_ok());
+            auto c2s = cli.take_outbound();
+            if (!c2s.empty())
+                assert(srv.feed(c2s).is_ok());
+        }
+
+        // GOAWAY stops further submit_request
+        cli.send_goaway(http2::h2_error_code::no_error);
+        cli.send_goaway(http2::h2_error_code::no_error);  // idempotent
+        assert(cli.submit_request(http::http_request{}, "localhost").error().code ==
+               static_cast<int>(error_code::connection_closed));
+    }
+
+    // 2. h2_connection wire protocol violation branches
+    auto make_started_srv = []() {
+        auto s = std::make_unique<http2_internal::h2_connection>(http2_internal::h2_role::server);
+        s->start();
+        const char preface[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
+        assert(s->feed(std::span<const std::uint8_t>(
+                           reinterpret_cast<const std::uint8_t*>(preface), 24))
+                   .is_ok());
+        (void)s->take_outbound();
+        return s;
+    };
+    {
+        http2_internal::h2_connection s(http2_internal::h2_role::server);
+        const char bad_preface[] = "GET / HTTP/1.1\r\nHost: x\r\n\r\n";
+        assert(s.feed(std::span<const std::uint8_t>(
+                          reinterpret_cast<const std::uint8_t*>(bad_preface), 24))
+                   .is_err());
+    }
+    {
+        auto s = make_started_srv();
+        assert(s->feed(make_h2_frame(0x04, 0x00, 1, {})).is_err());        // SETTINGS sid != 0
+        assert(make_started_srv()->feed(make_h2_frame(0x04, 0x01, 0, {1})).is_err());  // ACK len!=0
+        assert(make_started_srv()->feed(make_h2_frame(0x04, 0x00, 0, {1, 2, 3})).is_err());
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x04, 0x00, 0, {0, 4, 0x80, 0, 0, 0}))
+                   .is_err());  // INITIAL_WINDOW_SIZE overflow
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x04, 0x00, 0, {0, 5, 0, 0, 0, 1}))
+                   .is_err());  // MAX_FRAME_SIZE < 16384
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x04, 0x00, 0, {0, 8, 0, 0, 0, 2}))
+                   .is_err());  // CONNECT_PROTOCOL > 1
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x04, 0x00, 0, {0, 9, 0, 0, 0, 2}))
+                   .is_err());  // NO_RFC7540_PRIORITIES > 1
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x06, 0x00, 1, {0, 0, 0, 0, 0, 0, 0, 0}))
+                   .is_err());  // PING sid != 0
+        assert(make_started_srv()->feed(make_h2_frame(0x08, 0x00, 0, {1, 2})).is_err());
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x08, 0x00, 0, {0, 0, 0, 0}))
+                   .is_err());  // zero WINDOW_UPDATE
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x08, 0x00, 0, {0x7F, 0xFF, 0xFF, 0xFF}))
+                   .is_err());  // conn WINDOW_UPDATE overflow
+        assert(make_started_srv()->feed(make_h2_frame(0x03, 0x00, 1, {0, 0})).is_err());
+        assert(make_started_srv()->feed(make_h2_frame(0x01, 0x04, 0, {})).is_err());  // HEADERS s0
+        assert(make_started_srv()->feed(make_h2_frame(0x00, 0x00, 0, {})).is_err());  // DATA s0
+        assert(make_started_srv()->feed(make_h2_frame(0x09, 0x04, 1, {})).is_err());  // unexp CONT
+        assert(make_started_srv()
+                   ->feed(make_h2_frame(0x10, 0x00, 0, {0, 0, 0, 0}))
+                   .is_err());  // PRIORITY_UPDATE s0
+
+        // Unterminated HEADERS followed by non-CONTINUATION fails
+        auto s_cont = make_started_srv();
+        assert(s_cont->feed(make_h2_frame(0x01, 0x00, 1, {0x82})).is_ok());
+        assert(s_cont->feed(make_h2_frame(0x06, 0x00, 0, {0, 0, 0, 0, 0, 0, 0, 0})).is_err());
+
+        // Oversized frame header fails
+        std::vector<std::uint8_t> huge_hdr = {0x01, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 1};
+        assert(make_started_srv()->feed(huge_hdr).is_err());
+    }
+
+    // 3. Public HTTP/2, gRPC, HTTP/3 validation contracts (both TLS and No-TLS builds)
+    {
+        facade::http2_facade::client_config bad_h2{};
+        assert(facade::http2_facade::send_request(bad_h2, http::http_request{}).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+
+        core::http2_server::config h2s_bad{};
+        h2s_bad.security = transport_security::plaintext();
+        core::http2_server h2s(h2s_bad);
+        assert(h2s.start(0).error().code == static_cast<int>(error_code::tls_policy_rejected));
+        assert(!h2s.is_running() && h2s.bound_port() == 0 && h2s.connection_count() == 0);
+        assert(h2s.stop().is_ok());
+        h2s.wait_for_stop();
+        assert(h2s.try_wait_for_stop(1ms));
+
+        core::http2_client h2c(bad_h2);
+        assert(h2c.connect("", 443).error().code == static_cast<int>(error_code::invalid_argument));
+        assert(h2c.get("/x").error().code == static_cast<int>(error_code::not_connected));
+        assert(h2c.ping(10ms).error().code == static_cast<int>(error_code::not_connected));
+
+        facade::grpc_facade::client_config g_empty{};
+        assert(facade::grpc_facade::call_unary(g_empty, "/s/m", {}).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        g_empty.host = "127.0.0.1";
+        g_empty.port = 443;
+        g_empty.security = transport_security::plaintext();
+        assert(facade::grpc_facade::call_unary(g_empty, "/s/m", {}).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        core::grpc_server::config gs_bad{};
+        gs_bad.security = transport_security::plaintext();
+        core::grpc_server gs(gs_bad);
+        assert(gs.start(0).error().code == static_cast<int>(error_code::tls_policy_rejected));
+
+        facade::http3_facade::client_config h3_bad{};
+        assert(facade::http3_facade::send_request(h3_bad, http::http_request{}).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        h3_bad.host = "127.0.0.1";
+        h3_bad.port = 443;
+        h3_bad.security = transport_security::plaintext();
+        assert(facade::http3_facade::send_request(h3_bad, http::http_request{}).is_err());
+
+        core::http3_client h3c(h3_bad);
+        assert(h3c.get("/x").error().code == static_cast<int>(error_code::not_connected));
+    }
+}
+
+#if !defined(KCENON_NETWORK_NO_TLS)
+static void test_tls_protocol_error_paths() {
+    auto certs = generate_localhost_cert();
+    execution_env env(execution_env_options{1, 2, 64});
+
+    tls_policy_config srv_pol{};
+    srv_pol.cert_chain_path = certs.cert_path;
+    srv_pol.private_key_path = certs.key_path;
+    srv_pol.profile = tls_profile::messaging_tls13;
+
+    // 1. DTLS validation & handshake failure paths
+    {
+        facade::dtls_facade::server_config p_s{};
+        p_s.security = transport_security::plaintext();
+        assert(facade::dtls_facade::create_server(p_s).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        facade::dtls_facade::client_config p_c{};
+        p_c.security = transport_security::plaintext();
+        assert(facade::dtls_facade::create_client(p_c).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        // Missing server certs
+        facade::dtls_facade::server_config no_cert{};
+        no_cert.security = transport_security::tls_strict();
+        auto ds = facade::dtls_facade::create_server(no_cert, &env).value();
+        assert(ds->bound_endpoint().error().code == static_cast<int>(error_code::server_not_started));
+        assert(ds->start(0).error().code == static_cast<int>(error_code::tls_policy_rejected));
+
+        // DTLS client invalid args & missing CA bundle
+        facade::dtls_facade::client_config dcfg{};
+        dcfg.security = transport_security::tls_strict();
+        auto dc = facade::dtls_facade::create_client(dcfg, &env).value();
+        assert(dc->start("", 4433).error().code == static_cast<int>(error_code::invalid_argument));
+        assert(dc->send({'x'}).error().code == static_cast<int>(error_code::connection_closed));
+
+        tls_policy_config bad_ca{};
+        bad_ca.ca_bundle_path = "/nonexistent/kcenon_dtls_ca.pem";
+        facade::dtls_facade::client_config bad_ca_cfg{};
+        bad_ca_cfg.security = transport_security::tls_strict(bad_ca);
+        auto dc_bad = facade::dtls_facade::create_client(bad_ca_cfg, &env).value();
+        assert(dc_bad->start("127.0.0.1", 4433).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        // DTLS handshake failure against strict client without server's CA
+        facade::dtls_facade::server_config good_s{};
+        good_s.bind_address = "127.0.0.1";
+        good_s.security = transport_security::tls_strict(srv_pol);
+        auto live_srv = facade::dtls_facade::create_server(good_s, &env).value();
+        assert(live_srv->start(0).is_ok());
+        assert(live_srv->bound_endpoint().is_ok());
+
+        facade::dtls_facade::client_config strict_no_ca{};
+        strict_no_ca.host = "127.0.0.1";
+        strict_no_ca.port = live_srv->bound_port();
+        strict_no_ca.security = transport_security::tls_strict();
+        strict_no_ca.timeout = 1000ms;
+        auto bad_cli = facade::dtls_facade::create_client(strict_no_ca, &env).value();
+        std::atomic<bool> saw_err{false};
+        bad_cli->set_error_callback([&](const error_info&) {
+            saw_err.store(true, std::memory_order_release);
+        });
+        assert(bad_cli->start("127.0.0.1", live_srv->bound_port()).is_ok());
+        assert(wait_until([&]() { return saw_err.load(std::memory_order_acquire); }, 3000ms));
+        assert(!bad_cli->is_connected());
+        assert(bad_cli->stop().is_ok());
+        assert(live_srv->stop().is_ok());
+    }
+
+    // 2. QUIC validation, SSLKEYLOGFILE, SNI/ALPN mismatch & untrusted cert paths
+    {
+        facade::quic_facade::server_config qp{};
+        qp.security = transport_security::plaintext();
+        assert(facade::quic_facade::create_server(qp).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        facade::quic_facade::client_config qcp{};
+        qcp.host = "127.0.0.1";
+        qcp.port = 443;
+        qcp.security = transport_security::plaintext();
+        assert(facade::quic_facade::create_client(qcp).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+        assert(facade::quic_facade::exchange_multi_stream(qcp, {{'x'}}).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+        assert(facade::quic_facade::send_unidirectional(qcp, {}).is_ok());
+        qcp.host.clear();
+        assert(facade::quic_facade::exchange_multi_stream(qcp, {}).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        assert(facade::quic_facade::send_unidirectional(qcp, {{'x'}}).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+
+        // Missing QUIC certs
+        facade::quic_facade::server_config qno{};
+        qno.security = transport_security::tls_strict();
+        auto qs_bad = facade::quic_facade::create_server(qno, &env).value();
+        assert(qs_bad->bound_endpoint().error().code == static_cast<int>(error_code::server_not_started));
+        assert(qs_bad->start(0).error().code == static_cast<int>(error_code::tls_policy_rejected));
+
+    #if !defined(_WIN32)
+        ::setenv("SSLKEYLOGFILE", "/tmp/kcenon_quic_keylog.txt", 1);
+        assert(qs_bad->start(0).error().code == static_cast<int>(error_code::tls_policy_rejected));
+        ::unsetenv("SSLKEYLOGFILE");
+    #endif
+
+        // Live QUIC server with custom ALPN; client rejects untrusted CA / SNI mismatch
+        tls_policy_config alpn_srv = srv_pol;
+        alpn_srv.alpn_protocols = {"kcenon-quic-v1"};
+        facade::quic_facade::server_config qs_cfg{};
+        qs_cfg.bind_address = "127.0.0.1";
+        qs_cfg.security = transport_security::tls_strict(alpn_srv);
+        auto qsrv = facade::quic_facade::create_server(qs_cfg, &env).value();
+        assert(qsrv->start(0).is_ok());
+        const auto qport = qsrv->bound_port();
+        assert(qsrv->bound_endpoint().is_ok());
+
+        // Client empty host / port 0 / disconnected send
+        facade::quic_facade::client_config qempty{};
+        qempty.security = transport_security::tls_strict();
+        auto qc = facade::quic_facade::create_client(qempty, &env).value();
+        assert(qc->start("", qport).error().code == static_cast<int>(error_code::invalid_argument));
+        assert(qc->send({'x'}).error().code == static_cast<int>(error_code::connection_closed));
+
+        // Wrong SNI fails verification
+        tls_policy_config wrong_sni{};
+        wrong_sni.ca_bundle_path = certs.cert_path;
+        wrong_sni.server_name = "wrong.invalid.local";
+        wrong_sni.alpn_protocols = {"kcenon-quic-v1"};
+        wrong_sni.profile = tls_profile::messaging_tls13;
+        facade::quic_facade::client_config qbad_c{};
+        qbad_c.host = "127.0.0.1";
+        qbad_c.port = qport;
+        qbad_c.security = transport_security::tls_strict(wrong_sni);
+        qbad_c.timeout = 1000ms;
+        auto qcli = facade::quic_facade::create_client(qbad_c, &env).value();
+        std::atomic<bool> q_err{false};
+        qcli->set_error_callback([&](const error_info&) { q_err.store(true, std::memory_order_release); });
+        assert(qcli->start("127.0.0.1", qport).is_ok());
+        assert(wait_until([&]() { return q_err.load(std::memory_order_acquire); }, 3000ms));
+        assert(qcli->stop().is_ok());
+        assert(qsrv->stop().is_ok());
+    }
+
+    // 3. HTTP/3 server missing cert & 404 route coverage
+    {
+        core::http3_server::config h3_missing{};
+        h3_missing.security = transport_security::tls_strict();
+        core::http3_server s_missing(h3_missing, &env);
+        assert(s_missing.start(0).error().code == static_cast<int>(error_code::tls_policy_rejected));
+
+        core::http3_server::config h3_ok{};
+        h3_ok.bind_address = "127.0.0.1";
+        h3_ok.security = transport_security::tls_strict(srv_pol);
+        core::http3_server h3s(h3_ok, &env);
+        assert(h3s.start(0).is_ok());
+        const auto p3 = h3s.bound_port();
+
+        tls_policy_config cp{};
+        cp.ca_bundle_path = certs.cert_path;
+        cp.server_name = "localhost";
+        facade::http3_facade::client_config ccfg{};
+        ccfg.host = "127.0.0.1";
+        ccfg.port = p3;
+        ccfg.security = transport_security::tls_strict(cp);
+        ccfg.timeout = 3000ms;
+        http::http_request nf{};
+        nf.method = "GET";
+        nf.target = "/not-found";
+        auto r404 = facade::http3_facade::send_request(ccfg, nf, &env);
+        assert(r404.is_ok() && r404.value().status_code == 404);
+        assert(h3s.stop().is_ok());
+        h3s.wait_for_stop();
+    }
+}
+#endif
+
 }  // namespace
 
 int main() {
     test_http2_sans_io_and_dos_defenses();
     test_rfc9218_priority_and_extended_connect_sans_io();
+    test_h2_and_protocol_error_paths();
 #if defined(KCENON_NETWORK_NO_TLS)
     test_notls_rejections();
     std::cout << "[PASS] test_protocols_v2 (No-TLS): HTTP/2+gRPC+HTTP/3 sans-I/O & No-TLS QUIC "
                  "guard passed\n";
 #else
     test_http2_grpc_quic_http3_e2e();
+    test_tls_protocol_error_paths();
     std::cout << "[PASS] test_protocols_v2 (TLS 1.3): HTTP/2, gRPC, OpenSSL QUIC, and HTTP/3 E2E "
                  "passed\n";
 #endif

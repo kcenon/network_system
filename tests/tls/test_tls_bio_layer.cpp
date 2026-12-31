@@ -16,8 +16,11 @@
 
 #include <algorithm>
 #include <cassert>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <utility>
@@ -25,6 +28,7 @@
 
 #include "tls/ossl_compat.h"
 #include "tls/tls_bio_engine.h"
+#include "tls/tls_context_store.h"
 
 using namespace kcenon::network;
 using namespace kcenon::network::tls_internal;
@@ -534,11 +538,397 @@ static void test_tls_large_multi_record_bio_roundtrip() {
     assert(assembled == large_plain);
 }
 
+static void write_temp_file_bytes(const std::filesystem::path& path, const void* data,
+                                  std::size_t len) {
+    std::ofstream f(path, std::ios::binary | std::ios::trunc);
+    assert(static_cast<bool>(f));
+    if (len > 0) {
+        f.write(static_cast<const char*>(data), static_cast<std::streamsize>(len));
+    }
+    assert(static_cast<bool>(f));
+}
+
+static void test_tls_context_store_and_bio_error_paths() {
+    auto [ca_cert_pem, ca_key_pem] = generate_ca_cert_and_key();
+    auto [leaf_cert_pem, leaf_key_pem] =
+        generate_leaf_signed_by_ca(ca_cert_pem, ca_key_pem, 7);
+    auto [other_cert_pem, other_key_pem] = generate_ephemeral_cert_and_key();
+    const std::string crl_pem = generate_crl_pem(ca_cert_pem, ca_key_pem, 999);
+
+    const auto tmp_dir = std::filesystem::temp_directory_path();
+    const auto suffix =
+        std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+    const auto missing_path = (tmp_dir / ("kcenon_missing_" + suffix + ".pem")).string();
+    const auto empty_ocsp_path = tmp_dir / ("kcenon_empty_ocsp_" + suffix + ".der");
+    const auto valid_ocsp_path = tmp_dir / ("kcenon_valid_ocsp_" + suffix + ".der");
+    const auto bad_crl_path = tmp_dir / ("kcenon_bad_crl_" + suffix + ".pem");
+    const auto valid_crl_path = tmp_dir / ("kcenon_valid_crl_" + suffix + ".pem");
+    const auto cert_file = tmp_dir / ("kcenon_cert_" + suffix + ".pem");
+    const auto key_file = tmp_dir / ("kcenon_key_" + suffix + ".pem");
+    const auto ca_file = tmp_dir / ("kcenon_ca_" + suffix + ".pem");
+
+    struct temp_cleaner {
+        std::vector<std::filesystem::path> paths;
+        ~temp_cleaner() {
+            std::error_code ec;
+            for (const auto& p : paths) {
+                std::filesystem::remove(p, ec);
+            }
+        }
+    } cleaner{{empty_ocsp_path, valid_ocsp_path, bad_crl_path, valid_crl_path, cert_file, key_file,
+               ca_file}};
+
+    const std::vector<std::uint8_t> ocsp_der{0x30, 0x03, 0x0A, 0x01, 0x00};
+    write_temp_file_bytes(empty_ocsp_path, "", 0);
+    write_temp_file_bytes(valid_ocsp_path, ocsp_der.data(), ocsp_der.size());
+    const std::string not_crl = "not-a-valid-crl";
+    write_temp_file_bytes(bad_crl_path, not_crl.data(), not_crl.size());
+    write_temp_file_bytes(valid_crl_path, crl_pem.data(), crl_pem.size());
+    write_temp_file_bytes(cert_file, leaf_cert_pem.data(), leaf_cert_pem.size());
+    write_temp_file_bytes(key_file, leaf_key_pem.data(), leaf_key_pem.size());
+    write_temp_file_bytes(ca_file, ca_cert_pem.data(), ca_cert_pem.size());
+
+    // 1. tls_context_store error branches
+    {
+        tls_context_store store;
+        assert(store.current() == nullptr);
+        assert(store.reload(tls_policy_config{}).error().code ==
+               static_cast<int>(error_code::invalid_state));
+
+        assert(store.load_initial(transport_security::plaintext()).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        ::setenv("SSLKEYLOGFILE", "/tmp/kcenon_forbidden_ctx.txt", 1);
+        auto keylog_r = store.load_initial(transport_security::tls_strict());
+        ::unsetenv("SSLKEYLOGFILE");
+        assert(keylog_r.error().code == static_cast<int>(error_code::tls_policy_rejected));
+
+        // Missing server cert/key
+        assert(store.load_initial(transport_security::tls_strict()).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+
+        // Invalid PEM CA / missing ca_bundle_path
+        assert(store
+                   .load_initial(transport_security::tls_strict(), nullptr, leaf_cert_pem,
+                                 leaf_key_pem, "bad-ca")
+                   .error()
+                   .code == static_cast<int>(error_code::tls_policy_rejected));
+        {
+            tls_policy_config p{};
+            p.ca_bundle_path = missing_path;
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+
+        // Invalid PEM cert/key and mismatched cert/key pair
+        assert(store.load_initial(transport_security::tls_strict(), nullptr, "bad", leaf_key_pem, {})
+                   .error()
+                   .code == static_cast<int>(error_code::tls_policy_rejected));
+        assert(store
+                   .load_initial(transport_security::tls_strict(), nullptr, leaf_cert_pem,
+                                 other_key_pem, {})
+                   .error()
+                   .code == static_cast<int>(error_code::tls_policy_rejected));
+
+        // Invalid cert_chain_path / private_key_path
+        {
+            tls_policy_config p{};
+            p.cert_chain_path = missing_path;
+            p.private_key_path = key_file.string();
+            assert(store.load_initial(transport_security::tls_strict(p)).error().code ==
+                   static_cast<int>(error_code::tls_policy_rejected));
+        }
+
+        // Invalid/missing/empty OCSP response paths
+        {
+            tls_policy_config p{};
+            p.ocsp_response_path = missing_path;
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+            p.ocsp_response_path = empty_ocsp_path.string();
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+
+        // Invalid/missing CRL PEM & paths
+        {
+            tls_policy_config p{};
+            p.crl_pem = "bad-crl-pem";
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+            p.crl_pem.clear();
+            p.crl_path = missing_path;
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+            p.crl_path = bad_crl_path.string();
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+
+        // Invalid ALPN protocol lengths (empty or >255 bytes)
+        {
+            tls_policy_config p{};
+            p.alpn_protocols = {""};
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::invalid_argument));
+            p.alpn_protocols = {std::string(256, 'a')};
+            assert(store
+                       .load_initial(transport_security::tls_strict(p), nullptr, leaf_cert_pem,
+                                     leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::invalid_argument));
+        }
+
+        // Valid load_initial using insecure_no_verification + metrics + intermediate chain cert
+        runtime_metrics metrics;
+        {
+            tls_policy_config p{};
+            p.profile = tls_profile::standard_tls12;
+            const std::string chained = leaf_cert_pem + ca_cert_pem;
+            assert(store
+                       .load_initial(transport_security::insecure_no_verification(p), &metrics,
+                                     chained, leaf_key_pem, {})
+                       .is_ok());
+            assert(metrics.insecure_no_verification_used.load() == 1);
+            assert(store.generation() == 1);
+        }
+
+        // Reload with mTLS + OCSP path + CRL path + crl_check_all + ALPN, then failed reload
+        tls_context_store verified_store;
+        {
+            tls_policy_config p{};
+            p.ca_bundle_path = ca_file.string();
+            p.cert_chain_path = cert_file.string();
+            p.private_key_path = key_file.string();
+            p.ocsp_response_path = valid_ocsp_path.string();
+            p.crl_path = valid_crl_path.string();
+            p.revocation = revocation_policy::crl_check_all;
+            p.alpn_protocols = {"h2", "http/1.1"};
+            assert(verified_store.load_initial(transport_security::tls_strict(p)).is_ok());
+            assert(verified_store.generation() == 1);
+
+            // Failed reload preserves generation 1
+            tls_policy_config bad_reload{};
+            assert(verified_store.reload(bad_reload, nullptr, "bad", leaf_key_pem, {}).is_err());
+            assert(verified_store.generation() == 1);
+
+            // Valid reload with crl_pem bumps generation to 2
+            p.crl_path.clear();
+            p.crl_pem = crl_pem;
+            p.ocsp_response_path.clear();
+            p.ocsp_response_der = ocsp_der;
+            assert(verified_store.reload(p).is_ok());
+            assert(verified_store.generation() == 2);
+        }
+
+        // Drive init_from_snapshot handshake with client mTLS cert + ALPN + OCSP staple
+        {
+            tls_bio_engine srv_eng;
+            assert(srv_eng.init_from_snapshot(verified_store.current()).is_ok());
+            tls_policy_config cli_p{};
+            cli_p.server_name = "localhost";
+            cli_p.alpn_protocols = {"h2"};
+            cli_p.revocation = revocation_policy::ocsp_staple_required;
+            tls_bio_engine cli_eng;
+            assert(cli_eng
+                       .init(tls_role::client, transport_security::tls_strict(cli_p), nullptr,
+                             leaf_cert_pem, leaf_key_pem, ca_cert_pem)
+                       .is_ok());
+            assert(drive_bio_handshake(cli_eng, srv_eng));
+            assert(cli_eng.selected_alpn() == "h2");
+            assert(srv_eng.selected_alpn() == "h2");
+            assert(cli_eng.peer_ocsp_response() == ocsp_der);
+
+            // Mismatched client ALPN still completes handshake with empty selected_alpn
+            tls_bio_engine srv_eng2;
+            assert(srv_eng2.init_from_snapshot(verified_store.current()).is_ok());
+            cli_p.alpn_protocols = {"spdy/3"};
+            cli_p.revocation = revocation_policy::none;
+            tls_bio_engine cli_eng2;
+            assert(cli_eng2
+                       .init(tls_role::client, transport_security::tls_strict(cli_p), nullptr,
+                             leaf_cert_pem, leaf_key_pem, ca_cert_pem)
+                       .is_ok());
+            assert(drive_bio_handshake(cli_eng2, srv_eng2));
+            assert(cli_eng2.selected_alpn().empty());
+        }
+    }
+
+    // 2. tls_bio_engine error & edge paths
+    {
+        tls_bio_engine eng;
+        assert(eng.init(tls_role::client, transport_security::plaintext()).error().code ==
+               static_cast<int>(error_code::tls_policy_rejected));
+        assert(eng.init_from_snapshot(nullptr).error().code ==
+               static_cast<int>(error_code::invalid_argument));
+        assert(eng.selected_alpn().empty());
+        assert(eng.negotiated_protocol_version() == 0);
+        const std::vector<std::uint8_t> plain{'a', 'b'};
+        assert(eng.encrypt_plaintext(plain).error().code ==
+               static_cast<int>(error_code::invalid_state));
+
+        {
+            tls_bio_engine srv;
+            assert(srv.init(tls_role::server, transport_security::tls_strict()).error().code ==
+                   static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_bio_engine srv;
+            assert(srv.init(tls_role::server, transport_security::tls_strict(), nullptr, "bad",
+                            leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_policy_config p{};
+            p.cert_chain_path = missing_path;
+            p.private_key_path = key_file.string();
+            tls_bio_engine srv;
+            assert(srv.init(tls_role::server, transport_security::tls_strict(p)).error().code ==
+                   static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_bio_engine cli;
+            assert(cli.init(tls_role::client, transport_security::tls_strict(), nullptr, {}, {},
+                            "bad-ca")
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_policy_config p{};
+            p.ca_bundle_path = missing_path;
+            tls_bio_engine cli;
+            assert(cli.init(tls_role::client, transport_security::tls_strict(p)).error().code ==
+                   static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_bio_engine cli;
+            assert(cli.init(tls_role::client, transport_security::tls_strict(), nullptr, "bad-cert",
+                            leaf_key_pem, ca_cert_pem)
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_policy_config p{};
+            p.ocsp_response_path = missing_path;
+            tls_bio_engine srv;
+            assert(srv.init(tls_role::server, transport_security::tls_strict(p), nullptr,
+                            leaf_cert_pem, leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+            p.ocsp_response_path = empty_ocsp_path.string();
+            tls_bio_engine srv2;
+            assert(srv2.init(tls_role::server, transport_security::tls_strict(p), nullptr,
+                             leaf_cert_pem, leaf_key_pem, {})
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_policy_config p{};
+            p.crl_pem = "bad";
+            tls_bio_engine cli;
+            assert(cli.init(tls_role::client, transport_security::tls_strict(p), nullptr, {}, {},
+                            ca_cert_pem)
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+            p.crl_pem.clear();
+            p.crl_path = missing_path;
+            tls_bio_engine cli2;
+            assert(cli2.init(tls_role::client, transport_security::tls_strict(p), nullptr, {}, {},
+                             ca_cert_pem)
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+            p.crl_path = bad_crl_path.string();
+            tls_bio_engine cli3;
+            assert(cli3.init(tls_role::client, transport_security::tls_strict(p), nullptr, {}, {},
+                             ca_cert_pem)
+                       .error()
+                       .code == static_cast<int>(error_code::tls_policy_rejected));
+        }
+        {
+            tls_policy_config p{};
+            p.alpn_protocols = {""};
+            tls_bio_engine cli;
+            assert(cli.init(tls_role::client, transport_security::tls_strict(p), nullptr, {}, {},
+                            ca_cert_pem)
+                       .error()
+                       .code == static_cast<int>(error_code::invalid_argument));
+        }
+
+        // Valid paths via files + crl_path + crl_check_all + IP SAN + ALPN + garbage ciphertext
+        {
+            tls_policy_config sp{};
+            sp.profile = tls_profile::standard_tls12;
+            sp.cert_chain_path = cert_file.string();
+            sp.private_key_path = key_file.string();
+            sp.ca_bundle_path = ca_file.string();
+            sp.ocsp_response_path = valid_ocsp_path.string();
+            sp.alpn_protocols = {"proto-a", "proto-b"};
+
+            tls_policy_config cp{};
+            cp.profile = tls_profile::standard_tls12;
+            cp.server_name = "127.0.0.1";
+            cp.ca_bundle_path = ca_file.string();
+            cp.cert_chain_path = cert_file.string();
+            cp.private_key_path = key_file.string();
+            cp.crl_path = valid_crl_path.string();
+            cp.revocation = revocation_policy::crl_check_all;
+            cp.alpn_protocols = {"proto-b"};
+
+            tls_bio_engine srv;
+            tls_bio_engine cli;
+            assert(srv.init(tls_role::server, transport_security::tls_strict(sp)).is_ok());
+            assert(cli.init(tls_role::client, transport_security::tls_strict(cp)).is_ok());
+            assert(drive_bio_handshake(cli, srv));
+            assert(cli.selected_alpn() == "proto-b");
+
+            const std::vector<std::uint8_t> garbage = {0x16, 0x03, 0x01, 0x00, 0x05,
+                                                       0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+            assert(cli.feed_ciphertext(garbage).is_err());
+        }
+
+        // Insecure client with server_name (covers non-verified SNI branch)
+        {
+            tls_policy_config cp{};
+            cp.server_name = "example.internal";
+            tls_bio_engine cli;
+            assert(cli.init(tls_role::client, transport_security::insecure_no_verification(cp))
+                       .is_ok());
+            auto hs = cli.drive_handshake();
+            assert(hs.is_ok() && !hs.value().ciphertext_to_send.empty());
+        }
+    }
+
+    std::cout << "PASS TLS context store & BIO error/boundary paths\n";
+}
+
 int main() {
     test_tls13_handshake_transfer_and_shutdown();
     test_security_policies_and_zeroization();
     test_tls_crl_revocation_check();
     test_tls_ocsp_stapling();
     test_tls_large_multi_record_bio_roundtrip();
+    test_tls_context_store_and_bio_error_paths();
     return 0;
 }

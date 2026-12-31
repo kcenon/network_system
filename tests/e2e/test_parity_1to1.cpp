@@ -31,10 +31,19 @@
     #include <unistd.h>
 #endif
 
+#if !defined(KCENON_NETWORK_NO_TLS)
+    #include <openssl/evp.h>
+    #include <openssl/pem.h>
+    #include <openssl/x509.h>
+    #include <openssl/x509v3.h>
+#endif
+
 #include <atomic>
 #include <cassert>
 #include <chrono>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <mutex>
@@ -200,37 +209,162 @@ void test_tcp_auto_start_pool_and_per_ip_limit() {
 }
 
 void test_adopt_stream_socket() {
+    // Error paths across all platforms
+    {
+        auto bad_fd = adopt_stream_socket(nullptr, -1, transport_security::plaintext());
+        assert(bad_fd.is_err() && bad_fd.error().code == error_code::invalid_argument);
+#if defined(KCENON_NETWORK_NO_TLS)
+        auto no_tls = adopt_stream_socket(nullptr, 0, transport_security::tls_strict());
+        assert(no_tls.is_err() && no_tls.error().code == error_code::operation_not_supported);
+#endif
+    }
 #if !defined(_WIN32)
-    int fds[2]{-1, -1};
-    assert(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds) == 0);
+    // 1. Plaintext adopt with external_env, empty/closed send, custom session_id, peer close
+    {
+        int fds[2]{-1, -1};
+        assert(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds) == 0);
 
-    execution_env env(execution_env_options{1, 2, 64});
-    auto adopted = adopt_stream_socket(&env, static_cast<std::intptr_t>(fds[0]),
-                                       transport_security::plaintext());
-    assert(adopted.is_ok());
-    auto sess = adopted.value();
-    assert(sess->is_connected());
+        execution_env env(execution_env_options{1, 2, 64});
+        adopt_options opts{};
+        opts.session_id = "custom-adopted-id";
+        auto adopted = adopt_stream_socket(&env, static_cast<std::intptr_t>(fds[0]),
+                                           transport_security::plaintext(), true, opts);
+        assert(adopted.is_ok());
+        auto sess = adopted.value();
+        assert(sess->id() == "custom-adopted-id");
+        assert(sess->is_connected());
+        assert(sess->send({}).is_ok());  // empty send no-op
 
-    std::atomic<bool> got_msg{false};
-    sess->set_receive_callback([&](const std::vector<std::uint8_t>& d) {
-        if (std::string(d.begin(), d.end()) == "from-peer") {
-            got_msg.store(true, std::memory_order_release);
+        std::atomic<bool> got_msg{false};
+        std::atomic<bool> got_disc{false};
+        sess->set_receive_callback([&](const std::vector<std::uint8_t>& d) {
+            if (std::string(d.begin(), d.end()) == "from-peer") {
+                got_msg.store(true, std::memory_order_release);
+            }
+        });
+        sess->set_disconnect_callback([&]() { got_disc.store(true, std::memory_order_release); });
+        sess->set_error_callback([](const error_info&) {});
+
+        const char* msg = "from-peer";
+        assert(::send(fds[1], msg, std::strlen(msg), 0) == static_cast<ssize_t>(std::strlen(msg)));
+        assert(wait_until([&]() { return got_msg.load(std::memory_order_acquire); }));
+
+        const std::string reply = "from-adopted";
+        assert(sess->send(std::vector<std::uint8_t>(reply.begin(), reply.end())).is_ok());
+        char buf[64]{};
+        const ssize_t n = ::recv(fds[1], buf, sizeof(buf), 0);
+        assert(n == static_cast<ssize_t>(reply.size()));
+        assert(std::string(buf, static_cast<std::size_t>(n)) == reply);
+
+        // Peer EOF drives handle_closed -> disconnect callback
+        ::close(fds[1]);
+        assert(wait_until([&]() { return got_disc.load(std::memory_order_acquire); }));
+        assert(sess->send({'x'}).error().code == error_code::connection_closed);
+        sess->close();
+    }
+
+    // 2. TLS / insecure_no_verification socket adoption with metrics + logger
+    #if !defined(KCENON_NETWORK_NO_TLS)
+    {
+        execution_env env(execution_env_options{1, 2, 64});
+        EVP_PKEY* pkey = ::EVP_EC_gen("P-256");
+        assert(pkey != nullptr);
+        X509* x509 = ::X509_new();
+        assert(x509 != nullptr);
+        ::X509_set_version(x509, 2);
+        ::ASN1_INTEGER_set(::X509_get_serialNumber(x509), 55);
+        ::X509_gmtime_adj(::X509_get_notBefore(x509), -60);
+        ::X509_gmtime_adj(::X509_get_notAfter(x509), 3600);
+        ::X509_set_pubkey(x509, pkey);
+        X509_NAME* name = ::X509_NAME_new();
+        ::X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC,
+                                     reinterpret_cast<const unsigned char*>("localhost"), -1, -1, 0);
+        ::X509_set_subject_name(x509, name);
+        ::X509_set_issuer_name(x509, name);
+        ::X509_NAME_free(name);
+        X509V3_CTX ctx{};
+        X509V3_set_ctx_nodb(&ctx);
+        ::X509V3_set_ctx(&ctx, x509, x509, nullptr, nullptr, 0);
+        X509_EXTENSION* san = ::X509V3_EXT_conf_nid(nullptr, &ctx, NID_subject_alt_name,
+                                                     "DNS:localhost,IP:127.0.0.1");
+        assert(san != nullptr);
+        ::X509_add_ext(x509, san, -1);
+        ::X509_EXTENSION_free(san);
+        assert(::X509_sign(x509, pkey, ::EVP_sha256()) > 0);
+
+        const auto tmp = std::filesystem::temp_directory_path();
+        const auto tag =
+            std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto cert_p = tmp / ("kcenon_adopt_cert_" + tag + ".pem");
+        const auto key_p = tmp / ("kcenon_adopt_key_" + tag + ".pem");
+        {
+            std::FILE* cf = std::fopen(cert_p.string().c_str(), "wb");
+            assert(cf != nullptr && ::PEM_write_X509(cf, x509) == 1);
+            std::fclose(cf);
+            std::FILE* kf = std::fopen(key_p.string().c_str(), "wb");
+            assert(kf != nullptr &&
+                   ::PEM_write_PrivateKey(kf, pkey, nullptr, nullptr, 0, nullptr, nullptr) == 1);
+            std::fclose(kf);
         }
-    });
+        ::X509_free(x509);
+        ::EVP_PKEY_free(pkey);
+        struct cleaner {
+            std::filesystem::path c, k;
+            ~cleaner() {
+                std::error_code ec;
+                std::filesystem::remove(c, ec);
+                std::filesystem::remove(k, ec);
+            }
+        } cleanup{cert_p, key_p};
 
-    const char* msg = "from-peer";
-    assert(::send(fds[1], msg, std::strlen(msg), 0) == static_cast<ssize_t>(std::strlen(msg)));
-    assert(wait_until([&]() { return got_msg.load(std::memory_order_acquire); }));
+        int fds[2]{-1, -1};
+        assert(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds) == 0);
 
-    const std::string reply = "from-adopted";
-    assert(sess->send(std::vector<std::uint8_t>(reply.begin(), reply.end())).is_ok());
-    char buf[64]{};
-    const ssize_t n = ::recv(fds[1], buf, sizeof(buf), 0);
-    assert(n == static_cast<ssize_t>(reply.size()));
-    assert(std::string(buf, static_cast<std::size_t>(n)) == reply);
+        tls_policy_config srv_pol{};
+        srv_pol.cert_chain_path = cert_p.string();
+        srv_pol.private_key_path = key_p.string();
 
-    sess->close();
-    ::close(fds[1]);
+        tls_policy_config cli_pol{};
+        cli_pol.server_name = "localhost";
+
+        runtime_metrics metrics;
+        struct simple_sink final : public log_sink {
+            std::atomic<int> count{0};
+            void write(log_level, std::string_view, std::string_view) override {
+                count.fetch_add(1, std::memory_order_relaxed);
+            }
+        } sink;
+        steady_clock_source clk;
+        rate_limited_logger logger(&sink, &clk, &metrics, std::chrono::milliseconds(0));
+
+        auto srv_adopt = adopt_stream_socket(&env, static_cast<std::intptr_t>(fds[0]),
+                                             transport_security::tls_strict(srv_pol), true);
+        assert(srv_adopt.is_ok());
+        auto cli_adopt = adopt_stream_socket(
+            &env, static_cast<std::intptr_t>(fds[1]),
+            transport_security::insecure_no_verification(cli_pol), false, adopt_options{},
+            &metrics, &logger);
+        assert(cli_adopt.is_ok());
+        assert(metrics.insecure_no_verification_used.load() >= 1);
+        assert(sink.count.load() == 1);
+
+        auto srv_s = srv_adopt.value();
+        auto cli_s = cli_adopt.value();
+        std::atomic<bool> got_tls_msg{false};
+        srv_s->set_receive_callback([&](const std::vector<std::uint8_t>& d) {
+            if (std::string(d.begin(), d.end()) == "tls-adopted-hello") {
+                got_tls_msg.store(true, std::memory_order_release);
+            }
+        });
+        assert(wait_until([&]() { return cli_s->is_connected() && srv_s->is_connected(); }));
+        const std::string tmsg = "tls-adopted-hello";
+        assert(cli_s->send(std::vector<std::uint8_t>(tmsg.begin(), tmsg.end())).is_ok());
+        assert(wait_until([&]() { return got_tls_msg.load(std::memory_order_acquire); }));
+
+        cli_s->close();
+        srv_s->close();
+    }
+    #endif
 #endif
 }
 
